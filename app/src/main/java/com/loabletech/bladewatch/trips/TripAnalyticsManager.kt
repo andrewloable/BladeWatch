@@ -12,6 +12,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import net.bladewatch.app.byd.BydDataCollector
 import net.bladewatch.app.logging.DaemonLogger
+import net.bladewatch.app.monitor.ChargingDetector
 import net.bladewatch.app.monitor.GearMonitor
 import net.bladewatch.app.monitor.VehicleDataMonitor
 import net.bladewatch.app.storage.StorageManager
@@ -636,6 +637,7 @@ class TripAnalyticsManager {
             kwhRemaining = counter(try { vdm?.getBatteryRemainPowerKwh() ?: Double.NaN } catch (t: Throwable) { Double.NaN }),
             fuelConL = counter(try { vdm?.getTotalFuelCon() ?: Double.NaN } catch (t: Throwable) { Double.NaN }),
             gpsDistanceKm = recorder?.totalDistanceKm ?: -1.0,
+            charging = try { ChargingDetector.getInstance().isCharging() } catch (t: Throwable) { false },
         )
     }
 
@@ -656,9 +658,11 @@ class TripAnalyticsManager {
         trip.hevKm = r.hevKm
         trip.hevLitres = r.hevLitres
         trip.energySegmentsJson = r.segmentsJson
+        creditCharge(trip, r.chargedKwh)
         logger.info(
             "Energy split: EV ${"%.2f".format(r.evKm)} km / ${"%.2f".format(r.evKwh)} kWh, " +
-                "HEV ${"%.2f".format(r.hevKm)} km / ${"%.2f".format(r.hevLitres)} L"
+                "HEV ${"%.2f".format(r.hevKm)} km / ${"%.2f".format(r.hevLitres)} L, " +
+                "charged ${"%.2f".format(r.chargedKwh)} kWh"
         )
     }
 
@@ -993,6 +997,17 @@ class TripAnalyticsManager {
          * @param nominalKwh pack capacity for the SoC tier, or 0 when unknown. BladeWatch has
          *   no SoH source, so the pack is used at face value.
          */
+        /**
+         * Credit a mid-trip charge to the start reading (BladeWatch-vs7j), so the whole-trip net
+         * drop ([TripRecord.getEnergyUsedKwh], the rollups, the range learner) counts the kWh
+         * driven rather than seeing a pack that ended fuller and booking 0. A trip with no
+         * remaining-energy reading at the start has nothing to credit.
+         */
+        @JvmStatic
+        internal fun creditCharge(trip: TripRecord, chargedKwh: Double) {
+            if (chargedKwh > 0 && trip.kwhStart > 0) trip.kwhStart += chargedKwh
+        }
+
         /** The electric leg a trip is costed and scored on: kWh over the km driven in EV mode. */
         internal data class ElectricLeg(val kwh: Double, val km: Double)
 

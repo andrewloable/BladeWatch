@@ -57,7 +57,7 @@ melos run test
 `melos bootstrap` writes a `pubspec_overrides.yaml` into each app; it is gitignored and
 regenerated every time. IDE-file generation is off in `melos.yaml`.
 
-**flutter_pear is pinned exactly** (`flutter_pear: 0.4.12`, `flutter_pear_test: 0.4.12`), never
+**flutter_pear is pinned exactly** (`flutter_pear: 0.4.15`, `flutter_pear_test: 0.4.15`), never
 with a caret: before 1.0 its minor versions may break the API. Its per-platform wiring is in
 place and is not optional — `minSdk = 29` on Android (the manifest merger fails below 29), and
 exactly the ABIs flutter_pear ships native code for: `arm64-v8a`, `x86_64`, and since 0.4.8
@@ -749,10 +749,19 @@ keystore-less release build produced one unsigned APK and one debug-signed APK �
 a pair that could never share a UID.
 
 Pinned toolchain: JDK 17 (AGP for `compileSdk 36`; the modules themselves target
-Java 11 bytecode), Flutter 3.44.4, NDK `26.1.10909125` and CMake 3.22.1.
+Java 11 bytecode), Flutter 3.50.1, NDK `26.1.10909125` and CMake 3.22.1.
 OpenH264 and opencv-mobile need no CI step — Gradle downloads and checksum-verifies
 them. Every Dart package's `pubspec.yaml` floor must stay satisfiable by that Flutter
 pin (`sdk: ^3.12.2` today): a higher floor fails the workflow at `pub get`.
+
+**Material lives in `material_ui` since Flutter 3.47** (BladeWatch-ldhl). Import
+`package:material_ui/material_ui.dart`, never `package:flutter/material.dart` (deprecated, and
+`flutter analyze` fails CI on it). The in-car UI's localization delegates come from
+`flutter_ui/lib/app_delegates.dart` (`appLocalizationsDelegates`), not from the generated
+`AppLocalizations.localizationsDelegates`: gen-l10n still lists the SDK's deprecated Material and
+Cupertino delegates, which material_ui's `MaterialApp` does not use, so every non-English locale
+would lose Material's own strings. `lib/gen/**` is excluded from analysis for the same reason.
+Flutter 3.50.1 also requires Gradle 9.3.1 and AGP 9.1.1 in both Flutter Android projects.
 
 **Gates the workflow runs before releasing:** the service host's JVM tests and Kover gate,
 `flutter analyze` for all three Dart packages, `flutter_ui`'s tests, and — after the UI

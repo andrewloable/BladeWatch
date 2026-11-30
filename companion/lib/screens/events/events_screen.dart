@@ -6,7 +6,7 @@ import 'package:bladewatch_rpc/rpc/services/recordings_service_client.dart';
 import 'package:bladewatch_theme/color_tokens.dart';
 import 'package:bladewatch_theme/dimens_tokens.dart';
 import 'package:bladewatch_theme/hud_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../car/car_page.dart';
 import '../../i18n.dart';

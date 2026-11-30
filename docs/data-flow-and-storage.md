@@ -396,6 +396,18 @@ written before these columns existed opens unchanged, with the counters reading 
    flat 0 while the accumulator has still advanced. Equal is "below this channel's
    resolution", not "consumed nothing".
 
+**Charging mid-trip** (BladeWatch-vs7j). A manual trip can span a charge, and a pack that
+ended fuller because a charger topped it up must not read as "consumed nothing". The
+5-second energy sampler (`EnergyModeSegments`) sums every rise of the remaining energy that
+a charger caused: the fused `ChargingDetector` flag at either reading, or, for a gap the flag
+cannot vouch for (a daemon restart mid-charge), a rise of at least 2 kWh while the car stood
+still, which regeneration cannot produce. Each EV segment nets its own charged kWh out, the
+live cost does the same, and at trip end the total is added to `kwhStart`
+(`TripAnalyticsManager.creditCharge`), so tier 1 above and everything derived from it count
+the kWh driven. `kwhStart` is therefore "the start reading plus any charge during the trip".
+A refuel needs nothing: litres come from the lifetime fuel-CONSUMED counter, which a fill-up
+does not move.
+
 `energyPerKm` stays electric-only kWh/km. Litres are never folded into it, or every
 stored efficiency figure would change meaning and historical comparison would break.
 

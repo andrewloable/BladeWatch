@@ -1,6 +1,6 @@
 import 'package:bladewatch_companion/screens/common/stats.dart';
 import 'package:bladewatch_theme/hud_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

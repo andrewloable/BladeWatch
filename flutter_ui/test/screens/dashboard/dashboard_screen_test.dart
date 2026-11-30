@@ -9,12 +9,13 @@ import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
 import 'package:bladewatch_ui/theme/hud_theme.dart';
 import 'package:bladewatch_ui/widgets/hud_widgets.dart';
 import 'package:bladewatch_ui/util/currency.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../fakes/fake_platform_channel.dart';
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 void main() {
   late FakeRpcClient rpc;
@@ -74,7 +75,7 @@ void main() {
           child: child!,
         ),
         locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: DashboardScreen(
           controller: controller,

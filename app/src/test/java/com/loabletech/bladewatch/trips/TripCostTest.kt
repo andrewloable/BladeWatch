@@ -226,4 +226,29 @@ class TripCostTest {
         assertEquals(0.0, t.electricCost, EPS)
         assertEquals(0.0, t.tripCost, EPS)
     }
+
+    // ── BladeWatch-vs7j: a charge mid trip ──
+
+    /** Owner's report: 2 kWh driven, then charged to 7 kWh above the start. Cost was 0. */
+    @Test
+    fun `a charge mid trip still costs the kWh driven`() {
+        val t = trip { distanceKm = 10.0; kwhStart = 50.0; kwhEnd = 57.0 }
+        TripAnalyticsManager.creditCharge(t, 9.0)
+        val leg = TripAnalyticsManager.electricLeg(t, 0.0)
+        TripAnalyticsManager.computeCosts(t, 0.15, "$", 0.0, leg.kwh)
+
+        assertEquals(2.0, t.getEnergyUsedKwh(), EPS)
+        assertEquals(0.30, t.electricCost, EPS)
+    }
+
+    @Test
+    fun `no charge or no start reading credits nothing`() {
+        val t = trip { kwhStart = 50.0; kwhEnd = 48.0 }
+        TripAnalyticsManager.creditCharge(t, 0.0)
+        assertEquals(50.0, t.kwhStart, EPS)
+
+        val noReading = trip { kwhStart = 0.0 }
+        TripAnalyticsManager.creditCharge(noReading, 9.0)
+        assertEquals(0.0, noReading.kwhStart, EPS)
+    }
 }

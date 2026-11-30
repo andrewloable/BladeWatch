@@ -7,12 +7,13 @@ import 'package:bladewatch_ui/screens/surveillance/surveillance_controller.dart'
 import 'package:bladewatch_ui/screens/surveillance/surveillance_screen.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
 import 'package:bladewatch_ui/widgets/hud_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
 
 import '../../fakes/hud_test_env.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 void main() {
   hudTestEnvironment();
@@ -86,7 +87,7 @@ void main() {
     });
     await tester.pumpWidget(MaterialApp(
       theme: theme ?? BladeWatchTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SurveillanceSettingsScreen(controller: controller)),
     ));
@@ -701,7 +702,7 @@ void main() {
       });
       await tester.pumpWidget(MaterialApp(
         theme: BladeWatchTheme.light(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: SurveillanceSettingsScreen(controller: buildController(), showTitleBar: true)),
       ));

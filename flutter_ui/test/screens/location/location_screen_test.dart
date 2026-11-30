@@ -5,13 +5,14 @@ import 'package:bladewatch_ui/platform/prefs_channel.dart';
 import 'package:bladewatch_ui/screens/location/location_controller.dart';
 import 'package:bladewatch_ui/screens/location/location_screen.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/fake_platform_channel.dart';
 import '../../fakes/hud_test_env.dart';
 import 'package:bladewatch_ui/theme/hud_theme.dart';
 import 'package:bladewatch_ui/widgets/hud_widgets.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 void main() {
   hudTestEnvironment();
@@ -57,7 +58,7 @@ void main() {
 
   Widget wrap(Widget child, {ThemeData? theme}) => MaterialApp(
         theme: theme ?? BladeWatchTheme.light(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: child),
       );

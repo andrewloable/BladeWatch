@@ -3,12 +3,13 @@ import 'package:bladewatch_rpc/rpc/services/trips_service_client.dart';
 import 'package:bladewatch_ui/screens/trips/trip_detail_controller.dart';
 import 'package:bladewatch_ui/screens/trips/trip_detail_screen.dart';
 import 'package:bladewatch_ui/screens/trips/trips_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
 import '../../fakes/hud_test_env.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 void main() {
   hudTestEnvironment();
@@ -59,7 +60,7 @@ void main() {
     });
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData(brightness: brightness),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: TripDetailScreen(controller: controller, tripId: 1, config: config, onClose: () => closed = true),

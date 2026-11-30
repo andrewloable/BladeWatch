@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:bladewatch_rpc/gen/bladewatch/v1/system.pb.dart';
 import 'package:bladewatch_rpc/rpc/services/system_service_client.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../car/car_page.dart';
 import '../../i18n.dart';

@@ -19,12 +19,13 @@ import 'package:bladewatch_ui/screens/location/location_controller.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
 import 'package:bladewatch_ui/theme/hud_theme.dart';
 import 'package:bladewatch_ui/widgets/hud_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/fake_platform_channel.dart';
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
 import '../../fakes/hud_test_env.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 class _FakeJwtSource implements JwtSource {
   String? next = 'fake.jwt.token';
@@ -136,7 +137,7 @@ void main() {
     });
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: LiveViewScreen(
@@ -435,9 +436,10 @@ void main() {
       final bytes = File('lib/shell/nav_rail.dart').readAsBytesSync();
       // Re-pinned for BladeWatch-5l5o (2026-09-27), which changed the rail on purpose (the
       // landscape rail had to fit the head unit), again for BladeWatch-8w4p (the HUD skin, 2026-09-30), and for BladeWatch-0glp.2 (the rail item moved into the shared
-      // kit as HudNavItem so the companion uses it too, 2026-09-30).
+      // kit as HudNavItem so the companion uses it too, 2026-09-30), and for BladeWatch-ldhl (its
+      // material import moved to package:material_ui with Flutter 3.50.1, 2026-11-30).
       // y78o.2's own proof stands in its close reason.
-      expect(bytes.length, 4710, reason: 'nav_rail.dart byte length changed — it must not be modified');
+      expect(bytes.length, 4717, reason: 'nav_rail.dart byte length changed — it must not be modified');
 
       var hash = 0x811c9dc5;
       for (final b in bytes) {
@@ -446,7 +448,7 @@ void main() {
       }
       expect(
         hash,
-        0x82532197,
+        0x518d4580,
         reason: 'nav_rail.dart content changed — BladeWatch-y78o.2 must not modify this file',
       );
     },

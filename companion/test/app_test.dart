@@ -16,7 +16,7 @@ import 'package:bladewatch_companion/screens/vehicle/vehicle_screen.dart';
 import 'package:bladewatch_companion/transport/transport_selector.dart';
 import 'package:bladewatch_rpc/gen/bladewatch/v1/stream.pb.dart';
 import 'package:bladewatch_rpc/pairing/pairing_payload.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bladewatch_theme/blade_intro.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// M3 color-role tokens ported from `app/src/main/res/values/colors_m3.xml`
 /// (light) and `values-night/colors_m3.xml` (dark) — see

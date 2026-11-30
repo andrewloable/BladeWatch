@@ -6,7 +6,7 @@ import 'package:bladewatch_ui/screens/recordings/recordings_controller.dart';
 import 'package:bladewatch_ui/screens/recordings/recordings_player_screen.dart';
 import 'package:bladewatch_ui/screens/recordings/recordings_screen.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
@@ -14,6 +14,7 @@ import '../../fakes/fake_video_player_platform.dart';
 import '../../fakes/hud_test_env.dart';
 import 'package:bladewatch_ui/theme/hud_theme.dart';
 import 'package:bladewatch_ui/widgets/hud_widgets.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 class _FakeJwtSource implements JwtSource {
   @override
@@ -59,7 +60,7 @@ void main() {
 
   Widget wrap(Widget child) => MaterialApp(
         theme: BladeWatchTheme.light(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: child,
       );

@@ -1,5 +1,5 @@
 import 'package:bladewatch_theme/blade_intro.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// BladeWatch-sjz4: the animated launch intro shared by the in-car app and the companion.

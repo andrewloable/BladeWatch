@@ -8,16 +8,46 @@
       "languageVersion": "3.4"
     },
     {
+      "name": "clock",
+      "rootUri": "file:///Users/andrewloable/.pub-cache/hosted/pub.dev/clock-1.1.3",
+      "packageUri": "lib/",
+      "languageVersion": "3.4"
+    },
+    {
       "name": "collection",
       "rootUri": "file:///Users/andrewloable/.pub-cache/hosted/pub.dev/collection-1.19.1",
       "packageUri": "lib/",
       "languageVersion": "3.4"
     },
     {
+      "name": "cupertino_ui",
+      "rootUri": "file:///Users/andrewloable/.pub-cache/hosted/pub.dev/cupertino_ui-1.1.7",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    },
+    {
       "name": "flutter",
       "rootUri": "file:///Users/andrewloable/development/flutter/packages/flutter",
       "packageUri": "lib/",
-      "languageVersion": "3.11"
+      "languageVersion": "3.13"
+    },
+    {
+      "name": "flutter_localizations",
+      "rootUri": "file:///Users/andrewloable/development/flutter/packages/flutter_localizations",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    },
+    {
+      "name": "intl",
+      "rootUri": "file:///Users/andrewloable/.pub-cache/hosted/pub.dev/intl-0.20.3",
+      "packageUri": "lib/",
+      "languageVersion": "3.9"
+    },
+    {
+      "name": "listen",
+      "rootUri": "file:///Users/andrewloable/.pub-cache/hosted/pub.dev/listen-1.0.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.10"
     },
     {
       "name": "material_color_utilities",
@@ -26,16 +56,28 @@
       "languageVersion": "3.5"
     },
     {
+      "name": "material_ui",
+      "rootUri": "file:///Users/andrewloable/.pub-cache/hosted/pub.dev/material_ui-1.11.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    },
+    {
       "name": "meta",
       "rootUri": "file:///Users/andrewloable/.pub-cache/hosted/pub.dev/meta-1.19.0",
       "packageUri": "lib/",
       "languageVersion": "3.5"
     },
     {
+      "name": "path",
+      "rootUri": "file:///Users/andrewloable/.pub-cache/hosted/pub.dev/path-1.9.1",
+      "packageUri": "lib/",
+      "languageVersion": "3.4"
+    },
+    {
       "name": "sky_engine",
       "rootUri": "file:///Users/andrewloable/development/flutter/bin/cache/pkg/sky_engine",
       "packageUri": "lib/",
-      "languageVersion": "3.11"
+      "languageVersion": "3.13"
     },
     {
       "name": "vector_math",
@@ -51,8 +93,8 @@
     }
   ],
   "generator": "pub",
-  "generatorVersion": "3.13.4",
+  "generatorVersion": "3.14.0",
   "flutterRoot": "file:///Users/andrewloable/development/flutter",
-  "flutterVersion": "3.47.5",
+  "flutterVersion": "3.50.1",
   "pubCache": "file:///Users/andrewloable/.pub-cache"
 }

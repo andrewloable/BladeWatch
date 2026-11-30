@@ -1,6 +1,6 @@
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
 import 'package:bladewatch_ui/widgets/brand_lockup.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// BladeWatch-ez0z: the app showed a blank screen for the whole of startup.

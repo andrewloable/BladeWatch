@@ -24,7 +24,8 @@ class EnergyModeSegmentsTest {
         remain: Double = -1.0,
         fuel: Double = -1.0,
         gps: Double = -1.0,
-    ) = Snapshot(t * 1000, mode, odo, elec, remain, fuel, gps)
+        charging: Boolean = false,
+    ) = Snapshot(t * 1000, mode, odo, elec, remain, fuel, gps, charging)
 
     @Test
     fun `an all EV trip records kWh and no litres`() {
@@ -362,5 +363,106 @@ class EnergyModeSegmentsTest {
         assertEquals(0.3, l.evKwh, EPS)
         assertEquals(0.0, l.hevLitres, EPS)
     }
-}
 
+    // ── BladeWatch-vs7j: a charge mid-trip must not cancel the kWh driven ──
+
+    /** Owner's report: used 2 kWh, charged so the pack ended 7 kWh ABOVE the start, cost was 0. */
+    @Test
+    fun `a charge mid trip is netted out of the EV kWh`() {
+        val s = EnergyModeSegments()
+        s.start(snap(0, EV, odo = 100.0, remain = 50.0))
+        s.onSnapshot(snap(600, EV, odo = 110.0, remain = 48.0))        // drove: -2
+        s.onSnapshot(snap(605, EV, odo = 110.0, remain = 48.0, charging = true))
+        s.onSnapshot(snap(4000, EV, odo = 110.0, remain = 57.0, charging = true)) // +9 charged
+
+        val r = s.finish(snap(4005, EV, odo = 110.0, remain = 57.0), isPhev = false)
+
+        assertEquals(2.0, r.evKwh, EPS)
+        assertEquals(9.0, r.chargedKwh, EPS)
+    }
+
+    @Test
+    fun `the live cost nets out a charge too`() {
+        val s = EnergyModeSegments()
+        s.start(snap(0, EV, odo = 100.0, remain = 50.0))
+        s.onSnapshot(snap(600, EV, odo = 110.0, remain = 48.0))
+        s.onSnapshot(snap(4000, EV, odo = 110.0, remain = 57.0, charging = true))
+        s.onSnapshot(snap(4600, EV, odo = 115.0, remain = 56.0))        // drove on: -1
+
+        assertEquals(3.0, s.live()!!.evKwh, EPS)
+    }
+
+    /** A daemon restart mid-charge: no reading carries the flag, but a parked car gained 9 kWh. */
+    @Test
+    fun `a large rise at a standstill counts as a charge without the flag`() {
+        val s = EnergyModeSegments()
+        s.start(snap(0, EV, odo = 100.0, remain = 50.0))
+        s.onSnapshot(snap(600, EV, odo = 110.0, remain = 48.0))
+
+        val r = s.finish(snap(9000, EV, odo = 110.0, remain = 57.0), isPhev = false)
+
+        assertEquals(2.0, r.evKwh, EPS)
+    }
+
+    /** Regen is not a charge: a rise while moving, or a one-step rise at a stop, still nets. */
+    @Test
+    fun `regeneration is not taken for a charge`() {
+        val s = EnergyModeSegments()
+        s.start(snap(0, EV, odo = 100.0, remain = 50.0))
+        s.onSnapshot(snap(300, EV, odo = 105.0, remain = 47.0))
+        s.onSnapshot(snap(400, EV, odo = 107.0, remain = 47.8))         // downhill, moving
+        s.onSnapshot(snap(405, EV, odo = 107.0, remain = 48.6))         // one SoC step at a stop
+
+        val r = s.finish(snap(500, EV, odo = 108.0, remain = 48.6), isPhev = false)
+
+        assertEquals(1.4, r.evKwh, EPS)
+        assertEquals(0.0, r.chargedKwh, EPS)
+    }
+
+    @Test
+    fun `a charge inside an EV segment stays in that segment`() {
+        val s = EnergyModeSegments()
+        s.start(snap(0, EV, odo = 100.0, remain = 20.0, fuel = 300.0))
+        s.onSnapshot(snap(600, EV, odo = 110.0, remain = 18.0, fuel = 300.0))
+        s.onSnapshot(snap(4000, EV, odo = 110.0, remain = 25.0, fuel = 300.0, charging = true))
+        s.onSnapshot(snap(4600, HEV, odo = 120.0, remain = 24.0, fuel = 300.0))
+
+        val r = s.finish(snap(5200, HEV, odo = 130.0, remain = 24.0, fuel = 301.0), isPhev = true)
+
+        assertEquals(3.0, r.evKwh, EPS)
+        assertEquals(1.0, r.hevLitres, EPS)
+        assertEquals(7.0, r.chargedKwh, EPS)
+    }
+
+    @Test
+    fun `a restored trip keeps the charge it saw`() {
+        val a = EnergyModeSegments()
+        a.start(snap(0, EV, odo = 100.0, remain = 50.0))
+        a.onSnapshot(snap(600, EV, odo = 110.0, remain = 48.0))
+        a.onSnapshot(snap(4000, EV, odo = 110.0, remain = 57.0, charging = true))
+
+        val b = EnergyModeSegments()
+        b.restore(JSONObject(a.toJson().toString()))
+        val r = b.finish(snap(4005, EV, odo = 110.0, remain = 57.0), isPhev = false)
+
+        assertEquals(2.0, r.evKwh, EPS)
+        assertEquals(9.0, r.chargedKwh, EPS)
+    }
+
+    /**
+     * A refuel mid trip: the litres come from the lifetime CONSUMED counter, which a fill-up does not
+     * move, so the fuel cost is the litres burned before and after it, never 0.
+     */
+    @Test
+    fun `a refuel mid trip still costs the litres burned`() {
+        val s = EnergyModeSegments()
+        s.start(snap(0, HEV, odo = 100.0, fuel = 300.0))
+        s.onSnapshot(snap(600, HEV, odo = 110.0, fuel = 301.0))        // burned 1.0
+        s.onSnapshot(snap(1200, HEV, odo = 110.0, fuel = 301.0))       // parked, tank filled
+        assertEquals(1.0, s.live()!!.hevLitres, EPS)
+
+        val r = s.finish(snap(1800, HEV, odo = 120.0, fuel = 301.5), isPhev = true)  // burned 0.5
+
+        assertEquals(1.5, r.hevLitres, EPS)
+    }
+}

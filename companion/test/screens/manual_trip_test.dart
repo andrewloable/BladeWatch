@@ -5,7 +5,7 @@ import 'package:bladewatch_companion/screens/dashboard/dashboard_screen.dart';
 import 'package:bladewatch_companion/screens/trips/trips_screen.dart';
 import 'package:bladewatch_companion/transport/transport_selector.dart';
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';

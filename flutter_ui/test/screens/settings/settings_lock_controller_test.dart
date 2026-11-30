@@ -3,10 +3,11 @@ import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
 import 'package:bladewatch_ui/gen/l10n/app_localizations.dart';
 import 'package:bladewatch_ui/platform/prefs_channel.dart';
 import 'package:bladewatch_ui/screens/settings/settings_lock_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/fake_platform_channel.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 /// BladeWatch-hr6r: the Settings PIN lock controller -- fail-closed caching, PIN checking
 /// (including the lockout mapping), and the set/disable/relock lifecycle.
@@ -25,7 +26,7 @@ void main() {
 
   Future<void> pump(WidgetTester tester) async {
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(builder: (c) {
         ctx = c;

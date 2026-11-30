@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:bladewatch_theme/dimens_tokens.dart';
 import 'package:bladewatch_theme/hud_theme.dart';
 import 'package:bladewatch_theme/hud_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../car/car_store.dart';
 import '../../device_name.dart';

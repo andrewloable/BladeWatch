@@ -5,7 +5,7 @@ import 'package:bladewatch_companion/car/car_store.dart';
 import 'package:bladewatch_companion/screens/settings/relay_access.dart';
 import 'package:bladewatch_companion/transport/transport_selector.dart';
 import 'package:bladewatch_companion/tv.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

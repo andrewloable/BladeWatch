@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:bladewatch_rpc/gen/bladewatch/v1/system.pb.dart';
 import '../../gen/l10n/app_localizations.dart';

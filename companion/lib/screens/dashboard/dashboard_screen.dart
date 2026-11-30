@@ -5,7 +5,7 @@ import 'package:bladewatch_rpc/rpc/services/trips_service_client.dart';
 import 'package:bladewatch_rpc/trips/trip_costs.dart';
 import 'package:bladewatch_theme/hud_theme.dart';
 import 'package:bladewatch_theme/hud_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../car/car_page.dart';
 import '../../i18n.dart';

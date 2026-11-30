@@ -29,12 +29,13 @@ import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
 import 'package:bladewatch_ui/theme/hud_theme.dart';
 import 'package:bladewatch_ui/widgets/hud_widgets.dart';
 import 'package:bladewatch_ui/shell/locale_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/fake_platform_channel.dart';
 import '../../fakes/hud_test_env.dart';
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 class _MemLocaleStore implements LocaleStore {
   String? _tag;
@@ -126,7 +127,7 @@ void main() {
     });
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SettingsScreen(deps: buildDeps())),
     ));
@@ -246,7 +247,7 @@ void main() {
     });
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SettingsScreen(deps: buildDeps())),
     ));
@@ -407,7 +408,7 @@ void main() {
       });
       await tester.pumpWidget(MaterialApp(
         theme: BwHud.themeData(Brightness.dark),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: SettingsScreen(deps: buildDeps())),
       ));

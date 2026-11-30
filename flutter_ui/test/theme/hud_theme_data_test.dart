@@ -1,7 +1,7 @@
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
 import 'package:bladewatch_ui/theme/color_tokens.dart';
 import 'package:bladewatch_ui/theme/hud_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// BladeWatch-oxcx: the full HUD ThemeData. Every component family reads a BwHud token; change the token

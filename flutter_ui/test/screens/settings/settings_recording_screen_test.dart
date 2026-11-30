@@ -7,12 +7,13 @@ import 'package:bladewatch_ui/screens/settings/settings_recording_controller.dar
 import 'package:bladewatch_ui/screens/settings/settings_recording_models.dart';
 import 'package:bladewatch_ui/screens/settings/settings_recording_screen.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bladewatch_rpc/gen/bladewatch/v1/settings.pb.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
 import 'package:bladewatch_ui/widgets/bw_choice_chip.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 void main() {
   late FakeRpcClient rpc;
@@ -67,7 +68,7 @@ void main() {
     });
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SettingsRecordingScreen(controller: controller)),
     ));
@@ -478,7 +479,7 @@ void main() {
     });
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SettingsRecordingScreen(controller: controller)),
     ));

@@ -2,10 +2,11 @@ import 'package:bladewatch_ui/gen/l10n/app_localizations.dart';
 import 'package:bladewatch_ui/platform/pairing_channel.dart';
 import 'package:bladewatch_ui/screens/pairing/pairing_controller.dart';
 import 'package:bladewatch_ui/screens/pairing/pairing_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/fake_platform_channel.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 /// BladeWatch-rdtj.7: the in-car "Pair a device" dialog.
 void main() {
@@ -30,7 +31,7 @@ void main() {
     });
     final controller = PairingController(PairingChannel(fake), now: () => now);
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: PairingDialog(controller: controller)),
     ));
@@ -74,7 +75,7 @@ void main() {
   testWidgets('shows a spinner while the first code is being minted', (tester) async {
     final controller = PairingController(PairingChannel(fake), now: () => now);
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: PairingDialog(controller: controller)),
     ));
@@ -159,7 +160,7 @@ void main() {
   testWidgets('Close dismisses the dialog', (tester) async {
     fake.stub('pairing', 'wifiWindow', {'status': 'ok'});
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) => TextButton(onPressed: () => showPairingDialog(context, PairingChannel(fake)), child: const Text('open')),

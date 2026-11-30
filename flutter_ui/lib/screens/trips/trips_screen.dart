@@ -1,6 +1,6 @@
 import 'trip_costs_view.dart';
 import 'package:bladewatch_rpc/trips/trip_costs.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../gen/l10n/app_localizations.dart';
 import 'trip_detail_controller.dart';

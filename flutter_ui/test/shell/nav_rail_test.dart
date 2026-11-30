@@ -6,12 +6,13 @@ import 'package:bladewatch_ui/shell/rail_destination.dart';
 import 'package:bladewatch_ui/shell/route_stubs.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
 import 'package:bladewatch_ui/theme/hud_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 Widget _wrap(Widget child, {ThemeData? theme}) => MaterialApp(
   theme: theme ?? BladeWatchTheme.light(),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  localizationsDelegates: appLocalizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: child),
 );

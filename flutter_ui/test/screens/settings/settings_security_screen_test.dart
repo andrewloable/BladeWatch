@@ -8,10 +8,11 @@ import 'package:bladewatch_ui/screens/pairing/pairing_dialog.dart';
 import 'package:bladewatch_ui/screens/settings/settings_lock_controller.dart';
 import 'package:bladewatch_ui/screens/settings/settings_security_screen.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/fake_platform_channel.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 /// BladeWatch-hr6r: Settings > Security -- turning the lock on (new + confirm), changing the
 /// PIN, and turning it off after a confirm. BladeWatch-xfb5: pairing a device and managing
@@ -32,7 +33,7 @@ void main() {
     rpc.stubJson('SettingsService', 'GetSettingsLock', {'enabled': enabled, 'retryAfterMs': '0'});
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SettingsSecurityScreen(controller: controller, pairingChannel: pairing)),
     ));

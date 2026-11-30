@@ -7,7 +7,7 @@ import 'package:bladewatch_companion/i18n.dart';
 import 'package:bladewatch_companion/tv.dart';
 import 'package:bladewatch_rpc/rpc/services/settings_service_client.dart';
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

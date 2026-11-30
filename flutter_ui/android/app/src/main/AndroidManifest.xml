@@ -56,7 +56,9 @@
              The engine turns these two keys into its own enable-impeller and
              impeller-backend command-line switches
              (io.flutter.embedding.engine.FlutterEngineFlags, verified against the
-             flutter_embedding 3.44.4 / engine a10d8ac38d jar, not assumed).
+             flutter_embedding 3.44.4 / engine a10d8ac38d jar, not assumed; re-checked
+             for 3.50.1 / engine 4d35714800, where the class moved to
+             io.flutter.embedding.engine.flags.FlutterEngineFlags with the same keys).
 
              NOTE: OpenGLES on this exact GPU is the driver path the reverted Filament
              port crashed on, so this pin makes the risk explicit and reproducible

@@ -1,7 +1,7 @@
 import 'package:bladewatch_rpc/gen/bladewatch/v1/vehicle.pb.dart';
 import 'package:bladewatch_rpc/rpc/services/vehicle_service_client.dart';
 import 'package:bladewatch_theme/hud_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../car/car_page.dart';
 import '../../car/car_session.dart';
@@ -81,11 +81,12 @@ class _VehicleScreenState extends State<VehicleScreen> with LoadersState {
   Future<void> _do(String key, Future<VehicleCommandResponse> Function(VehicleServiceClient c) call) async {
     setState(() => _busy = key);
     final messenger = ScaffoldMessenger.of(context);
+    final generic = context.tr('errors.generic');
     try {
       await _actions.run(call);
       await _state.load();
     } catch (e) {
-      final reason = e is VehicleRefused && e.reason.isNotEmpty ? e.reason : context.tr('errors.generic');
+      final reason = e is VehicleRefused && e.reason.isNotEmpty ? e.reason : generic;
       say(messenger, reason);
     } finally {
       if (mounted) setState(() => _busy = null);

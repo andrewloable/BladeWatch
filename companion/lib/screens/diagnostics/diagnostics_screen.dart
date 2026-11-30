@@ -5,7 +5,7 @@ import 'package:bladewatch_rpc/rpc/services/storage_service_client.dart';
 import 'package:bladewatch_rpc/rpc/services/surveillance_service_client.dart';
 import 'package:bladewatch_rpc/rpc/services/system_service_client.dart';
 import 'package:bladewatch_theme/hud_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../car/car_page.dart';
 import '../../car/car_session.dart';

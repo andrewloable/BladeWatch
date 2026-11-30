@@ -263,7 +263,9 @@ Trip functionality includes:
   drives the efficiency score (the electric leg only; an all-HEV trip scores neutral), the range
   learning (kWh/km from EV kilometres, litres/km from HEV kilometres) and the weekly and monthly
   totals. A trip with no HEV driving, in particular every battery-only car's trip, is costed
-  exactly as before. The trip detail, in the car and in the companion, shows an Electric (EV)
+  exactly as before. Charging or refuelling during a manual trip does not cancel what
+  the drive used (BladeWatch-vs7j): the kWh a charger added are taken out, so the trip costs the
+  kWh driven before and after the charge. The trip detail, in the car and in the companion, shows an Electric (EV)
   driving section (distance, kWh, kWh per 100 km or mi, electricity cost) and a Hybrid (HEV)
   driving section (distance, litres, litres per 100 km or mi, fuel cost), each only when the trip
   has that kind of driving.

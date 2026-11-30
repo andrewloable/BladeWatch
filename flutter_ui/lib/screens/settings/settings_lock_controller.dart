@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:bladewatch_rpc/gen/bladewatch/v1/settings.pb.dart';
 import 'package:bladewatch_rpc/rpc/services/settings_service_client.dart';
 import 'package:bladewatch_theme/pin_pad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../gen/l10n/app_localizations.dart';
 import '../../platform/prefs_channel.dart';

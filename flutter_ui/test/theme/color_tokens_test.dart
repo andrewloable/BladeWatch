@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:bladewatch_ui/theme/color_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Parses `<color name="...">#RRGGBB</color>` entries out of an Android

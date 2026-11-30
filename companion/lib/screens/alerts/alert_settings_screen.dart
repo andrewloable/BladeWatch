@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:bladewatch_rpc/gen/bladewatch/v1/notifications.pb.dart';
 import 'package:bladewatch_rpc/rpc/services/notifications_service_client.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../car/car_page.dart';
 import '../../car/car_store.dart';

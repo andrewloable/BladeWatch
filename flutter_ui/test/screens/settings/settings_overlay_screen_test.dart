@@ -2,13 +2,14 @@ import 'package:bladewatch_ui/gen/l10n/app_localizations.dart';
 import 'package:bladewatch_ui/screens/settings/settings_overlay_controller.dart';
 import 'package:bladewatch_ui/screens/settings/settings_overlay_screen.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 void main() {
   Widget wrap(SettingsOverlayController controller) => MaterialApp(
         theme: BladeWatchTheme.light(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: SettingsOverlayScreen(controller: controller)),
       );
@@ -61,7 +62,7 @@ void main() {
     final c = SettingsOverlayController();
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SettingsOverlayScreen(controller: c)),
     ));

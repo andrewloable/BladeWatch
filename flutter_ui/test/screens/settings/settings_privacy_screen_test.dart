@@ -5,10 +5,11 @@ import 'package:bladewatch_rpc/rpc/services/system_service_client.dart';
 import 'package:bladewatch_ui/screens/settings/settings_privacy_controller.dart';
 import 'package:bladewatch_ui/screens/settings/settings_privacy_screen.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 void main() {
   late FakeRpcClient rpc;
@@ -19,7 +20,7 @@ void main() {
 
   Widget wrap(SettingsPrivacyController controller) => MaterialApp(
         theme: BladeWatchTheme.light(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: SettingsPrivacyScreen(controller: controller, systemService: SystemServiceClient(rpc))),
       );
@@ -73,7 +74,7 @@ void main() {
     rpc.stubJson('StorageService', 'GetStorageSettings', {'recordingsCount': 0, 'recordingsSize': 0});
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SettingsPrivacyScreen(controller: buildController(), systemService: SystemServiceClient(rpc))),
     ));

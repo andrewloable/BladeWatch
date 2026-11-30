@@ -11,6 +11,10 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    # gen-l10n output. Flutter 3.50.1's generator still emits flutter_localizations'
+    # GlobalMaterialLocalizations/GlobalCupertinoLocalizations, which 3.47 deprecated in favour of
+    # material_ui/cupertino_ui (BladeWatch-ldhl); the generated file is not ours to edit.
+    - lib/gen/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

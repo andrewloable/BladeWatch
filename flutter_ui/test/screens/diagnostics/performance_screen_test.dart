@@ -4,11 +4,12 @@ import 'package:bladewatch_ui/gen/l10n/app_localizations.dart';
 import 'package:bladewatch_rpc/rpc/services/system_service_client.dart';
 import 'package:bladewatch_ui/screens/diagnostics/performance_controller.dart';
 import 'package:bladewatch_ui/screens/diagnostics/performance_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
 import '../../fakes/hud_test_env.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 void main() {
   hudTestEnvironment();
@@ -28,7 +29,7 @@ void main() {
       tester.view.resetDevicePixelRatio();
     });
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: PerformanceScreen(controller: controller)),
     ));
@@ -137,7 +138,7 @@ void main() {
     });
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData(brightness: Brightness.dark),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: PerformanceScreen(controller: controller)),
     ));

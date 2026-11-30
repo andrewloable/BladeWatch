@@ -1,8 +1,9 @@
 import 'package:bladewatch_ui/gen/l10n/app_localizations.dart';
 import 'package:bladewatch_ui/screens/vehicle/hero_load_state.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 void main() {
   group('HeroLoadState', () {
@@ -128,7 +129,7 @@ void main() {
   group('HeroOverlay', () {
     Future<void> pump(WidgetTester tester, HeroPhase phase, {bool dark = false}) => tester.pumpWidget(MaterialApp(
           theme: dark ? BladeWatchTheme.dark() : BladeWatchTheme.light(),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(body: HeroOverlay(phase: phase)),
         ));

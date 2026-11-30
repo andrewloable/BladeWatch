@@ -4,10 +4,11 @@ import 'package:bladewatch_ui/gen/l10n/app_localizations.dart';
 import 'package:bladewatch_ui/screens/trips/trip_detail_controller.dart';
 import 'package:bladewatch_ui/screens/trips/trip_detail_screen.dart';
 import 'package:bladewatch_ui/screens/trips/trips_models.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/hud_test_env.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 /// BladeWatch-reml.4: the trip detail shows EV and HEV driving separately. EV driving carries kWh
 /// and the electricity cost, HEV driving carries litres and the fuel cost, and HEV driving shows no
@@ -79,7 +80,7 @@ void main() {
     });
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData(brightness: Brightness.light),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: TripDetailScreen(

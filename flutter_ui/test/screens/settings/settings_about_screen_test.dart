@@ -3,10 +3,11 @@ import 'package:bladewatch_ui/screens/settings/settings_about_controller.dart';
 import 'package:bladewatch_ui/screens/settings/settings_about_screen.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
 import 'package:bladewatch_ui/widgets/hud_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/hud_test_env.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 
 void main() {
@@ -35,7 +36,7 @@ void main() {
 
   Widget wrap(SettingsAboutController controller) => MaterialApp(
     theme: BladeWatchTheme.light(),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SettingsAboutScreen(controller: controller, onShowSetupGuide: () => setupGuideShown = true),
@@ -108,7 +109,7 @@ void main() {
       tester,
       MaterialApp(
         theme: BladeWatchTheme.dark(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SettingsAboutScreen(controller: buildController(), onShowSetupGuide: () {}),

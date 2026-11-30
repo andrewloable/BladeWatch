@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A single-choice option: the HUD chip theme's own look (accent border on the soft accent fill when
 /// selected) with NO check mark (BladeWatch-hpcd: every multiple-choice control shows its selected

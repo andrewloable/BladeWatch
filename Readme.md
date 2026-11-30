@@ -595,7 +595,7 @@ The in-car UI was native Android until it was rewritten in Flutter. The Angular 
 ### Requirements
 - Android SDK (`compileSdk 36`) and NDK `26.1.10909125`
 - JDK 17 (the modules themselves target Java 11 bytecode)
-- [Flutter](https://docs.flutter.dev/get-started/install) 3.44+ — for the in-car UI and the companion (releases are built with 3.44.4)
+- [Flutter](https://docs.flutter.dev/get-started/install) 3.50+ — for the in-car UI and the companion (releases are built with 3.50.1)
 - For the companion's desktop and iOS builds, that platform's own toolchain: Xcode for macOS and iOS, Visual Studio with the "Desktop development with C++" workload for Windows, and `clang cmake ninja-build pkg-config libgtk-3-dev` for Linux. Each is built on its own OS.
 - [`buf`](https://buf.build) — optional, only needed to regenerate the protobuf / ConnectRPC stubs
 - No Node.js or npm for the apps: the build has no web part any more. Node.js 20+ is needed only

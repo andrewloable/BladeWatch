@@ -7,10 +7,11 @@ import 'package:bladewatch_ui/platform/daemon_channel.dart';
 import 'package:bladewatch_ui/screens/dashboard/dashboard_controller.dart';
 import 'package:bladewatch_ui/screens/dashboard/dashboard_screen.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/fake_platform_channel.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 /// BladeWatch-gklt.5: the Start Trip / Stop Trip button on the in-car dashboard.
 void main() {
@@ -157,7 +158,7 @@ void main() {
         theme: BladeWatchTheme.light(),
         builder: (context, child) =>
             MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: true), child: child!),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: DashboardScreen(controller: c, systemService: SystemServiceClient(rpc), onNavigate: (_) {}),
       ));

@@ -5,14 +5,15 @@ import 'package:bladewatch_ui/shell/nav_rail.dart';
 import 'package:bladewatch_ui/shell/route_stubs.dart';
 import 'package:bladewatch_ui/shell/shell_controller.dart';
 import 'package:bladewatch_ui/theme/hud_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 Widget _wrap(Widget child, {Size size = const Size(1920, 1080)}) => MediaQuery(
       data: MediaQueryData(size: size),
       child: MaterialApp(
         theme: BwHud.themeData(Brightness.light),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: child,
       ),

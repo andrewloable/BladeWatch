@@ -5,10 +5,11 @@ import 'package:bladewatch_ui/screens/settings/settings_appearance_screen.dart';
 import 'package:bladewatch_ui/shell/shell_controller.dart';
 import 'package:bladewatch_ui/theme/bladewatch_theme.dart';
 import 'package:bladewatch_ui/shell/locale_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../fakes/fake_platform_channel.dart';
+import 'package:bladewatch_ui/app_delegates.dart';
 
 class _MemLocaleStore implements LocaleStore {
   String? _tag;
@@ -28,7 +29,7 @@ void main() {
 
   Widget wrap(SettingsAppearanceController controller) => MaterialApp(
         theme: BladeWatchTheme.light(),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SettingsAppearanceScreen(
@@ -82,7 +83,7 @@ void main() {
 
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.light(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SettingsAppearanceScreen(
@@ -187,7 +188,7 @@ void main() {
   testWidgets('renders without error in dark theme', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: BladeWatchTheme.dark(),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(body: SettingsAppearanceScreen(
         localeController: LocaleController(store: _MemLocaleStore()),controller: buildController(), onOpenLanguagePicker: () {})),

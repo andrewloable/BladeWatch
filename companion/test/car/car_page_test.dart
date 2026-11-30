@@ -5,7 +5,7 @@ import 'package:bladewatch_rpc/rpc/connect_error.dart';
 import 'package:bladewatch_rpc/rpc/rpc_transport.dart';
 import 'package:bladewatch_theme/hud_widgets.dart';
 import 'package:bladewatch_companion/transport/transport_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';

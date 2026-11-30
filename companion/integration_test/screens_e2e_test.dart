@@ -5,7 +5,7 @@ import 'package:bladewatch_companion/car/car_session.dart';
 import 'package:bladewatch_companion/car/car_store.dart';
 import 'package:bladewatch_companion/i18n.dart';
 import 'package:bladewatch_companion/screens/pairing/pairing_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

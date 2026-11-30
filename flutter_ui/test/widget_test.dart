@@ -34,7 +34,7 @@ import 'package:bladewatch_ui/shell/app_shell.dart';
 import 'package:bladewatch_ui/shell/nav_rail.dart';
 import 'package:bladewatch_ui/shell/route_stubs.dart';
 import 'package:bladewatch_ui/shell/shell_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 

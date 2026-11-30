@@ -1,7 +1,7 @@
 import 'dart:async' show unawaited;
 
 import 'package:bladewatch_theme/pin_pad.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../gen/l10n/app_localizations.dart';
 import '../../platform/pairing_channel.dart';

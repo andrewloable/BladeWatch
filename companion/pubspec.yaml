@@ -19,7 +19,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 version: 1.4.1+14106
 
 environment:
-  # Same floor as flutter_ui and bladewatch_rpc: the release workflow pins Flutter 3.44.4,
+  # Same floor as flutter_ui and bladewatch_rpc: the release workflow pins Flutter 3.50.1,
   # and a higher floor here fails its pub get.
   sdk: ^3.12.2
 
@@ -32,11 +32,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Material moved out of the Flutter SDK in 3.47 (BladeWatch-ldhl).
+  material_ui: ^1.11.1
 
   # The Pear P2P transport (BladeWatch-rdtj epic). Pinned EXACTLY, never a caret:
   # flutter_pear is pre-1.0 and its README says minor versions may break the API
   # without notice. Bump deliberately, and re-check its Android minSdk floor.
-  flutter_pear: 0.4.12
+  flutter_pear: 0.4.15
 
   # The same Connect client + generated messages the in-car UI uses -- one copy,
   # shared through this melos workspace (BladeWatch-rdtj.10).
@@ -74,7 +76,7 @@ dev_dependencies:
 
   # In-memory fakes for the whole flutter_pear API, so P2P logic is unit-testable
   # with no radio and no peer. Pinned to the same exact version as flutter_pear.
-  flutter_pear_test: 0.4.12
+  flutter_pear_test: 0.4.15
 
   # A fake video platform for the player's recovery tests (BladeWatch-tayl).
   video_player_platform_interface: ^6.9.0

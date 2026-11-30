@@ -15,6 +15,10 @@ import org.json.JSONObject
  *  - **EV segments record kWh and no litres. HEV segments record litres and NO kWh**, not even as
  *    information: electricity use while the engine drives is not reported at all.
  *  - A reading that goes backwards is a counter reset, not negative consumption: it counts as 0.
+ *  - Energy a CHARGER put into the pack mid-trip is not regeneration and must not cancel out what
+ *    the drive used (BladeWatch-vs7j): a manual trip spans stops, and a pack that ends fuller than
+ *    it started after a top-up still cost the kWh driven. Each rise of the remaining energy seen
+ *    while charging is summed and netted out (see [isChargeRise]).
  *
  * The mode is the car's raw `getEnergyMode`: 1 = EV, 3 = HEV (see byd/DriveState.kt). Anything
  * else, including "unavailable", is unknown: a segment carries the last known mode forward, and a
@@ -37,6 +41,8 @@ class EnergyModeSegments {
         val kwhRemaining: Double,
         val fuelConL: Double,
         val gpsDistanceKm: Double,
+        /** The fused charging flag (ChargingDetector) at this reading. */
+        val charging: Boolean = false,
     )
 
     /** What each mode used over the whole trip, plus the timeline. */
@@ -48,6 +54,8 @@ class EnergyModeSegments {
         val hevLitres: Double,
         val hevSeconds: Long,
         val segmentsJson: String,
+        /** kWh a charger added during the whole trip, in any mode (BladeWatch-vs7j). */
+        val chargedKwh: Double = 0.0,
     )
 
     /** What the open trip has used so far: EV kWh and HEV litres. */
@@ -58,6 +66,10 @@ class EnergyModeSegments {
     private var openMode: Mode? = null
     private var openStart: Snapshot? = null
     private var last: Snapshot? = null
+
+    /** kWh charged inside the open segment, and over the whole trip. */
+    private var openCharged = 0.0
+    private var totalCharged = 0.0
 
     private var evKm = 0.0
     private var evKwh = 0.0
@@ -82,6 +94,7 @@ class EnergyModeSegments {
     @Synchronized
     fun onSnapshot(s: Snapshot) {
         if (openStart == null) return
+        noteCharge(s)
         val m = modeOf(s.modeRaw)
         val cur = openMode
         when {
@@ -106,6 +119,7 @@ class EnergyModeSegments {
     @Synchronized
     fun finish(s: Snapshot, isPhev: Boolean): Result {
         if (openStart == null) return Result(0.0, 0.0, 0, 0.0, 0.0, 0, "[]")
+        noteCharge(s)
         last = s
         if (openMode == null) {
             // The mode was never known. Decide from the fuel counter, on a car that has a tank.
@@ -117,6 +131,7 @@ class EnergyModeSegments {
             evKm = evKm, evKwh = evKwh, evSeconds = evSeconds,
             hevKm = hevKm, hevLitres = hevLitres, hevSeconds = hevSeconds,
             segmentsJson = JSONArray(timeline).toString(),
+            chargedKwh = totalCharged,
         )
         openStart = null
         openMode = null
@@ -136,7 +151,7 @@ class EnergyModeSegments {
         var kwh = evKwh
         var litres = hevLitres
         if ((openMode ?: Mode.EV) == Mode.EV) {
-            kwh += segmentKwh(start, end)
+            kwh += segmentKwh(start, end, openCharged)
         } else {
             litres += counterDelta(start.fuelConL, end.fuelConL)
         }
@@ -154,6 +169,29 @@ class EnergyModeSegments {
         openMode = null
         openStart = null
         last = null
+        openCharged = 0.0
+        totalCharged = 0.0
+    }
+
+    /** Add the charger's share of the rise from the previous reading to [s], if any. */
+    private fun noteCharge(s: Snapshot) {
+        val p = last ?: return
+        if (!isChargeRise(p, s)) return
+        val rise = s.kwhRemaining - p.kwhRemaining
+        openCharged += rise
+        totalCharged += rise
+    }
+
+    /**
+     * Whether the remaining energy rose from [a] to [b] because of a charger rather than regen:
+     * the fused charging flag at either end, or, for a gap the flag cannot vouch for (a daemon
+     * restart mid-charge, the car unplugged before the first reading after it), a rise of at least
+     * [CHARGE_RISE_KWH] with the car standing still, which regeneration cannot produce.
+     */
+    private fun isChargeRise(a: Snapshot, b: Snapshot): Boolean {
+        if (a.kwhRemaining <= 0 || b.kwhRemaining <= a.kwhRemaining) return false
+        if (a.charging || b.charging) return true
+        return b.kwhRemaining - a.kwhRemaining >= CHARGE_RISE_KWH && segmentKm(a, b) < STATIONARY_KM
     }
 
     /** Close the open segment at [end] and add it to its mode's totals. */
@@ -168,7 +206,7 @@ class EnergyModeSegments {
             .put("endMs", end.timeMs)
             .put("km", km)
         if (mode == Mode.EV) {
-            val kwh = segmentKwh(start, end)
+            val kwh = segmentKwh(start, end, openCharged)
             evKm += km; evKwh += kwh; evSeconds += seconds
             seg.put("kwh", kwh)
         } else {
@@ -178,6 +216,7 @@ class EnergyModeSegments {
         }
         if (timeline.size >= MAX_TIMELINE) timeline.removeAt(0)
         timeline.add(seg)
+        openCharged = 0.0
     }
 
     /** Odometer delta when both ends are real, else the GPS distance delta, else 0. */
@@ -198,11 +237,15 @@ class EnergyModeSegments {
      *     channel at all).
      *
      * (The whole-trip SoC fallback in the manager's energy resolution is not repeated per segment.)
+     *
+     * [charged] is what a charger added inside the segment: it counts as if it had been in the pack
+     * at the start, so a top-up never cancels the kWh driven. 0 leaves the order above unchanged.
      */
-    private fun segmentKwh(a: Snapshot, b: Snapshot): Double {
+    private fun segmentKwh(a: Snapshot, b: Snapshot, charged: Double): Double {
         val haveNet = a.kwhRemaining > 0 && b.kwhRemaining > 0
-        if (haveNet && a.kwhRemaining > b.kwhRemaining) return a.kwhRemaining - b.kwhRemaining
-        if (haveNet && b.kwhRemaining > a.kwhRemaining) return 0.0
+        val startKwh = a.kwhRemaining + charged
+        if (haveNet && startKwh > b.kwhRemaining) return startKwh - b.kwhRemaining
+        if (haveNet && b.kwhRemaining > startKwh) return 0.0
         if (a.elecConKwh >= 0 && b.elecConKwh >= 0 && b.elecConKwh >= a.elecConKwh) {
             return b.elecConKwh - a.elecConKwh
         }
@@ -226,6 +269,7 @@ class EnergyModeSegments {
             .put("evKm", evKm).put("evKwh", evKwh).put("evSeconds", evSeconds)
             .put("hevKm", hevKm).put("hevLitres", hevLitres).put("hevSeconds", hevSeconds)
             .put("timeline", JSONArray(timeline))
+            .put("openCharged", openCharged).put("totalCharged", totalCharged)
         openStart?.let { j.put("openStart", snapshotJson(it)) }
         last?.let { j.put("last", snapshotJson(it)) }
         openMode?.let { j.put("openMode", it.name) }
@@ -242,6 +286,8 @@ class EnergyModeSegments {
             evSeconds = j.optLong("evSeconds", 0)
             hevKm = j.optDouble("hevKm", 0.0); hevLitres = j.optDouble("hevLitres", 0.0)
             hevSeconds = j.optLong("hevSeconds", 0)
+            openCharged = j.optDouble("openCharged", 0.0)
+            totalCharged = j.optDouble("totalCharged", 0.0)
             j.optJSONArray("timeline")?.let { a ->
                 for (i in 0 until a.length()) timeline.add(a.getJSONObject(i))
             }
@@ -257,11 +303,13 @@ class EnergyModeSegments {
         .put("timeMs", s.timeMs).put("modeRaw", s.modeRaw).put("odometerKm", s.odometerKm)
         .put("elecConKwh", s.elecConKwh).put("kwhRemaining", s.kwhRemaining)
         .put("fuelConL", s.fuelConL).put("gpsDistanceKm", s.gpsDistanceKm)
+        .put("charging", s.charging)
 
     private fun snapshotOf(j: JSONObject) = Snapshot(
         j.getLong("timeMs"), j.getInt("modeRaw"), j.getDouble("odometerKm"),
         j.getDouble("elecConKwh"), j.getDouble("kwhRemaining"),
         j.getDouble("fuelConL"), j.getDouble("gpsDistanceKm"),
+        j.optBoolean("charging", false),
     )
 
     companion object {
@@ -271,6 +319,16 @@ class EnergyModeSegments {
 
         /** Litres the fuel counter must rise to call a never-labelled PHEV trip an HEV one. */
         const val FUEL_RISE_LITRES = 0.05
+
+        /**
+         * Smallest stationary rise taken as a charge without the charging flag. Above one SoC step
+         * on any BYD pack (remaining energy is derived from an integer SoC: ~0.8 kWh per 1% on an
+         * 82 kWh pack), so a regen step at a standstill is never mistaken for one.
+         */
+        const val CHARGE_RISE_KWH = 2.0
+
+        /** Distance between two readings below which the car is taken to be standing still. */
+        const val STATIONARY_KM = 0.01
 
         /** Timeline entries kept; the totals above are never capped. */
         internal const val MAX_TIMELINE = 200

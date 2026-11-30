@@ -6,7 +6,7 @@ import 'package:bladewatch_companion/screens/recordings/clips.dart';
 import 'package:bladewatch_rpc/gen/bladewatch/v1/recordings.pb.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:bladewatch_companion/transport/transport_selector.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';

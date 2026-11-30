@@ -12,7 +12,7 @@ import 'package:bladewatch_companion/transport/car_auth.dart';
 import 'package:bladewatch_companion/transport/transport_selector.dart';
 import 'package:bladewatch_rpc/testing/fake_rpc_client.dart';
 import 'package:bladewatch_theme/hud_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A test file that pumps a HUD title bar (every screen has one) and calls `pumpAndSettle` calls this at the top of

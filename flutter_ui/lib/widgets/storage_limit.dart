@@ -8,7 +8,7 @@
 /// from native in exactly the same two ways (BladeWatch-htel).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Native's `formatMb`: one decimal of GB from 1024 MB up, whole MB below.
 ///

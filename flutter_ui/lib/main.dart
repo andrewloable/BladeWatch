@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -68,6 +68,7 @@ import 'shell/trip_reminder_controller.dart';
 import 'shell/trip_reminder_host.dart';
 import 'package:bladewatch_theme/blade_intro.dart';
 import 'theme/hud_theme.dart';
+import 'app_delegates.dart';
 
 void main() {
   runApp(const BladeWatchApp());
@@ -371,7 +372,7 @@ class _BladeWatchAppState extends State<BladeWatchApp> {
         darkTheme: BwHud.themeData(Brightness.dark),
         themeMode: materialThemeMode(_appearanceController.themeMode),
         locale: _localeController.locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         // The animated intro over everything, dialogs included, until it finishes. Its first frame
         // matches the native launch drawable (the 48 dp icon on black), so the handoff is invisible.
