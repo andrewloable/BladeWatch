@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "Usar datos biométricos en vez del PIN",
     "settings_lock_biometric_reason": "Desbloquear los ajustes de BladeWatch",
     "settings_lock_biometric_retry": "Reintentar con datos biométricos"
+  },
+  "share": {
+    "section": "Compartir viaje",
+    "subtitle": "Comparte la ubicación en directo de un viaje mediante tu propio servidor",
+    "intro": "Vincula el coche con tu propio servidor de BladeWatch para compartir. Después, durante un viaje manual, «Compartir ubicación» en el panel crea un enlace a la posición en directo del coche y su ruta desde el inicio.",
+    "server_url": "Dirección del servidor",
+    "code": "Código de vinculación",
+    "pair": "Vincular",
+    "paired_to": "Vinculado con {url}",
+    "unpair": "Desvincular",
+    "unpair_confirm": "¿Desvincular el coche de {url}? Se detendrá lo que se esté compartiendo.",
+    "err_invalid_code": "El código es incorrecto, ya se usó o caducó: genera otro en la página de administración.",
+    "err_insecure_url": "La dirección debe empezar por https://",
+    "err_bad_url": "Escribe solo la dirección del servidor, como https://share.example.com",
+    "err_unreachable": "No se pudo contactar con el servidor.",
+    "err_server": "El servidor rechazó la solicitud.",
+    "err_unauthorized": "El servidor ya no acepta este coche: vuelve a vincularlo.",
+    "err_not_paired": "Vincula antes el coche con tu servidor: Ajustes > Compartir viaje.",
+    "err_no_trip": "Inicia primero un viaje.",
+    "share_button": "Compartir ubicación",
+    "sharing_button": "Compartiendo ubicación: ver enlace",
+    "dialog_title": "Enlace de ubicación en directo",
+    "privacy": "Quien tenga este enlace verá la posición del coche en directo hasta que dejes de compartir o termines el viaje.",
+    "stop": "Dejar de compartir",
+    "copy": "Copiar enlace",
+    "copied": "Enlace copiado"
   }
 }

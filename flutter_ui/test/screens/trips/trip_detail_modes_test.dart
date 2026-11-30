@@ -88,6 +88,7 @@ void main() {
           tripId: 1,
           config: TripsConfig(enabled: true, electricityRate: 0.2, currency: 'USD', distanceUnit: unit, efficiencyUnit: efficiency, fuelEfficiencyUnit: fuelEfficiency),
           onClose: () {},
+          onDeleted: () {},
         ),
       ),
     ));

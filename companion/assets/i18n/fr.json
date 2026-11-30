@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "Utiliser la biométrie au lieu du code PIN",
     "settings_lock_biometric_reason": "Déverrouiller les paramètres BladeWatch",
     "settings_lock_biometric_retry": "Réessayer avec la biométrie"
+  },
+  "share": {
+    "section": "Partage de trajet",
+    "subtitle": "Partagez la position en direct d'un trajet via votre propre serveur",
+    "intro": "Associez la voiture à votre propre serveur de partage BladeWatch. Ensuite, pendant un trajet manuel, « Partager la position » sur le tableau de bord donne un lien vers la position en direct et le parcours depuis le départ.",
+    "server_url": "Adresse du serveur",
+    "code": "Code d’association",
+    "pair": "Associer",
+    "paired_to": "Associé à {url}",
+    "unpair": "Dissocier",
+    "unpair_confirm": "Dissocier la voiture de {url} ? Un partage en cours s’arrête.",
+    "err_invalid_code": "Code incorrect, déjà utilisé ou expiré : créez-en un nouveau sur la page d’administration.",
+    "err_insecure_url": "L’adresse doit commencer par https://",
+    "err_bad_url": "Saisissez seulement l’adresse du serveur, par exemple https://share.example.com",
+    "err_unreachable": "Le serveur est injoignable.",
+    "err_server": "Le serveur a refusé la demande.",
+    "err_unauthorized": "Le serveur n’accepte plus cette voiture : associez-la de nouveau.",
+    "err_not_paired": "Associez d’abord la voiture à votre serveur : Réglages > Partage de trajet.",
+    "err_no_trip": "Démarrez d’abord un trajet.",
+    "share_button": "Partager la position",
+    "sharing_button": "Position partagée : voir le lien",
+    "dialog_title": "Lien de position en direct",
+    "privacy": "Toute personne ayant ce lien voit la position de la voiture en direct jusqu’à l’arrêt du partage ou la fin du trajet.",
+    "stop": "Arrêter le partage",
+    "copy": "Copier le lien",
+    "copied": "Lien copié"
   }
 }

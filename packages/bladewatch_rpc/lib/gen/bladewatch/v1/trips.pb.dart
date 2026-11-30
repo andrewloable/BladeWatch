@@ -3488,6 +3488,8 @@ class ActiveTripStatus extends $pb.GeneratedMessage {
     $core.double? liveFuelCost,
     $core.String? liveCurrency,
     $core.bool? liveHasFuel,
+    $core.bool? shareActive,
+    $core.String? shareUrl,
   }) {
     final result = ActiveTripStatus._();
     if (active != null) result.active = active;
@@ -3504,6 +3506,8 @@ class ActiveTripStatus extends $pb.GeneratedMessage {
     if (liveFuelCost != null) result.liveFuelCost = liveFuelCost;
     if (liveCurrency != null) result.liveCurrency = liveCurrency;
     if (liveHasFuel != null) result.liveHasFuel = liveHasFuel;
+    if (shareActive != null) result.shareActive = shareActive;
+    if (shareUrl != null) result.shareUrl = shareUrl;
     return result;
   }
 
@@ -3534,6 +3538,8 @@ class ActiveTripStatus extends $pb.GeneratedMessage {
     ..aD(12, _omitFieldNames ? '' : 'liveFuelCost')
     ..aOS(13, _omitFieldNames ? '' : 'liveCurrency')
     ..aOB(14, _omitFieldNames ? '' : 'liveHasFuel')
+    ..aOB(15, _omitFieldNames ? '' : 'shareActive')
+    ..aOS(16, _omitFieldNames ? '' : 'shareUrl')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3697,6 +3703,26 @@ class ActiveTripStatus extends $pb.GeneratedMessage {
   $core.bool hasLiveHasFuel() => $_has(13);
   @$pb.TagNumber(14)
   void clearLiveHasFuel() => $_clearField(14);
+
+  /// Live location sharing of this trip (BladeWatch-1ux8, ShareService): whether its link works now,
+  /// and the link. Only a manual trip can be shared.
+  @$pb.TagNumber(15)
+  $core.bool get shareActive => $_getBF(14);
+  @$pb.TagNumber(15)
+  set shareActive($core.bool value) => $_setBool(14, value);
+  @$pb.TagNumber(15)
+  $core.bool hasShareActive() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearShareActive() => $_clearField(15);
+
+  @$pb.TagNumber(16)
+  $core.String get shareUrl => $_getSZ(15);
+  @$pb.TagNumber(16)
+  set shareUrl($core.String value) => $_setString(15, value);
+  @$pb.TagNumber(16)
+  $core.bool hasShareUrl() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearShareUrl() => $_clearField(16);
 }
 
 class StartManualTripRequest extends $pb.GeneratedMessage {

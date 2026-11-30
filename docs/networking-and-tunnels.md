@@ -514,6 +514,49 @@ persistent identity (`--persistent-identity`, see `docs/daemons-and-processes.md
 `pear_daemon` restart mid-download measured 3.2 s back to the Pear route, with the download
 resuming byte-exact (`companion/integration_test/pear_drop_test.dart`).
 
+## Owner-run share server: live trip location links (BladeWatch-1ux8)
+
+An optional server the owner runs, so a link can show other people where the car is during a manual
+trip: the current position and the route since Start Trip. Code in [`share/`](../share/) (Go server,
+Angular pages, Docker Compose with `cloudflared`); setup in [`share/README.md`](../share/README.md);
+the wire contract in [`share/API.md`](../share/API.md). BladeWatch ships no server, no domain and no
+default: with nothing paired, nothing is ever uploaded.
+
+**Push over HTTPS, not Pear.** The car pushes positions to the owner's public domain with OkHttp
+(`ShareServerClient`); the server never connects to the car. So sharing works wherever the car has
+internet, including a car on its SIM behind CGNAT, and does not depend on the Pear paths above.
+
+**Pairing.** The owner opens the server's admin page (LAN only, see below), makes a pairing code
+(8 characters, 10 minutes, single use) and enters it with the server address in the in-car app or
+the companion (Settings > Trip Sharing). The car calls `POST /api/v1/car/pair` and keeps the
+returned car token (256 random bits; the server stores only its SHA-256) in the daemon-only secret
+section `trip_share` with the server address. The address must be `https` (plain `http` only for
+`localhost`, the `adb reverse` test setup), and the client follows no redirects.
+
+**Sharing.** Only a MANUAL trip can be shared, on demand (`ShareService.StartShare`). The car keeps a
+downsampled track of every open manual trip (`TripTrack`: a point per 20 m of movement, read from
+`GpsMonitor`, independent of the trip recorder that pauses with ACC), so a share started late still
+shows the route from the start: `TripShareManager` creates the share, uploads the backlog in
+500-point batches, then the new points at most every 10 s (the 5 s trip sampler, every other tick,
+to save the car's mobile data). A car that is not moving adds no points and so sends nothing at all:
+no heartbeat (owner, 2026-12-01); after 2 minutes the viewer says the position is old and the car may
+be parked. The server's 24-hour idle expiry therefore ends a share left open on a car parked that long.
+Offline it backs off (5 s to 60 s) and loses nothing (the server ignores a seq it holds): the share
+stays on through an outage, and the points recorded meanwhile arrive, with their own times, once the
+car is back online (at most 60 s later). Only the share server's own JSON answer ends a share (401
+`unauthorized`, 404 `not_found`); the same status from a captive portal, a proxy or an error page,
+and a 200 without `lastSeq`, are retried like an outage (BladeWatch-1ux8.13).
+Stop sharing, Stop Trip, the 7-day auto-stop and unpairing all delete the share; a delete that fails
+is retried until it lands. One link per trip: sharing again makes a new one.
+
+**Server side.** Two listeners: the public one (8080) that only `cloudflared` reaches (viewer page
+`/s/{id}`, viewer API, car API), and the admin one (8081), published only on the owner's LAN address
+and never routed by the tunnel; each listener's routes do not exist on the other. A viewer polls
+every 10 s; an unknown, ended and expired share all get the same 404. The server deletes a share with
+no update for 24 hours, or older than 8 days, even if the car never says so. A link is a bearer
+secret: anyone who has it sees the car until the share ends. `tools/check_no_share_domain.sh` (run by
+CI) keeps any real domain and tunnel credential out of the repository.
+
 ## Tor Onion Service (removed)
 
 v1.3.x reached the car through a Tor v3 onion service. v1.4.0.0 removed it

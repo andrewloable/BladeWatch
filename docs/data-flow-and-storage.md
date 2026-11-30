@@ -408,8 +408,36 @@ the kWh driven. `kwhStart` is therefore "the start reading plus any charge durin
 A refuel needs nothing: litres come from the lifetime fuel-CONSUMED counter, which a fill-up
 does not move.
 
+**Hybrid trips bill grid energy** (BladeWatch-9uie). In HEV mode the engine charges the pack,
+and EV stretches later draw that energy too; its fuel is already in the fuel cost. So a trip
+with HEV driving is billed for the net pack drop over the whole trip with plug-in charges added
+back (`TripAnalyticsManager.gridEnergyKwh`: `kwhStart` already carries them), and a pack that
+ended fuller bills 0. What EV stretches drew (`evKwh`) still drives the EV efficiency, range
+learning and score. The live cost on the dashboard follows the same rule
+(`EnergyModeSegments.Live.billedKwh`, from the trip's first reading). BEV and all-EV trips are
+unchanged.
+
+**One-time recompute of stored trips** (BladeWatch-hdis, schema flag
+`trips_recompute_charge_grid_v1`). On the first start of 1.5.0.0 `TripDatabase.recomputeCostsOnce`
+applies both rules above to every stored trip (`TripCostRecompute`): plug-in charges found in the
+SoC history (`soc_history.is_charging`, kept 7 days) are credited to `kwhStart`, and an EV segment
+that contains one is rebuilt from the SoC samples inside it (drops minus regeneration), because the
+old rule stored `max(0, start - end)` and a charge larger than the drive left 0. Costs are then
+recomputed with each trip's stored rate and fuel price, unchanged trips are not rewritten, and the
+weekly and monthly totals are rebuilt from the trips. When the SoC history is not open yet nothing
+is done and the flag stays unset, so the next start retries.
+
 `energyPerKm` stays electric-only kWh/km. Litres are never folded into it, or every
 stored efficiency figure would change meaning and historical comparison would break.
+
+### Trip sharing state (BladeWatch-1ux8)
+
+- `/storage/emulated/0/BladeWatch/data/active_manual_trip_track.jsonl`: the open manual trip's
+  downsampled track (`TripTrack`), one JSON line per kept point (`seq`, `t`, `lat`, `lon`, `v`). Kept
+  only while a manual trip is open and deleted when it ends; local until the owner shares.
+- The running share (`id`, `url`, last acknowledged seq, deletes still to retry) is saved with the
+  open manual trip in `active_manual_trip.json`, extras key `share`, so a daemon restart resumes it.
+- The server address and car token: secret store section `trip_share` (daemon-only).
 
 ### Secret Store
 

@@ -22,6 +22,7 @@ import '../common/format.dart';
 import '../common/hud_style.dart';
 import '../common/loader.dart';
 import '../trips/trips_screen.dart' show TripSettingsForm;
+import '../share/trip_share.dart';
 import 'relay_access.dart';
 
 /// Settings: this app's own (language, the paired car) and the car's (capture, quality,
@@ -108,6 +109,35 @@ class _SettingsScreenState extends State<SettingsScreen> with LoadersState {
                   ),
                 ),
                 const Expanded(child: TripSettingsForm()),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    ));
+  }
+
+  /// Settings > Trip Sharing (BladeWatch-1ux8.9), on its own page like Trip Analytics.
+  void _openSharing() {
+    final tr = context.tr;
+    final session = context.session;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => TrScope(
+        tr: tr,
+        child: SessionScope(
+          session: session,
+          child: Scaffold(
+            body: SafeArea(
+              child: Column(children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 0),
+                  child: HudTitleBar(
+                    title: tr('share.section').toUpperCase(),
+                    onBack: () => Navigator.of(context).maybePop(),
+                    backTooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  ),
+                ),
+                const Expanded(child: TripSharingForm()),
               ]),
             ),
           ),
@@ -456,6 +486,14 @@ class _SettingsScreenState extends State<SettingsScreen> with LoadersState {
               ].join(' · '),
               trailing: const Icon(Icons.chevron_right, size: 16),
               onTap: _openTrips,
+            ),
+            HudListRow(
+              key: const ValueKey('settings.sharing'),
+              icon: Icons.share_location,
+              title: tr('share.section'),
+              subtitle: tr('share.subtitle'),
+              trailing: const Icon(Icons.chevron_right, size: 16),
+              onTap: _openSharing,
             ),
           ]),
           Section(title: tr('companion.car_language'), children: [

@@ -60,6 +60,20 @@ class AccMonitor {
         }
 
         /**
+         * The BYD power level (0 OFF, 1 ACC, 2 ON, 3 OK), or null when it cannot be read. Unlike
+         * [probeAccState] it changes no state and does not turn a failure into "ON": the
+         * [AccReconciler] needs to tell "unknown" apart (BladeWatch-4eop).
+         */
+        @JvmStatic
+        fun readPowerLevel(context: Context): Int? = try {
+            val deviceClass = Class.forName("android.hardware.bydauto.bodywork.BYDAutoBodyworkDevice")
+            val device = deviceClass.getMethod("getInstance", Context::class.java).invoke(null, context)
+            if (device == null) null else deviceClass.getMethod("getPowerLevel").invoke(device) as Int
+        } catch (e: Exception) {
+            null
+        }
+
+        /**
          * Reads the ACC state directly from BYDAutoBodyworkDevice hardware, with no dependency on
          * AccSentryDaemon or file persistence.
          *

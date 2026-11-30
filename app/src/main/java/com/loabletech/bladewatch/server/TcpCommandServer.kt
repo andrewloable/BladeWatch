@@ -65,7 +65,7 @@ class TcpCommandServer(private val port: Int) {
 
     private val DAEMON_ONLY_SECRET_SECTIONS = setOf(
         LanTls.SECTION, PearTopic.SECTION, LanDiscoveryResponder.SECTION, CompanionPairing.SECTION,
-        SettingsLock.SECTION,
+        SettingsLock.SECTION, net.bladewatch.app.share.ShareSettings.SECTION,
     )
 
     fun start() {

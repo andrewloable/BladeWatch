@@ -265,4 +265,13 @@ class TripApiContractTest {
         assertTrue("TripConfig must expose fuel_price_per_l",
             protoSource().contains("fuel_price_per_l = 5;"))
     }
+
+    /** BladeWatch-1ux8.6: the share fields are new numbers above the existing 1-14. */
+    @Test
+    fun `the active trip keeps its fields and adds the share fields above them`() {
+        val f = fieldsOf("ActiveTripStatus")
+        assertEquals(1, f["active"]); assertEquals(2, f["manual"]); assertEquals(14, f["live_has_fuel"])
+        assertEquals(15, f["share_active"]); assertEquals(16, f["share_url"])
+        assertTrue("no reused number", f.values.groupingBy { it }.eachCount().all { it.value == 1 })
+    }
 }

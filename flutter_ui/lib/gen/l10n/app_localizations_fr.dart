@@ -3169,4 +3169,97 @@ class AppLocalizationsFr extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'Jusqu’ici : électricité $electric';
   }
+
+  @override
+  String get settings_section_share => 'Partage de trajet';
+
+  @override
+  String get settings_share_subtitle =>
+      'Partagez la position en direct d\'un trajet via votre propre serveur';
+
+  @override
+  String get share_intro =>
+      'Associez la voiture à votre propre serveur de partage BladeWatch. Ensuite, pendant un trajet manuel, « Partager la position » sur le tableau de bord donne un lien vers la position en direct et le parcours depuis le départ.';
+
+  @override
+  String get share_server_url => 'Adresse du serveur';
+
+  @override
+  String get share_code => 'Code d’association';
+
+  @override
+  String get share_pair => 'Associer';
+
+  @override
+  String share_paired_to(String url) {
+    return 'Associé à $url';
+  }
+
+  @override
+  String get share_unpair => 'Dissocier';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'Dissocier la voiture de $url ? Un partage en cours s’arrête.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'Code incorrect, déjà utilisé ou expiré : créez-en un nouveau sur la page d’administration.';
+
+  @override
+  String get share_err_insecure_url => 'L’adresse doit commencer par https://';
+
+  @override
+  String get share_err_bad_url =>
+      'Saisissez seulement l’adresse du serveur, par exemple https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'Le serveur est injoignable.';
+
+  @override
+  String get share_err_server => 'Le serveur a refusé la demande.';
+
+  @override
+  String get share_err_unauthorized =>
+      'Le serveur n’accepte plus cette voiture : associez-la de nouveau.';
+
+  @override
+  String get share_err_not_paired =>
+      'Associez d’abord la voiture à votre serveur : Réglages > Partage de trajet.';
+
+  @override
+  String get share_err_no_trip => 'Démarrez d’abord un trajet.';
+
+  @override
+  String get dashboard_share_location => 'Partager la position';
+
+  @override
+  String get dashboard_sharing_location => 'Position partagée : voir le lien';
+
+  @override
+  String get share_dialog_title => 'Lien de position en direct';
+
+  @override
+  String get share_dialog_privacy =>
+      'Toute personne ayant ce lien voit la position de la voiture en direct jusqu’à l’arrêt du partage ou la fin du trajet.';
+
+  @override
+  String get share_stop => 'Arrêter le partage';
+
+  @override
+  String get share_copy => 'Copier le lien';
+
+  @override
+  String get share_copied => 'Lien copié';
+
+  @override
+  String get trips_delete_tooltip => 'Supprimer le trajet';
+
+  @override
+  String get trips_delete_confirm =>
+      'Supprimer ce trajet ? Son parcours et ses statistiques sont effacés de la voiture. Action irréversible.';
+
+  @override
+  String get trips_delete_failed => 'Impossible de supprimer le trajet';
 }

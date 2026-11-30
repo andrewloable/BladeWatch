@@ -1,3 +1,5 @@
+import 'package:bladewatch_rpc/gen/bladewatch/v1/share.pb.dart' show StartShareRequest, StopShareRequest;
+import 'package:bladewatch_rpc/rpc/services/share_service_client.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:bladewatch_rpc/gen/bladewatch/v1/recordings.pb.dart';
@@ -39,12 +41,22 @@ class DashboardController extends ChangeNotifier with DisposedSafeNotifier {
     required RecordingsServiceClient recordingsService,
     required SystemServiceClient systemService,
     required DaemonChannel daemonChannel,
-  })  : _tripsService = tripsService, // ignore: prefer_initializing_formals
+    ShareServiceClient? shareService,
+  })  : _shareService = shareService, // ignore: prefer_initializing_formals
+        _tripsService = tripsService, // ignore: prefer_initializing_formals
         _recordingsService = recordingsService, // ignore: prefer_initializing_formals
         _systemService = systemService, // ignore: prefer_initializing_formals
         _daemonChannel = daemonChannel; // ignore: prefer_initializing_formals
 
   final TripsServiceClient _tripsService;
+
+  /// BladeWatch-1ux8.8: live location sharing of the open manual trip. Null hides the button.
+  final ShareServiceClient? _shareService;
+
+  bool get canShare => _shareService != null;
+
+  bool _shareBusy = false;
+  bool get shareBusy => _shareBusy;
   final RecordingsServiceClient _recordingsService;
   final SystemServiceClient _systemService;
   final DaemonChannel _daemonChannel;
@@ -143,6 +155,42 @@ class DashboardController extends ChangeNotifier with DisposedSafeNotifier {
       return true;
     } catch (_) {
       return false;
+    }
+  }
+
+  /// Share the open manual trip: the link, or a ShareService error code
+  /// (share_errors.dart) when it could not be shared.
+  Future<({String? url, String? error})> startShare() async {
+    final service = _shareService;
+    if (service == null || _shareBusy) return (url: null, error: 'server_error');
+    _shareBusy = true;
+    notifyListeners();
+    try {
+      final r = await service.startShare(StartShareRequest());
+      await _refreshActiveTrip();
+      return r.success ? (url: r.url, error: null) : (url: null, error: r.error.isEmpty ? 'server_error' : r.error);
+    } catch (_) {
+      return (url: null, error: 'unreachable');
+    } finally {
+      _shareBusy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Stop sharing: the link stops working.
+  Future<void> stopShare() async {
+    final service = _shareService;
+    if (service == null || _shareBusy) return;
+    _shareBusy = true;
+    notifyListeners();
+    try {
+      await service.stopShare(StopShareRequest());
+      await _refreshActiveTrip();
+    } catch (_) {
+      // Nothing to show: the card keeps the state it last read.
+    } finally {
+      _shareBusy = false;
+      notifyListeners();
     }
   }
 

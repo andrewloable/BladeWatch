@@ -520,6 +520,13 @@ object CameraDaemon {
         SurveillanceServiceImpl().register(cd)
         SafeLocationsServiceImpl().register(cd)
         TripsServiceImpl().register(cd)
+        // BladeWatch-1ux8.6: live trip location sharing. The share engine comes from trip analytics,
+        // which starts later, so it is looked up on each call.
+        net.bladewatch.app.server.connect.impl.ShareServiceImpl(
+            net.bladewatch.app.share.ShareSettings(SecretConfigStore()),
+            net.bladewatch.app.share.ShareServerClient(),
+            { tripAnalyticsManager?.shareManager },
+        ).register(cd)
         RecordingsServiceImpl().register(cd)
         SystemServiceImpl(http).register(cd)
         logT("Connect service impls registered")
@@ -774,6 +781,10 @@ object CameraDaemon {
             log("ACC hardware probe error: " + e.message)
         }
         logT("ACC hardware probe done")
+
+        // BladeWatch-4eop: re-check ACC against the hardware from now on, so a transition whose IPC
+        // never arrived is corrected within about a minute instead of lasting until the next one.
+        startAccReconciler()
 
         log("Daemon ready on TCP:$TCP_PORT HTTP:$HTTP_PORT")
         logT("=== CAMERA DAEMON READY ===")
@@ -2018,6 +2029,34 @@ object CameraDaemon {
      * ACC ON (normal mode): Stop pipeline completely to save power
      */
     @JvmStatic
+    private val accReconciler = net.bladewatch.app.monitor.AccReconciler()
+
+    /**
+     * Every [AccReconciler.INTERVAL_SECONDS], compare the ACC state this daemon believes with the
+     * hardware power level, and apply the hardware state through [onAccStateChanged] when the
+     * reconciler says so (two consecutive definite disagreements). Daemon thread; never throws out.
+     */
+    private fun startAccReconciler() {
+        val ctx = sharedAppContext ?: return
+        val exec = java.util.concurrent.Executors.newSingleThreadScheduledExecutor { r ->
+            Thread(r, "AccReconciler").apply { isDaemon = true }
+        }
+        exec.scheduleWithFixedDelay({
+            try {
+                val apply = accReconciler.check(AccMonitor.isAccOn(), AccMonitor.readPowerLevel(ctx))
+                if (apply != null) {
+                    log("ACC reconcile: hardware reads ACC " + (if (apply) "ON" else "OFF") +
+                        " twice, daemon believed otherwise — applying it")
+                    onAccStateChanged(!apply)
+                }
+            } catch (t: Throwable) {
+                log("ACC reconcile failed: " + t.message)
+            }
+        }, net.bladewatch.app.monitor.AccReconciler.INTERVAL_SECONDS,
+            net.bladewatch.app.monitor.AccReconciler.INTERVAL_SECONDS,
+            java.util.concurrent.TimeUnit.SECONDS)
+    }
+
     fun onAccStateChanged(accIsOff: Boolean) {
         // Update AccMonitor state for HTTP API responses
         AccMonitor.setAccState(!accIsOff)

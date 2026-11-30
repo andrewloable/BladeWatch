@@ -1,0 +1,29 @@
+# BladeWatch share server + Cloudflare tunnel. Settings come from .env next to this file
+# (copy .env.example; .env is never committed). See README.md.
+services:
+  share-server:
+    build: .
+    image: bladewatch-share:local
+    restart: unless-stopped
+    environment:
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?set PUBLIC_BASE_URL in .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}
+    volumes:
+      - share-data:/data
+    # Only the ADMIN port is published, and only on the address in ADMIN_BIND (your LAN IP, or
+    # 127.0.0.1 to keep it on this machine). The public port 8080 is NOT published at all: only
+    # cloudflared reaches it, over this compose network.
+    ports:
+      - "${ADMIN_BIND:-127.0.0.1}:${ADMIN_PORT:-8081}:8081"
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.11.2
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set TUNNEL_TOKEN in .env}
+    depends_on:
+      - share-server
+
+volumes:
+  share-data: {}

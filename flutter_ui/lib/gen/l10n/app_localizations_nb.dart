@@ -3115,4 +3115,97 @@ class AppLocalizationsNb extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'Så langt: strøm $electric';
   }
+
+  @override
+  String get settings_section_share => 'Turdeling';
+
+  @override
+  String get settings_share_subtitle =>
+      'Del en turs posisjon direkte via din egen server';
+
+  @override
+  String get share_intro =>
+      'Koble bilen til din egen BladeWatch-delingsserver. Under en manuell tur gir «Del posisjon» på dashbordet en lenke til bilens posisjon og ruten siden start.';
+
+  @override
+  String get share_server_url => 'Serveradresse';
+
+  @override
+  String get share_code => 'Paringskode';
+
+  @override
+  String get share_pair => 'Par';
+
+  @override
+  String share_paired_to(String url) {
+    return 'Paret med $url';
+  }
+
+  @override
+  String get share_unpair => 'Fjern paring';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'Fjerne paringen med $url? En pågående deling stopper.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'Koden er feil, brukt eller utløpt: lag en ny på admin-siden.';
+
+  @override
+  String get share_err_insecure_url => 'Adressen må begynne med https://';
+
+  @override
+  String get share_err_bad_url =>
+      'Skriv bare serveradressen, for eksempel https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'Fikk ikke kontakt med serveren.';
+
+  @override
+  String get share_err_server => 'Serveren avviste forespørselen.';
+
+  @override
+  String get share_err_unauthorized =>
+      'Serveren godtar ikke lenger denne bilen: par den på nytt.';
+
+  @override
+  String get share_err_not_paired =>
+      'Par bilen med delingsserveren først: Innstillinger > Turdeling.';
+
+  @override
+  String get share_err_no_trip => 'Start en tur først.';
+
+  @override
+  String get dashboard_share_location => 'Del posisjon';
+
+  @override
+  String get dashboard_sharing_location => 'Deler posisjon: vis lenke';
+
+  @override
+  String get share_dialog_title => 'Lenke til posisjon';
+
+  @override
+  String get share_dialog_privacy =>
+      'Alle med denne lenken ser bilens posisjon til du stopper delingen eller avslutter turen.';
+
+  @override
+  String get share_stop => 'Stopp deling';
+
+  @override
+  String get share_copy => 'Kopier lenke';
+
+  @override
+  String get share_copied => 'Lenke kopiert';
+
+  @override
+  String get trips_delete_tooltip => 'Slett tur';
+
+  @override
+  String get trips_delete_confirm =>
+      'Slette denne turen? Ruten og statistikken fjernes fra bilen. Dette kan ikke angres.';
+
+  @override
+  String get trips_delete_failed => 'Kunne ikke slette turen';
 }

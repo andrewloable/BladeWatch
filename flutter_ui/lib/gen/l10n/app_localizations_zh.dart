@@ -3012,6 +3012,92 @@ class AppLocalizationsZh extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return '目前：电费 $electric';
   }
+
+  @override
+  String get settings_section_share => '行程共享';
+
+  @override
+  String get settings_share_subtitle => '通过您自己的服务器共享行程实时位置';
+
+  @override
+  String get share_intro =>
+      '将车辆与您自己的 BladeWatch 共享服务器配对。之后在手动行程中，仪表板上的“共享位置”会生成车辆实时位置及出发以来路线的链接。';
+
+  @override
+  String get share_server_url => '服务器地址';
+
+  @override
+  String get share_code => '配对码';
+
+  @override
+  String get share_pair => '配对';
+
+  @override
+  String share_paired_to(String url) {
+    return '已与 $url 配对';
+  }
+
+  @override
+  String get share_unpair => '取消配对';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return '要取消车辆与 $url 的配对吗？正在进行的共享将停止。';
+  }
+
+  @override
+  String get share_err_invalid_code => '代码错误、已使用或已过期：请在管理页面生成新代码。';
+
+  @override
+  String get share_err_insecure_url => '地址必须以 https:// 开头';
+
+  @override
+  String get share_err_bad_url => '只输入服务器地址，例如 https://share.example.com';
+
+  @override
+  String get share_err_unreachable => '无法连接服务器。';
+
+  @override
+  String get share_err_server => '服务器拒绝了请求。';
+
+  @override
+  String get share_err_unauthorized => '服务器不再接受此车辆：请重新配对。';
+
+  @override
+  String get share_err_not_paired => '请先将车辆与共享服务器配对：设置 > 行程共享。';
+
+  @override
+  String get share_err_no_trip => '请先开始行程。';
+
+  @override
+  String get dashboard_share_location => '共享位置';
+
+  @override
+  String get dashboard_sharing_location => '正在共享位置：显示链接';
+
+  @override
+  String get share_dialog_title => '实时位置链接';
+
+  @override
+  String get share_dialog_privacy => '持有此链接的任何人都能看到车辆实时位置，直到您停止共享或结束行程。';
+
+  @override
+  String get share_stop => '停止共享';
+
+  @override
+  String get share_copy => '复制链接';
+
+  @override
+  String get share_copied => '已复制链接';
+
+  @override
+  String get trips_delete_tooltip => '删除行程';
+
+  @override
+  String get trips_delete_confirm => '删除此行程？其路线和统计数据将从车辆中删除，且无法撤销。';
+
+  @override
+  String get trips_delete_failed => '无法删除行程';
 }
 
 /// The translations for Chinese, as used in China (`zh_CN`).
@@ -6022,6 +6108,92 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String dashboard_trip_live_cost_ev(String electric) {
     return '目前：电费 $electric';
   }
+
+  @override
+  String get settings_section_share => '行程共享';
+
+  @override
+  String get settings_share_subtitle => '通过您自己的服务器共享行程实时位置';
+
+  @override
+  String get share_intro =>
+      '将车辆与您自己的 BladeWatch 共享服务器配对。之后在手动行程中，仪表板上的“共享位置”会生成车辆实时位置及出发以来路线的链接。';
+
+  @override
+  String get share_server_url => '服务器地址';
+
+  @override
+  String get share_code => '配对码';
+
+  @override
+  String get share_pair => '配对';
+
+  @override
+  String share_paired_to(String url) {
+    return '已与 $url 配对';
+  }
+
+  @override
+  String get share_unpair => '取消配对';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return '要取消车辆与 $url 的配对吗？正在进行的共享将停止。';
+  }
+
+  @override
+  String get share_err_invalid_code => '代码错误、已使用或已过期：请在管理页面生成新代码。';
+
+  @override
+  String get share_err_insecure_url => '地址必须以 https:// 开头';
+
+  @override
+  String get share_err_bad_url => '只输入服务器地址，例如 https://share.example.com';
+
+  @override
+  String get share_err_unreachable => '无法连接服务器。';
+
+  @override
+  String get share_err_server => '服务器拒绝了请求。';
+
+  @override
+  String get share_err_unauthorized => '服务器不再接受此车辆：请重新配对。';
+
+  @override
+  String get share_err_not_paired => '请先将车辆与共享服务器配对：设置 > 行程共享。';
+
+  @override
+  String get share_err_no_trip => '请先开始行程。';
+
+  @override
+  String get dashboard_share_location => '共享位置';
+
+  @override
+  String get dashboard_sharing_location => '正在共享位置：显示链接';
+
+  @override
+  String get share_dialog_title => '实时位置链接';
+
+  @override
+  String get share_dialog_privacy => '持有此链接的任何人都能看到车辆实时位置，直到您停止共享或结束行程。';
+
+  @override
+  String get share_stop => '停止共享';
+
+  @override
+  String get share_copy => '复制链接';
+
+  @override
+  String get share_copied => '已复制链接';
+
+  @override
+  String get trips_delete_tooltip => '删除行程';
+
+  @override
+  String get trips_delete_confirm => '删除此行程？其路线和统计数据将从车辆中删除，且无法撤销。';
+
+  @override
+  String get trips_delete_failed => '无法删除行程';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
@@ -9033,4 +9205,90 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String dashboard_trip_live_cost_ev(String electric) {
     return '目前：電費 $electric';
   }
+
+  @override
+  String get settings_section_share => '行程分享';
+
+  @override
+  String get settings_share_subtitle => '透過您自己的伺服器分享行程即時位置';
+
+  @override
+  String get share_intro =>
+      '將車輛與您自己的 BladeWatch 分享伺服器配對。之後在手動行程中，儀表板上的「分享位置」會產生車輛即時位置及出發以來路線的連結。';
+
+  @override
+  String get share_server_url => '伺服器位址';
+
+  @override
+  String get share_code => '配對碼';
+
+  @override
+  String get share_pair => '配對';
+
+  @override
+  String share_paired_to(String url) {
+    return '已與 $url 配對';
+  }
+
+  @override
+  String get share_unpair => '取消配對';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return '要取消車輛與 $url 的配對嗎？進行中的分享將停止。';
+  }
+
+  @override
+  String get share_err_invalid_code => '代碼錯誤、已使用或已過期：請在管理頁面產生新代碼。';
+
+  @override
+  String get share_err_insecure_url => '位址必須以 https:// 開頭';
+
+  @override
+  String get share_err_bad_url => '只輸入伺服器位址，例如 https://share.example.com';
+
+  @override
+  String get share_err_unreachable => '無法連線至伺服器。';
+
+  @override
+  String get share_err_server => '伺服器拒絕了要求。';
+
+  @override
+  String get share_err_unauthorized => '伺服器不再接受此車輛：請重新配對。';
+
+  @override
+  String get share_err_not_paired => '請先將車輛與分享伺服器配對：設定 > 行程分享。';
+
+  @override
+  String get share_err_no_trip => '請先開始行程。';
+
+  @override
+  String get dashboard_share_location => '分享位置';
+
+  @override
+  String get dashboard_sharing_location => '正在分享位置：顯示連結';
+
+  @override
+  String get share_dialog_title => '即時位置連結';
+
+  @override
+  String get share_dialog_privacy => '持有此連結的任何人都能看到車輛即時位置，直到您停止分享或結束行程。';
+
+  @override
+  String get share_stop => '停止分享';
+
+  @override
+  String get share_copy => '複製連結';
+
+  @override
+  String get share_copied => '已複製連結';
+
+  @override
+  String get trips_delete_tooltip => '刪除行程';
+
+  @override
+  String get trips_delete_confirm => '刪除此行程？其路線和統計資料將從車輛中刪除，且無法復原。';
+
+  @override
+  String get trips_delete_failed => '無法刪除行程';
 }

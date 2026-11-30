@@ -769,7 +769,11 @@ object AccSentryDaemon {
      */
     private fun exitSentryMode() {
         if (!inSentryMode) {
-            log("Not in sentry mode")
+            // Still tell CameraDaemon (BladeWatch-4eop): this process can be out of step with it
+            // (restarted, or an earlier notify lost), and CameraDaemon must never be left in sentry
+            // while the car is on. It handles a repeated ON.
+            log("Not in sentry mode — notifying CameraDaemon of ACC ON anyway")
+            notifyAccState(false)
             return
         }
 
@@ -1519,18 +1523,35 @@ object AccSentryDaemon {
      *
      * @param accOff true if ACC is OFF, false if ACC is ON
      */
-    private fun notifyAccState(accOff: Boolean) {
-        try {
-            val cmd = JSONObject()
-            cmd.put("command", "SET_CONFIG")
-            val config = JSONObject()
-            config.put("accOff", accOff)
-            cmd.put("config", config)
+    /** Retries for [notifyAccState]; a newer state supersedes an older one still retrying. */
+    private val accNotifyRetry = LatestWinsRetry()
 
-            sendSurveillanceCommandRaw(cmd)
-            log("ACC state notified to CameraDaemon: accOff=$accOff")
-        } catch (e: Exception) {
-            log("WARN: Failed to notify ACC state: " + e.message)
+    /** One serial thread, so retried notifications stay in order. */
+    private val accNotifyExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "AccNotify").apply { isDaemon = true }
+    }
+
+    /**
+     * Tell CameraDaemon the ACC state. Retried (5 attempts, 2 s apart) because a single lost IPC
+     * used to leave CameraDaemon in the wrong state until the next transition (BladeWatch-4eop).
+     */
+    private fun notifyAccState(accOff: Boolean) {
+        val gen = accNotifyRetry.begin()
+        accNotifyExecutor.execute {
+            val ok = accNotifyRetry.run(gen) {
+                try {
+                    val cmd = JSONObject()
+                    cmd.put("command", "SET_CONFIG")
+                    val config = JSONObject()
+                    config.put("accOff", accOff)
+                    cmd.put("config", config)
+                    sendSurveillanceCommandRaw(cmd) != null
+                } catch (e: Exception) {
+                    log("WARN: Failed to notify ACC state: " + e.message)
+                    false
+                }
+            }
+            log("ACC state notified to CameraDaemon: accOff=$accOff" + if (ok) "" else " (NOT delivered)")
         }
     }
 

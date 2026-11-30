@@ -489,6 +489,15 @@ flip this switch with their own fingerprint; with it, pairing already proved the
 so the opt-in only ever saves a legitimate owner from retyping it. Unpairing resets the flag — a
 new car has a different PIN, and the device must prove it again before trusting its sensor for it.
 
+## Trip sharing pairing (BladeWatch-1ux8)
+
+The car's pairing with the owner's share server lives in the secret store section **`trip_share`**
+(`server_url`, `token`), and the section is **daemon-only** (`ShareSettings.SECTION` in
+`TcpCommandServer.DAEMON_ONLY_SECRET_SECTIONS`, pinned by `DaemonOnlySecretSectionTest`): the app UID
+can neither read the car token nor plant one. Both apps reach it only through `ShareService`
+(Connect), whose answers never contain the token. The address is stored beside the token, not in the
+public config, so pairing and unpairing change both together.
+
 ## JWT + live-view flow
 
 ```

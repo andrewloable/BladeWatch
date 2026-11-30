@@ -328,6 +328,7 @@ Camera frame → GPU downscale → native motion pipeline → per-quadrant state
 - GPU pipeline: [GpuSurveillancePipeline.kt](app/src/main/java/com/loabletech/bladewatch/surveillance/GpuSurveillancePipeline.kt), [PanoramicCameraGpu.kt](app/src/main/java/com/loabletech/bladewatch/camera/PanoramicCameraGpu.kt)
 - BYD local: [BydDataCollector.kt](app/src/main/java/com/loabletech/bladewatch/byd/BydDataCollector.kt)
 - Config: [UnifiedConfigManager.kt](app/src/main/java/com/loabletech/bladewatch/config/UnifiedConfigManager.kt), [SecretConfigStore.kt](app/src/main/java/com/loabletech/bladewatch/config/SecretConfigStore.kt)
+- Owner-run share server (optional, epic BladeWatch-1ux8): [share/README.md](share/README.md), [share/API.md](share/API.md) (the wire contract), Go server [share/server/](share/server/), Angular pages [share/web/](share/web/); car side [app/src/main/java/com/loabletech/bladewatch/share/](app/src/main/java/com/loabletech/bladewatch/share/) (ShareSettings, ShareServerClient, TripTrack, TripShareManager) and [ShareServiceImpl.kt](app/src/main/java/com/loabletech/bladewatch/server/connect/impl/ShareServiceImpl.kt). No default server, no domain in the repo.
 - Owner-run Pear relay (optional, epic BladeWatch-a7mu): [relay/relay.js](relay/relay.js) is the server AND the reference for how the 12-digit relay key becomes key pairs; setup guide [relay/README.md](relay/README.md); design in `docs/networking-and-tunnels.md` "Owner-run relay". Never ship a relay key, address or default relay.
 
 ## BYD SDK Stub Pattern
@@ -394,6 +395,12 @@ directory belongs here, never under `flutter_ui/`. It never runs on the head uni
 **Web app — removed (BladeWatch-rdtj.22).** There is no browser client any more, so there is no
 web toolchain: no Node/npm requirement to build, no `web/` project, no Playwright. The only phone and
 desktop client is the companion above.
+
+**Share server pages — `share/web` (BladeWatch-1ux8).** The one Angular/Node project left: the public
+viewer page and LAN-only admin page of the OPTIONAL owner-run share server, embedded in its Go binary
+(`share/server`). Not a car or companion client, not built by Gradle; `cd share/web && npm ci && npx
+ng test --watch=false` and `cd share/server && go test ./...`. Never put an owner's domain, admin
+password or tunnel token in the repo: `tools/check_no_share_domain.sh` (CI) fails on them.
 
 ## Testing
 

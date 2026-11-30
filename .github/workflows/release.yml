@@ -389,6 +389,12 @@ jobs:
             |---|---|
             | `bladewatch-relay-*.tar.gz` | A Linux server with a public IPv4 address. Lets a phone on mobile data reach a car that is online through its own SIM. Set up from the `README.md` inside; BladeWatch works without it. |
 
+            ## Your own share server (optional), for live trip location links
+
+            | File | For |
+            |---|---|
+            | `bladewatch-share-*.tar.gz` | Any always-on machine with Docker, published through a Cloudflare tunnel on your own domain. Lets you send a link that shows where the car is during a manual trip. Set up from the `README.md` inside; BladeWatch works without it. |
+
             Reaches the car over Pear from anywhere, or directly on the car's Wi-Fi. Never
             install it on the car. iOS is not built by CI (it needs Apple signing this
             workflow deliberately has no secrets for); build it from source if you need it.
@@ -670,6 +676,67 @@ jobs:
       - uses: actions/upload-artifact@v6
         with:
           name: relay-${{ github.ref_name }}
+          path: dist/*.tar.gz
+          retention-days: 30
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*.tar.gz
+          fail_on_unmatched_files: true
+
+  # BladeWatch-1ux8.10: the owner-run share server (share/). Tests both halves, builds the image
+  # (no push: owners build it themselves with docker compose), checks that no owner domain or
+  # tunnel credential is in the repo, and attaches the source as bladewatch-share-<tag>.tar.gz.
+  build-share:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: No owner domain or tunnel credential in the repository
+        run: tools/check_no_share_domain.sh
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: share/server/go.mod
+
+      - name: Server tests
+        working-directory: share/server
+        run: |
+          go vet ./...
+          go test ./...
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: Web tests and build
+        working-directory: share/web
+        run: |
+          npm ci
+          npx ng test --watch=false
+          npx ng build
+
+      - name: Image builds
+        run: docker build -t bladewatch-share:ci share
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          # Tracked files only: never a .env, node_modules or build output.
+          git archive --format=tar.gz --prefix=bladewatch-share/ -o "dist/bladewatch-share-${GITHUB_REF_NAME}.tar.gz" HEAD:share
+          if tar -tzf dist/*.tar.gz | grep -E '(^|/)\.env$|node_modules/|/dist/[^.]'; then
+            echo "::error::share archive holds files it must not"
+            exit 1
+          fi
+          tar -tzf dist/*.tar.gz | head -40
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: share-${{ github.ref_name }}
           path: dist/*.tar.gz
           retention-days: 30
 

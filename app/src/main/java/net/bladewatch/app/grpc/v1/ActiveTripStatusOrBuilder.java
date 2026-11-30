@@ -143,4 +143,27 @@ public interface ActiveTripStatusOrBuilder extends
    * @return The liveHasFuel.
    */
   boolean getLiveHasFuel();
+
+  /**
+   * <pre>
+   * Live location sharing of this trip (BladeWatch-1ux8, ShareService): whether its link works now,
+   * and the link. Only a manual trip can be shared.
+   * </pre>
+   *
+   * <code>bool share_active = 15 [json_name = "shareActive"];</code>
+   * @return The shareActive.
+   */
+  boolean getShareActive();
+
+  /**
+   * <code>string share_url = 16 [json_name = "shareUrl"];</code>
+   * @return The shareUrl.
+   */
+  java.lang.String getShareUrl();
+  /**
+   * <code>string share_url = 16 [json_name = "shareUrl"];</code>
+   * @return The bytes for shareUrl.
+   */
+  com.google.protobuf.ByteString
+      getShareUrlBytes();
 }

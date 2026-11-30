@@ -839,6 +839,8 @@ const ActiveTripStatus$json = {
     {'1': 'live_fuel_cost', '3': 12, '4': 1, '5': 1, '10': 'liveFuelCost'},
     {'1': 'live_currency', '3': 13, '4': 1, '5': 9, '10': 'liveCurrency'},
     {'1': 'live_has_fuel', '3': 14, '4': 1, '5': 8, '10': 'liveHasFuel'},
+    {'1': 'share_active', '3': 15, '4': 1, '5': 8, '10': 'shareActive'},
+    {'1': 'share_url', '3': 16, '4': 1, '5': 9, '10': 'shareUrl'},
   ],
 };
 
@@ -853,7 +855,8 @@ final $typed_data.Uint8List activeTripStatusDescriptor = $convert.base64Decode(
     'UGF1c2VkEi4KE2xpdmVfY29zdF9hdmFpbGFibGUYCiABKAhSEWxpdmVDb3N0QXZhaWxhYmxlEi'
     'wKEmxpdmVfZWxlY3RyaWNfY29zdBgLIAEoAVIQbGl2ZUVsZWN0cmljQ29zdBIkCg5saXZlX2Z1'
     'ZWxfY29zdBgMIAEoAVIMbGl2ZUZ1ZWxDb3N0EiMKDWxpdmVfY3VycmVuY3kYDSABKAlSDGxpdm'
-    'VDdXJyZW5jeRIiCg1saXZlX2hhc19mdWVsGA4gASgIUgtsaXZlSGFzRnVlbA==');
+    'VDdXJyZW5jeRIiCg1saXZlX2hhc19mdWVsGA4gASgIUgtsaXZlSGFzRnVlbBIhCgxzaGFyZV9h'
+    'Y3RpdmUYDyABKAhSC3NoYXJlQWN0aXZlEhsKCXNoYXJlX3VybBgQIAEoCVIIc2hhcmVVcmw=');
 
 @$core.Deprecated('Use startManualTripRequestDescriptor instead')
 const StartManualTripRequest$json = {

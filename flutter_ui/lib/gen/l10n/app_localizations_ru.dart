@@ -3163,4 +3163,98 @@ class AppLocalizationsRu extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'Пока: электричество $electric';
   }
+
+  @override
+  String get settings_section_share => 'Поделиться поездкой';
+
+  @override
+  String get settings_share_subtitle =>
+      'Делитесь местоположением в поездке через свой сервер';
+
+  @override
+  String get share_intro =>
+      'Свяжите автомобиль со своим сервером BladeWatch. Во время ручной поездки кнопка «Поделиться местоположением» на панели даст ссылку на текущее положение машины и маршрут с начала.';
+
+  @override
+  String get share_server_url => 'Адрес сервера';
+
+  @override
+  String get share_code => 'Код сопряжения';
+
+  @override
+  String get share_pair => 'Связать';
+
+  @override
+  String share_paired_to(String url) {
+    return 'Связано с $url';
+  }
+
+  @override
+  String get share_unpair => 'Отвязать';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'Отвязать автомобиль от $url? Текущая трансляция остановится.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'Код неверный, уже использован или истёк: создайте новый на странице администратора.';
+
+  @override
+  String get share_err_insecure_url => 'Адрес должен начинаться с https://';
+
+  @override
+  String get share_err_bad_url =>
+      'Введите только адрес сервера, например https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'Сервер недоступен.';
+
+  @override
+  String get share_err_server => 'Сервер отклонил запрос.';
+
+  @override
+  String get share_err_unauthorized =>
+      'Сервер больше не принимает этот автомобиль: свяжите его заново.';
+
+  @override
+  String get share_err_not_paired =>
+      'Сначала свяжите автомобиль с сервером: Настройки > Поделиться поездкой.';
+
+  @override
+  String get share_err_no_trip => 'Сначала начните поездку.';
+
+  @override
+  String get dashboard_share_location => 'Поделиться местоположением';
+
+  @override
+  String get dashboard_sharing_location =>
+      'Местоположение передаётся: показать ссылку';
+
+  @override
+  String get share_dialog_title => 'Ссылка на местоположение';
+
+  @override
+  String get share_dialog_privacy =>
+      'Любой, у кого есть ссылка, видит положение машины, пока вы не остановите трансляцию или не завершите поездку.';
+
+  @override
+  String get share_stop => 'Остановить';
+
+  @override
+  String get share_copy => 'Копировать ссылку';
+
+  @override
+  String get share_copied => 'Ссылка скопирована';
+
+  @override
+  String get trips_delete_tooltip => 'Удалить поездку';
+
+  @override
+  String get trips_delete_confirm =>
+      'Удалить эту поездку? Маршрут и статистика будут удалены из автомобиля. Это нельзя отменить.';
+
+  @override
+  String get trips_delete_failed => 'Не удалось удалить поездку';
 }

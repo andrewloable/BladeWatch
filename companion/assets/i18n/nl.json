@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "Biometrie gebruiken in plaats van pincode",
     "settings_lock_biometric_reason": "BladeWatch-instellingen ontgrendelen",
     "settings_lock_biometric_retry": "Biometrie opnieuw proberen"
+  },
+  "share": {
+    "section": "Rit delen",
+    "subtitle": "Deel de live locatie van een rit via je eigen server",
+    "intro": "Koppel de auto aan je eigen BladeWatch-deelserver. Tijdens een handmatige rit geeft \"Locatie delen\" op het dashboard dan een link naar de live positie en de route sinds de start.",
+    "server_url": "Serveradres",
+    "code": "Koppelcode",
+    "pair": "Koppelen",
+    "paired_to": "Gekoppeld met {url}",
+    "unpair": "Ontkoppelen",
+    "unpair_confirm": "De auto ontkoppelen van {url}? Een lopende deling stopt.",
+    "err_invalid_code": "De code is onjuist, al gebruikt of verlopen: maak een nieuwe op de beheerpagina.",
+    "err_insecure_url": "Het adres moet beginnen met https://",
+    "err_bad_url": "Vul alleen het serveradres in, zoals https://share.example.com",
+    "err_unreachable": "De server is niet bereikbaar.",
+    "err_server": "De server weigerde het verzoek.",
+    "err_unauthorized": "De server accepteert deze auto niet meer: koppel hem opnieuw.",
+    "err_not_paired": "Koppel de auto eerst met je deelserver: Instellingen > Rit delen.",
+    "err_no_trip": "Start eerst een rit.",
+    "share_button": "Locatie delen",
+    "sharing_button": "Locatie wordt gedeeld: link tonen",
+    "dialog_title": "Link naar live locatie",
+    "privacy": "Iedereen met deze link ziet de live positie van de auto tot je stopt met delen of de rit beëindigt.",
+    "stop": "Stoppen met delen",
+    "copy": "Link kopiëren",
+    "copied": "Link gekopieerd"
   }
 }

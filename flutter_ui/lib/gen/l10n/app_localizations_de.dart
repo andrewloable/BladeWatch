@@ -3152,4 +3152,97 @@ class AppLocalizationsDe extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'Bisher: Strom $electric';
   }
+
+  @override
+  String get settings_section_share => 'Fahrt teilen';
+
+  @override
+  String get settings_share_subtitle =>
+      'Live-Standort einer Fahrt über Ihren eigenen Server teilen';
+
+  @override
+  String get share_intro =>
+      'Koppeln Sie das Auto mit Ihrem eigenen BladeWatch-Freigabeserver. Während einer manuellen Fahrt erzeugt „Standort teilen“ im Dashboard dann einen Link zur Live-Position des Autos und zur Strecke seit dem Start.';
+
+  @override
+  String get share_server_url => 'Serveradresse';
+
+  @override
+  String get share_code => 'Kopplungscode';
+
+  @override
+  String get share_pair => 'Koppeln';
+
+  @override
+  String share_paired_to(String url) {
+    return 'Gekoppelt mit $url';
+  }
+
+  @override
+  String get share_unpair => 'Kopplung aufheben';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'Kopplung mit $url aufheben? Eine laufende Freigabe endet.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'Der Code ist falsch, verbraucht oder abgelaufen: Erzeugen Sie auf der Admin-Seite einen neuen.';
+
+  @override
+  String get share_err_insecure_url => 'Die Adresse muss mit https:// beginnen';
+
+  @override
+  String get share_err_bad_url =>
+      'Nur die Serveradresse eingeben, z. B. https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'Der Server ist nicht erreichbar.';
+
+  @override
+  String get share_err_server => 'Der Server hat die Anfrage abgelehnt.';
+
+  @override
+  String get share_err_unauthorized =>
+      'Der Server akzeptiert dieses Auto nicht mehr: koppeln Sie es erneut.';
+
+  @override
+  String get share_err_not_paired =>
+      'Koppeln Sie das Auto zuerst mit Ihrem Freigabeserver: Einstellungen > Fahrt teilen.';
+
+  @override
+  String get share_err_no_trip => 'Starten Sie zuerst eine Fahrt.';
+
+  @override
+  String get dashboard_share_location => 'Standort teilen';
+
+  @override
+  String get dashboard_sharing_location => 'Standort wird geteilt: Link zeigen';
+
+  @override
+  String get share_dialog_title => 'Link zum Live-Standort';
+
+  @override
+  String get share_dialog_privacy =>
+      'Wer diesen Link hat, sieht die Live-Position des Autos, bis Sie das Teilen beenden oder die Fahrt beenden.';
+
+  @override
+  String get share_stop => 'Teilen beenden';
+
+  @override
+  String get share_copy => 'Link kopieren';
+
+  @override
+  String get share_copied => 'Link kopiert';
+
+  @override
+  String get trips_delete_tooltip => 'Fahrt löschen';
+
+  @override
+  String get trips_delete_confirm =>
+      'Diese Fahrt löschen? Strecke und Statistik werden vom Auto entfernt. Das lässt sich nicht rückgängig machen.';
+
+  @override
+  String get trips_delete_failed => 'Die Fahrt konnte nicht gelöscht werden';
 }

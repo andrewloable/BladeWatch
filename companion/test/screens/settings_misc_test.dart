@@ -165,6 +165,22 @@ void main() {
       await unmount(tester);
     });
 
+    // BladeWatch-1ux8.9: Trip Sharing opens its own page, as Trip Analytics does.
+    testWidgets('Trip Sharing opens from Settings', (tester) async {
+      await pump(tester, more: (s) {
+        s.rpc.stubJson('ShareService', 'GetShareStatus', {'status': {'paired': false}});
+      });
+      final row = find.byKey(const ValueKey('settings.sharing'));
+      await tester.ensureVisible(row);
+      await tester.tap(row);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('share.url')), findsOneWidget);
+      expect(find.text(t('share.section').toUpperCase()), findsWidgets); // the page title and its section
+      await tester.tap(find.byTooltip(MaterialLocalizations.of(tester.element(find.byKey(const ValueKey('share.url')))).backButtonTooltip));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('share.url')), findsNothing);
+    });
+
     testWidgets('a car that does not report overlay fields: no overlay section', (tester) async {
       await pump(tester);
       expect(find.text(t('recording.telemetry_overlay_title')), findsNothing);

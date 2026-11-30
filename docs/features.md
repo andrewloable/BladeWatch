@@ -217,7 +217,8 @@ Lock/Unlock/Flash were removed from both the in-car view and the web page by des
 
 Trip functionality includes:
 
-- Trip list and details.
+- Trip list and details. A trip can be deleted from its detail page, after a confirmation, in the
+  in-car app (BladeWatch-85ua, 1.5.0.0) and in the companion (`TripsService.DeleteTrip`).
 - Telemetry history per trip.
 - Similar trip lookup.
 - GPS traces.
@@ -265,7 +266,15 @@ Trip functionality includes:
   totals. A trip with no HEV driving, in particular every battery-only car's trip, is costed
   exactly as before. Charging or refuelling during a manual trip does not cancel what
   the drive used (BladeWatch-vs7j): the kWh a charger added are taken out, so the trip costs the
-  kWh driven before and after the charge.
+  kWh driven before and after the charge. On a trip with HEV driving the electricity cost is the energy taken
+  from the grid (battery drop plus plug-in charges, BladeWatch-9uie): what the engine put into the
+  battery is paid for by the fuel cost and is not billed again when EV driving uses it.
+- **Live trip location links** (BladeWatch-1ux8, 1.5.0.0). During a manual trip, **Share location**
+  (on the car's dashboard: a QR code and the link; in the companion: the phone's share sheet, a QR on
+  a TV) gives a link anyone can open in a browser to see where the car is now and its route since
+  Start Trip, with speed, distance and time. The link stops working when sharing stops or the trip
+  ends. It needs the owner's own share server (`share/`, Docker Compose behind a Cloudflare tunnel on
+  their domain), paired once in Settings > Trip Sharing with a code from the server's admin page.
 - **Consumption units** (Trips settings, in the car and in the companion), one for electricity and
   one for fuel: kWh/100 km (the default) or km/kWh, and L/100 km (the default) or km/L; with miles
   chosen, per 100 mi or mi/kWh and mi/L. The fuel choice is offered only where the other fuel

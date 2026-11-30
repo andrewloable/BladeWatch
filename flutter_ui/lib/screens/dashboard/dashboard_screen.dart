@@ -1,3 +1,6 @@
+import '../share/share_errors.dart';
+import 'package:flutter/services.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:async' show Timer, unawaited;
 import 'dart:math' as math;
 
@@ -219,6 +222,34 @@ class _ManualTripCardState extends State<_ManualTripCard> {
     super.dispose();
   }
 
+  /// BladeWatch-1ux8.8: share the trip (or show the running share's link).
+  Future<void> _share() async {
+    final c = widget.controller;
+    final trip = c.activeTrip;
+    if (trip.shareActive && trip.shareUrl.isNotEmpty) {
+      await _showLink(trip.shareUrl);
+      return;
+    }
+    final r = await c.startShare();
+    if (!mounted) return;
+    final url = r.url;
+    if (url != null) {
+      await _showLink(url);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          key: const ValueKey('dashboard.share.error'),
+          content: Text(shareErrorText(widget.l10n, r.error ?? '')),
+        ),
+      );
+    }
+  }
+
+  Future<void> _showLink(String url) => showDialog<void>(
+    context: context,
+    builder: (context) => _ShareLinkDialog(url: url, l10n: widget.l10n, onStop: widget.controller.stopShare),
+  );
+
   /// `H:MM:SS` since [startMs], never negative (the car's clock may differ from the head unit's).
   static String _elapsed(int startMs) {
     final seconds = math.max(0, DateTime.now().millisecondsSinceEpoch - startMs) ~/ 1000;
@@ -293,6 +324,22 @@ class _ManualTripCardState extends State<_ManualTripCard> {
             style: hudText(14, hud.accent, lineHeight: 20, weight: FontWeight.w700, em: 0.05),
           ),
         ],
+        // Live location sharing of the open manual trip (BladeWatch-1ux8.8).
+        if (running && c.canShare) ...[
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            key: const ValueKey('dashboard.manualTrip.share'),
+            onPressed: c.shareBusy ? null : _share,
+            icon: Icon(trip.shareActive ? Icons.share_location : Icons.ios_share),
+            label: Text(trip.shareActive ? l10n.dashboard_sharing_location : l10n.dashboard_share_location),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              foregroundColor: hud.accent,
+              side: BorderSide(color: hud.accent),
+              textStyle: hudText(16, hud.accent, lineHeight: 22, weight: FontWeight.w700, em: 0.05),
+            ),
+          ),
+        ],
         if (c.tripError) ...[
           const SizedBox(height: 10),
           Text(
@@ -302,6 +349,67 @@ class _ManualTripCardState extends State<_ManualTripCard> {
             style: hudText(14, hud.magenta, lineHeight: 20, weight: FontWeight.w600, em: 0.05),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// The running share's link (BladeWatch-1ux8.8): a QR to scan with a phone, the link itself, and
+/// Stop sharing. The privacy note says who can see what.
+class _ShareLinkDialog extends StatelessWidget {
+  final String url;
+  final AppLocalizations l10n;
+  final Future<void> Function() onStop;
+
+  const _ShareLinkDialog({required this.url, required this.l10n, required this.onStop});
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      key: const ValueKey('dashboard.share.dialog'),
+      title: Text(l10n.share_dialog_title),
+      // A fixed width: AlertDialog measures its content's intrinsic width, and QrImageView (a
+      // LayoutBuilder) cannot answer that -- the dialog would fail to lay out.
+      content: SizedBox(
+        width: 340,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // A white quiet zone: phone cameras read a QR on the HUD's dark background badly.
+              Container(
+                color: Colors.white,
+                padding: const EdgeInsets.all(12),
+                child: QrImageView(key: const ValueKey('dashboard.share.qr'), data: url, size: 220),
+              ),
+              const SizedBox(height: 12),
+              SelectableText(url, key: const ValueKey('dashboard.share.url'), textAlign: TextAlign.center),
+              const SizedBox(height: 12),
+              Text(l10n.share_dialog_privacy, textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const ValueKey('dashboard.share.copy'),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: url));
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.share_copied)));
+            }
+          },
+          child: Text(l10n.share_copy),
+        ),
+        TextButton(
+          key: const ValueKey('dashboard.share.stop'),
+          onPressed: () async {
+            await onStop();
+            if (context.mounted) Navigator.pop(context);
+          },
+          child: Text(l10n.share_stop),
+        ),
+        FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.dialog_close)),
       ],
     );
   }

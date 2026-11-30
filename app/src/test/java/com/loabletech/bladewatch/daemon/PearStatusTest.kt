@@ -90,7 +90,10 @@ class PearStatusTest {
     fun `the file holds counts and times only, readable by its owner alone`() {
         healthy()
         assertEquals(
-            setOf("updatedAt", "joined", "online", "companions", "lastCompanionAt", "recentCloses"),
+            setOf(
+                "updatedAt", "joined", "online", "companions", "lastCompanionAt", "recentCloses",
+                "relay", "firewalled", "lastConnectionRelayed",
+            ),
             JSONObject(file.readText()).keys().asSequence().toSet(),
         )
         assertEquals(
@@ -131,5 +134,30 @@ class PearStatusTest {
         assertEquals(false, r.getBoolean("running"))
         assertEquals(false, reachable(r))
         assertTrue(r.has("enabled") && r.has("companions") && r.has("lastCompanionAt"))
+    }
+
+    // ── BladeWatch-drsr: whether the relay is on and used, visible without debug logging ──
+
+    @Test
+    fun `the relay state names only the relay's public key prefix`() {
+        assertEquals("on:0a1b2c3d", PearStatus.relayState(JSONObject().put("relayPublicKey", "0a1b2c3d" + "e".repeat(56)), null))
+        assertEquals("off", PearStatus.relayState(JSONObject().put("relayPublicKey", ""), null))
+        assertEquals("failed:BAD_KEY", PearStatus.relayState(null, "BAD_KEY"))
+        assertEquals("failed:unknown", PearStatus.relayState(null, null))
+    }
+
+    @Test
+    fun `relay, firewalled and the last connection's path are written`() {
+        healthy()
+        status.relay = "on:0a1b2c3d"
+        status.firewalled = true
+        status.lastConnectionRelayed = true
+        status.recordClose(JSONObject().put("error", "ETIMEDOUT").put("relayed", true))
+        assertTrue(status.write())
+        val j = JSONObject(file.readText())
+        assertEquals("on:0a1b2c3d", j.getString("relay"))
+        assertTrue(j.getBoolean("firewalled"))
+        assertTrue(j.getBoolean("lastConnectionRelayed"))
+        assertTrue(j.getJSONArray("recentCloses").getJSONObject(0).getBoolean("relayed"))
     }
 }

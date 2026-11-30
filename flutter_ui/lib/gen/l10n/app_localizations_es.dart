@@ -3160,4 +3160,97 @@ class AppLocalizationsEs extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'Hasta ahora: electricidad $electric';
   }
+
+  @override
+  String get settings_section_share => 'Compartir viaje';
+
+  @override
+  String get settings_share_subtitle =>
+      'Comparte la ubicación en directo de un viaje mediante tu propio servidor';
+
+  @override
+  String get share_intro =>
+      'Vincula el coche con tu propio servidor de BladeWatch para compartir. Después, durante un viaje manual, «Compartir ubicación» en el panel crea un enlace a la posición en directo del coche y su ruta desde el inicio.';
+
+  @override
+  String get share_server_url => 'Dirección del servidor';
+
+  @override
+  String get share_code => 'Código de vinculación';
+
+  @override
+  String get share_pair => 'Vincular';
+
+  @override
+  String share_paired_to(String url) {
+    return 'Vinculado con $url';
+  }
+
+  @override
+  String get share_unpair => 'Desvincular';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return '¿Desvincular el coche de $url? Se detendrá lo que se esté compartiendo.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'El código es incorrecto, ya se usó o caducó: genera otro en la página de administración.';
+
+  @override
+  String get share_err_insecure_url => 'La dirección debe empezar por https://';
+
+  @override
+  String get share_err_bad_url =>
+      'Escribe solo la dirección del servidor, como https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'No se pudo contactar con el servidor.';
+
+  @override
+  String get share_err_server => 'El servidor rechazó la solicitud.';
+
+  @override
+  String get share_err_unauthorized =>
+      'El servidor ya no acepta este coche: vuelve a vincularlo.';
+
+  @override
+  String get share_err_not_paired =>
+      'Vincula antes el coche con tu servidor: Ajustes > Compartir viaje.';
+
+  @override
+  String get share_err_no_trip => 'Inicia primero un viaje.';
+
+  @override
+  String get dashboard_share_location => 'Compartir ubicación';
+
+  @override
+  String get dashboard_sharing_location => 'Compartiendo ubicación: ver enlace';
+
+  @override
+  String get share_dialog_title => 'Enlace de ubicación en directo';
+
+  @override
+  String get share_dialog_privacy =>
+      'Quien tenga este enlace verá la posición del coche en directo hasta que dejes de compartir o termines el viaje.';
+
+  @override
+  String get share_stop => 'Dejar de compartir';
+
+  @override
+  String get share_copy => 'Copiar enlace';
+
+  @override
+  String get share_copied => 'Enlace copiado';
+
+  @override
+  String get trips_delete_tooltip => 'Eliminar viaje';
+
+  @override
+  String get trips_delete_confirm =>
+      '¿Eliminar este viaje? Su ruta y sus estadísticas se borran del coche. No se puede deshacer.';
+
+  @override
+  String get trips_delete_failed => 'No se pudo eliminar el viaje';
 }

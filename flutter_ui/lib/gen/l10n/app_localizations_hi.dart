@@ -3123,4 +3123,97 @@ class AppLocalizationsHi extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'अब तक: बिजली $electric';
   }
+
+  @override
+  String get settings_section_share => 'यात्रा साझा करना';
+
+  @override
+  String get settings_share_subtitle =>
+      'अपने सर्वर से यात्रा का लाइव स्थान साझा करें';
+
+  @override
+  String get share_intro =>
+      'कार को अपने BladeWatch शेयर सर्वर से जोड़ें। फिर मैनुअल यात्रा के दौरान डैशबोर्ड पर \"स्थान साझा करें\" कार की लाइव स्थिति और शुरुआत से रास्ते का लिंक देता है।';
+
+  @override
+  String get share_server_url => 'सर्वर पता';
+
+  @override
+  String get share_code => 'पेयरिंग कोड';
+
+  @override
+  String get share_pair => 'जोड़ें';
+
+  @override
+  String share_paired_to(String url) {
+    return '$url से जुड़ा';
+  }
+
+  @override
+  String get share_unpair => 'अलग करें';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'कार को $url से अलग करें? चल रहा साझाकरण रुक जाएगा।';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'कोड गलत, उपयोग किया हुआ या समाप्त है: एडमिन पेज पर नया बनाएँ।';
+
+  @override
+  String get share_err_insecure_url => 'पता https:// से शुरू होना चाहिए';
+
+  @override
+  String get share_err_bad_url =>
+      'केवल सर्वर पता लिखें, जैसे https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'सर्वर तक नहीं पहुँचा जा सका।';
+
+  @override
+  String get share_err_server => 'सर्वर ने अनुरोध अस्वीकार किया।';
+
+  @override
+  String get share_err_unauthorized =>
+      'सर्वर अब इस कार को स्वीकार नहीं करता: फिर से जोड़ें।';
+
+  @override
+  String get share_err_not_paired =>
+      'पहले कार को अपने शेयर सर्वर से जोड़ें: सेटिंग्स > यात्रा साझा करना।';
+
+  @override
+  String get share_err_no_trip => 'पहले यात्रा शुरू करें।';
+
+  @override
+  String get dashboard_share_location => 'स्थान साझा करें';
+
+  @override
+  String get dashboard_sharing_location => 'स्थान साझा हो रहा है: लिंक दिखाएँ';
+
+  @override
+  String get share_dialog_title => 'लाइव स्थान लिंक';
+
+  @override
+  String get share_dialog_privacy =>
+      'जिसके पास यह लिंक है, वह साझा करना रोकने या यात्रा समाप्त होने तक कार की लाइव स्थिति देखता है।';
+
+  @override
+  String get share_stop => 'साझा करना रोकें';
+
+  @override
+  String get share_copy => 'लिंक कॉपी करें';
+
+  @override
+  String get share_copied => 'लिंक कॉपी हुआ';
+
+  @override
+  String get trips_delete_tooltip => 'यात्रा हटाएँ';
+
+  @override
+  String get trips_delete_confirm =>
+      'यह यात्रा हटाएँ? इसका रास्ता और आँकड़े कार से हट जाएँगे। इसे पूर्ववत नहीं किया जा सकता।';
+
+  @override
+  String get trips_delete_failed => 'यात्रा हटाई नहीं जा सकी';
 }

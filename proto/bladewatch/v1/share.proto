@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package bladewatch.v1;
+
+option java_package = "net.bladewatch.app.grpc.v1";
+option java_multiple_files = true;
+
+// ShareService: live trip location sharing through the owner's own share server
+// (BladeWatch-1ux8). The car pairs with the server once (a code from the server's admin page),
+// then, while a MANUAL trip is open, the owner can share it: the car uploads the trip's track and
+// live positions, and the server shows them at a link anyone can open. The link ends with the trip.
+// The wire contract with the server is share/API.md.
+service ShareService {
+  rpc GetShareStatus(GetShareStatusRequest) returns (GetShareStatusResponse);
+  rpc PairShareServer(PairShareServerRequest) returns (PairShareServerResponse);
+  rpc UnpairShareServer(UnpairShareServerRequest) returns (UnpairShareServerResponse);
+  rpc StartShare(StartShareRequest) returns (StartShareResponse);
+  rpc StopShare(StopShareRequest) returns (StopShareResponse);
+}
+
+message ShareStatus {
+  // The car holds a token for a share server.
+  bool paired = 1;
+  // The server's address as the owner entered it (an origin, e.g. https://share.example.com).
+  string server_url = 2;
+  // A share is running: its link works.
+  bool share_active = 3;
+  string share_url = 4;
+  // When the server last acknowledged an upload; 0 when none yet.
+  int64 last_upload_ms = 5;
+  // The last upload or pairing failure as a code (see the *_response error codes), "" when none.
+  string last_error = 6;
+}
+
+message GetShareStatusRequest {}
+
+message GetShareStatusResponse {
+  ShareStatus status = 1;
+}
+
+message PairShareServerRequest {
+  string server_url = 1;
+  // The pairing code from the server's admin page (XXXX-XXXX).
+  string code = 2;
+}
+
+// error codes: "insecure_url" (not https), "bad_url", "invalid_code", "unreachable",
+// "server_error".
+message PairShareServerResponse {
+  bool success = 1;
+  string error = 2;
+  ShareStatus status = 3;
+}
+
+message UnpairShareServerRequest {}
+
+message UnpairShareServerResponse {
+  ShareStatus status = 1;
+}
+
+message StartShareRequest {}
+
+// error codes: "not_paired", "no_manual_trip", "unauthorized" (the server revoked this car),
+// "unreachable", "server_error". A share already running answers success with its url.
+message StartShareResponse {
+  bool success = 1;
+  string error = 2;
+  string url = 3;
+  ShareStatus status = 4;
+}
+
+message StopShareRequest {}
+
+message StopShareResponse {
+  ShareStatus status = 1;
+}

@@ -280,11 +280,15 @@ object PearDaemon {
                         relay.isEmpty() -> log.info("relay off")
                         else -> log.info("relay on (relay ${relay.take(8)}...)")
                     }
+                    // BladeWatch-drsr: visible in pear_status.json, so a field test needs no debug logging.
+                    status.relay = PearStatus.relayState(ok, frame.optJSONObject("err")?.optString("code"))
+                    status.write()
                 }
                 ID_DHT_STATUS -> {
                     // An error means this pear-end has no dht.status (older than flutter_pear 0.4.4):
                     // reachability is then unknown, not false.
                     status.online = frame.optJSONObject("ok")?.optBoolean("online")
+                    status.firewalled = frame.optJSONObject("ok")?.takeIf { it.has("firewalled") }?.optBoolean("firewalled")
                     status.write()
                 }
                 // A failed connection.write means pear-end no longer knows the peer: its streams are
@@ -301,6 +305,7 @@ object PearDaemon {
                     log.info("companion connected (peers=${++peers})")
                     status.companions = peers
                     status.lastCompanionAt = System.currentTimeMillis()
+                    if (p?.has("relayed") == true) status.lastConnectionRelayed = p.optBoolean("relayed")
                     status.write()
                 }
                 "connection.data" -> {

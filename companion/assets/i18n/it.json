@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "Usa la biometria invece del PIN",
     "settings_lock_biometric_reason": "Sblocca le impostazioni di BladeWatch",
     "settings_lock_biometric_retry": "Riprova con la biometria"
+  },
+  "share": {
+    "section": "Condivisione viaggio",
+    "subtitle": "Condividi la posizione in tempo reale di un viaggio tramite il tuo server",
+    "intro": "Associa l'auto al tuo server di condivisione BladeWatch. Poi, durante un viaggio manuale, «Condividi posizione» nella dashboard crea un link alla posizione in tempo reale e al percorso dalla partenza.",
+    "server_url": "Indirizzo del server",
+    "code": "Codice di associazione",
+    "pair": "Associa",
+    "paired_to": "Associato a {url}",
+    "unpair": "Dissocia",
+    "unpair_confirm": "Dissociare l'auto da {url}? Una condivisione in corso si interrompe.",
+    "err_invalid_code": "Il codice è errato, già usato o scaduto: creane uno nuovo nella pagina di amministrazione.",
+    "err_insecure_url": "L'indirizzo deve iniziare con https://",
+    "err_bad_url": "Inserisci solo l'indirizzo del server, ad esempio https://share.example.com",
+    "err_unreachable": "Il server non è raggiungibile.",
+    "err_server": "Il server ha rifiutato la richiesta.",
+    "err_unauthorized": "Il server non accetta più quest'auto: associala di nuovo.",
+    "err_not_paired": "Associa prima l'auto al tuo server: Impostazioni > Condivisione viaggio.",
+    "err_no_trip": "Avvia prima un viaggio.",
+    "share_button": "Condividi posizione",
+    "sharing_button": "Posizione condivisa: mostra link",
+    "dialog_title": "Link alla posizione in tempo reale",
+    "privacy": "Chiunque abbia questo link vede la posizione dell'auto finché non interrompi la condivisione o termini il viaggio.",
+    "stop": "Interrompi condivisione",
+    "copy": "Copia link",
+    "copied": "Link copiato"
   }
 }

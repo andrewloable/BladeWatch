@@ -3110,4 +3110,97 @@ class AppLocalizationsTh extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'ถึงตอนนี้: ไฟฟ้า $electric';
   }
+
+  @override
+  String get settings_section_share => 'แชร์การเดินทาง';
+
+  @override
+  String get settings_share_subtitle =>
+      'แชร์ตำแหน่งสดของการเดินทางผ่านเซิร์ฟเวอร์ของคุณเอง';
+
+  @override
+  String get share_intro =>
+      'จับคู่รถกับเซิร์ฟเวอร์แชร์ BladeWatch ของคุณ จากนั้นระหว่างการเดินทางแบบแมนนวล \"แชร์ตำแหน่ง\" บนแดชบอร์ดจะให้ลิงก์ตำแหน่งสดและเส้นทางตั้งแต่เริ่มต้น';
+
+  @override
+  String get share_server_url => 'ที่อยู่เซิร์ฟเวอร์';
+
+  @override
+  String get share_code => 'รหัสจับคู่';
+
+  @override
+  String get share_pair => 'จับคู่';
+
+  @override
+  String share_paired_to(String url) {
+    return 'จับคู่กับ $url แล้ว';
+  }
+
+  @override
+  String get share_unpair => 'ยกเลิกการจับคู่';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'ยกเลิกการจับคู่รถจาก $url? การแชร์ที่กำลังทำอยู่จะหยุด';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'รหัสไม่ถูกต้อง ใช้แล้ว หรือหมดอายุ: สร้างรหัสใหม่ในหน้าผู้ดูแล';
+
+  @override
+  String get share_err_insecure_url => 'ที่อยู่ต้องขึ้นต้นด้วย https://';
+
+  @override
+  String get share_err_bad_url =>
+      'ใส่เฉพาะที่อยู่เซิร์ฟเวอร์ เช่น https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้';
+
+  @override
+  String get share_err_server => 'เซิร์ฟเวอร์ปฏิเสธคำขอ';
+
+  @override
+  String get share_err_unauthorized =>
+      'เซิร์ฟเวอร์ไม่ยอมรับรถคันนี้แล้ว: โปรดจับคู่ใหม่';
+
+  @override
+  String get share_err_not_paired =>
+      'จับคู่รถกับเซิร์ฟเวอร์ก่อน: การตั้งค่า > แชร์การเดินทาง';
+
+  @override
+  String get share_err_no_trip => 'เริ่มการเดินทางก่อน';
+
+  @override
+  String get dashboard_share_location => 'แชร์ตำแหน่ง';
+
+  @override
+  String get dashboard_sharing_location => 'กำลังแชร์ตำแหน่ง: แสดงลิงก์';
+
+  @override
+  String get share_dialog_title => 'ลิงก์ตำแหน่งสด';
+
+  @override
+  String get share_dialog_privacy =>
+      'ทุกคนที่มีลิงก์นี้จะเห็นตำแหน่งสดของรถจนกว่าคุณจะหยุดแชร์หรือจบการเดินทาง';
+
+  @override
+  String get share_stop => 'หยุดแชร์';
+
+  @override
+  String get share_copy => 'คัดลอกลิงก์';
+
+  @override
+  String get share_copied => 'คัดลอกลิงก์แล้ว';
+
+  @override
+  String get trips_delete_tooltip => 'ลบการเดินทาง';
+
+  @override
+  String get trips_delete_confirm =>
+      'ลบการเดินทางนี้? เส้นทางและสถิติจะถูกลบออกจากรถ และไม่สามารถย้อนกลับได้';
+
+  @override
+  String get trips_delete_failed => 'ไม่สามารถลบการเดินทางได้';
 }

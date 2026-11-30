@@ -26,6 +26,8 @@ class DaemonOnlySecretSectionTest {
     private val server = TcpCommandServer(19876)
     private val sections = listOf(
         LanTls.SECTION, PearTopic.SECTION, LanDiscoveryResponder.SECTION, CompanionPairing.SECTION, SettingsLock.SECTION,
+        // BladeWatch-1ux8.6: the share server's car token.
+        net.bladewatch.app.share.ShareSettings.SECTION,
     )
 
     @Before

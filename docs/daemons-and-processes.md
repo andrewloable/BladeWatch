@@ -311,6 +311,26 @@ Two fixes, the second a backstop for the first:
   exit 1, which is another live instance). Its 5-try limit counts a crash loop only: a run of 60 s
   or more resets it. Measured: back 4 s after a fatal signal.
 
+### ACC state: delivery and reconciliation (BladeWatch-4eop)
+
+ACC reaches CameraDaemon as a `SET_CONFIG {accOff}` message from AccSentryDaemon on the
+surveillance IPC (19877), which calls `CameraDaemon.onAccStateChanged`. On 2026-11-30 the ACC ON
+after a charging stop never arrived: CameraDaemon believed the car was off for 90 minutes of
+driving, and a manual trip's recorder stayed paused (its route ended where the car had parked).
+The daemon logs from that window were lost, so the root cause is not known. Three things now make
+a lost transition self-correcting:
+
+- **Retry.** `AccSentryDaemon.notifyAccState` retries up to 5 times, 2 s apart, on one serial thread
+  (`LatestWinsRetry`); a newer state stops an older one still retrying, so a late OFF can never
+  land after the ON that followed it.
+- **ON is always sent.** `exitSentryMode` notifies ACC ON even when its own `inSentryMode` says it
+  was not in sentry mode (a restarted AccSentryDaemon is out of step with CameraDaemon).
+- **Reconciliation.** Every 30 s CameraDaemon reads the BYD power level
+  (`AccMonitor.readPowerLevel`, side-effect free, null on failure) and `AccReconciler` applies the
+  hardware state through `onAccStateChanged` after **two consecutive** definite disagreements
+  (level 0 = OFF, level 2 or more = ON). The ACC level (1) and failed reads count as unknown and
+  reset the count: a wrong OFF while driving would arm surveillance. Log line: `ACC reconcile:`.
+
 ### Ready sentinel and readiness probe
 
 The daemon signals "startup complete" by writing its PID to a sentinel file:

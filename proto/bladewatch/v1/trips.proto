@@ -405,6 +405,11 @@ message ActiveTripStatus {
   double live_fuel_cost = 12;
   string live_currency = 13;
   bool live_has_fuel = 14;
+
+  // Live location sharing of this trip (BladeWatch-1ux8, ShareService): whether its link works now,
+  // and the link. Only a manual trip can be shared.
+  bool share_active = 15;
+  string share_url = 16;
 }
 
 message StartManualTripRequest {}

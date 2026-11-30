@@ -1,3 +1,4 @@
+import 'package:bladewatch_rpc/rpc/services/share_service_client.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../gen/l10n/app_localizations.dart';
@@ -34,6 +35,8 @@ import 'settings_recording_controller.dart';
 import 'settings_recording_screen.dart';
 import 'settings_relay_controller.dart';
 import 'settings_relay_screen.dart';
+import 'settings_share_controller.dart';
+import 'settings_share_screen.dart';
 import 'settings_lock_controller.dart';
 import 'settings_security_screen.dart';
 import 'settings_trips_screen.dart';
@@ -95,6 +98,10 @@ class SettingsHubDependencies {
   /// the Dashboard. Null hides that section (tests that do not exercise it).
   final PairingChannel? pairingChannel;
 
+  /// BladeWatch-1ux8.8: Trip Sharing (pairing with the owner's share server). Null hides that
+  /// section (tests that do not exercise it).
+  final ShareServiceClient? shareService;
+
   const SettingsHubDependencies({
     required this.prefs,
     required this.shellController,
@@ -118,6 +125,7 @@ class SettingsHubDependencies {
     this.overlayFieldsPostSender,
     required this.settingsLockController,
     this.pairingChannel,
+    this.shareService,
   });
 }
 
@@ -127,7 +135,7 @@ class SettingsHubDependencies {
 const String _statusOverlaySection = 'statusOverlay';
 const String _developerOptionsSection = 'developerOptions';
 
-enum _Section { appearance, recording, surveillance, trips, overlay, daemons, relay, privacy, security }
+enum _Section { appearance, recording, surveillance, trips, overlay, daemons, relay, share, privacy, security }
 
 /// Ground truth: `SettingsFragment.kt`'s landscape two-pane sub-rail — see
 /// the class doc for why this port doesn't also build the portrait
@@ -237,6 +245,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         );
         controller = c;
         content = SettingsRelayScreen(controller: c);
+      case _Section.share:
+        final c = SettingsShareController(service: deps.shareService!);
+        controller = c;
+        content = SettingsShareScreen(controller: c);
       case _Section.privacy:
         final c = SettingsPrivacyController(
           storageService: deps.storageService,
@@ -274,6 +286,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _Section.overlay => l10n.settings_section_overlay,
     _Section.daemons => l10n.settings_section_daemons,
     _Section.relay => l10n.settings_section_relay,
+    _Section.share => l10n.settings_section_share,
     _Section.privacy => l10n.settings_section_privacy,
     _Section.security => l10n.settings_section_security,
   };
@@ -295,6 +308,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _Section.overlay => l10n.settings_overlay_subtitle,
     _Section.daemons => l10n.settings_section_daemons_subtitle,
     _Section.relay => l10n.settings_relay_subtitle,
+    _Section.share => l10n.settings_share_subtitle,
     _Section.privacy => null,
     _Section.security => l10n.settings_section_security_subtitle,
   };
@@ -307,6 +321,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _Section.overlay => Icons.layers,
     _Section.daemons => Icons.miscellaneous_services,
     _Section.relay => Icons.alt_route,
+    _Section.share => Icons.share_location,
     _Section.privacy => Icons.privacy_tip,
     _Section.security => Icons.lock,
   };
@@ -330,6 +345,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: HudSectionLabel(l10n.settings_subrail_overline),
               ),
               for (final section in _Section.values)
+                if (section != _Section.share || widget.deps.shareService != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: HudListRow(

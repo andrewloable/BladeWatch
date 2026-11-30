@@ -28,6 +28,19 @@ class PearStatus(private val file: File, private val now: () -> Long = System::c
 
     @Volatile var lastCompanionAt: Long? = null
 
+    /**
+     * BladeWatch-drsr: whether pear-end took the owner's relay -- "off", "on:" + the first 8 hex of the
+     * relay's PUBLIC key (what the relay logs; never the relay key), or "failed:" + an error code. Null
+     * before the first relay.set answer (or for a car that never had a relay).
+     */
+    @Volatile var relay: String? = null
+
+    /** HyperDHT's view: true when peers cannot dial this car directly. Null when unknown. */
+    @Volatile var firewalled: Boolean? = null
+
+    /** Whether the most recent companion connection went through the relay. Null before one. */
+    @Volatile var lastConnectionRelayed: Boolean? = null
+
     private val closes = ArrayDeque<JSONObject>()
 
     /**
@@ -56,6 +69,9 @@ class PearStatus(private val file: File, private val now: () -> Long = System::c
             .put("online", online ?: JSONObject.NULL)
             .put("companions", companions)
             .put("lastCompanionAt", lastCompanionAt ?: JSONObject.NULL)
+            .put("relay", relay ?: JSONObject.NULL)
+            .put("firewalled", firewalled ?: JSONObject.NULL)
+            .put("lastConnectionRelayed", lastConnectionRelayed ?: JSONObject.NULL)
             .put("recentCloses", JSONArray(closes.toList()))
         val tmp = File(file.path + ".tmp")
         tmp.writeText(json.toString())
@@ -74,7 +90,15 @@ class PearStatus(private val file: File, private val now: () -> Long = System::c
         const val MAX_CLOSES = 20
 
         /** pear-end's close stats: counts and codes only (see flutter_pear's CHANGELOG). */
-        val CLOSE_FIELDS = listOf("error", "ageMs", "bytesIn", "bytesOut", "rtt", "rtoCount", "retransmits", "ipv6")
+        val CLOSE_FIELDS = listOf("error", "ageMs", "bytesIn", "bytesOut", "rtt", "rtoCount", "retransmits", "ipv6", "relayed")
+
+        /** The [relay] value for pear-end's relay.set answer: [ok] its result, [errCode] its error. */
+        @JvmStatic
+        fun relayState(ok: JSONObject?, errCode: String?): String {
+            if (ok == null) return "failed:" + (errCode?.takeIf { it.isNotEmpty() } ?: "unknown")
+            val key = ok.optString("relayPublicKey")
+            return if (key.isEmpty()) "off" else "on:" + key.take(8)
+        }
 
         /** Older than three sweeps: pear_daemon has stopped updating it, whatever it last said. */
         const val STALE_MS = 90_000L

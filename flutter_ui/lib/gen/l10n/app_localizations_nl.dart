@@ -3138,4 +3138,97 @@ class AppLocalizationsNl extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'Tot nu toe: elektriciteit $electric';
   }
+
+  @override
+  String get settings_section_share => 'Rit delen';
+
+  @override
+  String get settings_share_subtitle =>
+      'Deel de live locatie van een rit via je eigen server';
+
+  @override
+  String get share_intro =>
+      'Koppel de auto aan je eigen BladeWatch-deelserver. Tijdens een handmatige rit geeft \"Locatie delen\" op het dashboard dan een link naar de live positie en de route sinds de start.';
+
+  @override
+  String get share_server_url => 'Serveradres';
+
+  @override
+  String get share_code => 'Koppelcode';
+
+  @override
+  String get share_pair => 'Koppelen';
+
+  @override
+  String share_paired_to(String url) {
+    return 'Gekoppeld met $url';
+  }
+
+  @override
+  String get share_unpair => 'Ontkoppelen';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'De auto ontkoppelen van $url? Een lopende deling stopt.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'De code is onjuist, al gebruikt of verlopen: maak een nieuwe op de beheerpagina.';
+
+  @override
+  String get share_err_insecure_url => 'Het adres moet beginnen met https://';
+
+  @override
+  String get share_err_bad_url =>
+      'Vul alleen het serveradres in, zoals https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'De server is niet bereikbaar.';
+
+  @override
+  String get share_err_server => 'De server weigerde het verzoek.';
+
+  @override
+  String get share_err_unauthorized =>
+      'De server accepteert deze auto niet meer: koppel hem opnieuw.';
+
+  @override
+  String get share_err_not_paired =>
+      'Koppel de auto eerst met je deelserver: Instellingen > Rit delen.';
+
+  @override
+  String get share_err_no_trip => 'Start eerst een rit.';
+
+  @override
+  String get dashboard_share_location => 'Locatie delen';
+
+  @override
+  String get dashboard_sharing_location => 'Locatie wordt gedeeld: link tonen';
+
+  @override
+  String get share_dialog_title => 'Link naar live locatie';
+
+  @override
+  String get share_dialog_privacy =>
+      'Iedereen met deze link ziet de live positie van de auto tot je stopt met delen of de rit beëindigt.';
+
+  @override
+  String get share_stop => 'Stoppen met delen';
+
+  @override
+  String get share_copy => 'Link kopiëren';
+
+  @override
+  String get share_copied => 'Link gekopieerd';
+
+  @override
+  String get trips_delete_tooltip => 'Rit verwijderen';
+
+  @override
+  String get trips_delete_confirm =>
+      'Deze rit verwijderen? De route en statistieken worden van de auto gewist. Dit kan niet ongedaan worden gemaakt.';
+
+  @override
+  String get trips_delete_failed => 'Kan de rit niet verwijderen';
 }

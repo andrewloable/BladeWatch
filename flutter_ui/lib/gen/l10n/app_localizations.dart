@@ -5497,6 +5497,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'So far: electricity {electric}'**
   String dashboard_trip_live_cost_ev(String electric);
+
+  /// No description provided for @settings_section_share.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Sharing'**
+  String get settings_section_share;
+
+  /// No description provided for @settings_share_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a trip\'s live location through your own server'**
+  String get settings_share_subtitle;
+
+  /// No description provided for @share_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair the car with your own BladeWatch share server. Then, during a manual trip, Share location on the dashboard gives a link to the car\'s live position and its route since the start.'**
+  String get share_intro;
+
+  /// No description provided for @share_server_url.
+  ///
+  /// In en, this message translates to:
+  /// **'Server address'**
+  String get share_server_url;
+
+  /// No description provided for @share_code.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairing code'**
+  String get share_code;
+
+  /// No description provided for @share_pair.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair'**
+  String get share_pair;
+
+  /// No description provided for @share_paired_to.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired with {url}'**
+  String share_paired_to(String url);
+
+  /// No description provided for @share_unpair.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpair'**
+  String get share_unpair;
+
+  /// No description provided for @share_unpair_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpair the car from {url}? A running share stops.'**
+  String share_unpair_confirm(String url);
+
+  /// No description provided for @share_err_invalid_code.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong, used or expired: make a new one on the admin page.'**
+  String get share_err_invalid_code;
+
+  /// No description provided for @share_err_insecure_url.
+  ///
+  /// In en, this message translates to:
+  /// **'The address must start with https://'**
+  String get share_err_insecure_url;
+
+  /// No description provided for @share_err_bad_url.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter only the server address, like https://share.example.com'**
+  String get share_err_bad_url;
+
+  /// No description provided for @share_err_unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server could not be reached.'**
+  String get share_err_unreachable;
+
+  /// No description provided for @share_err_server.
+  ///
+  /// In en, this message translates to:
+  /// **'The server refused the request.'**
+  String get share_err_server;
+
+  /// No description provided for @share_err_unauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'The server no longer accepts this car: pair it again.'**
+  String get share_err_unauthorized;
+
+  /// No description provided for @share_err_not_paired.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair the car with your share server first: Settings > Trip Sharing.'**
+  String get share_err_not_paired;
+
+  /// No description provided for @share_err_no_trip.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a trip first.'**
+  String get share_err_no_trip;
+
+  /// No description provided for @dashboard_share_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Share location'**
+  String get dashboard_share_location;
+
+  /// No description provided for @dashboard_sharing_location.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing location: show link'**
+  String get dashboard_sharing_location;
+
+  /// No description provided for @share_dialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Live location link'**
+  String get share_dialog_title;
+
+  /// No description provided for @share_dialog_privacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with this link sees the car\'s live position until you stop sharing or end the trip.'**
+  String get share_dialog_privacy;
+
+  /// No description provided for @share_stop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get share_stop;
+
+  /// No description provided for @share_copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get share_copy;
+
+  /// No description provided for @share_copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get share_copied;
+
+  /// No description provided for @trips_delete_tooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete trip'**
+  String get trips_delete_tooltip;
+
+  /// No description provided for @trips_delete_confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this trip? Its route and statistics are removed from the car. This cannot be undone.'**
+  String get trips_delete_confirm;
+
+  /// No description provided for @trips_delete_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the trip'**
+  String get trips_delete_failed;
 }
 
 class _AppLocalizationsDelegate

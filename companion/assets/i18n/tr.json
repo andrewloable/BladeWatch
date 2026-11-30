@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "PIN yerine biyometrik kullan",
     "settings_lock_biometric_reason": "BladeWatch ayarlarının kilidini aç",
     "settings_lock_biometric_retry": "Biyometriği tekrar dene"
+  },
+  "share": {
+    "section": "Yolculuk paylaşımı",
+    "subtitle": "Bir yolculuğun canlı konumunu kendi sunucunuzla paylaşın",
+    "intro": "Aracı kendi BladeWatch paylaşım sunucunuzla eşleyin. Ardından manuel bir yolculukta panodaki \"Konumu paylaş\", aracın canlı konumuna ve başlangıçtan beri rotasına bir bağlantı verir.",
+    "server_url": "Sunucu adresi",
+    "code": "Eşleme kodu",
+    "pair": "Eşle",
+    "paired_to": "{url} ile eşlendi",
+    "unpair": "Eşlemeyi kaldır",
+    "unpair_confirm": "Araç {url} ile eşlemeden çıkarılsın mı? Süren paylaşım durur.",
+    "err_invalid_code": "Kod yanlış, kullanılmış veya süresi dolmuş: yönetici sayfasında yenisini oluşturun.",
+    "err_insecure_url": "Adres https:// ile başlamalıdır",
+    "err_bad_url": "Yalnızca sunucu adresini girin, örneğin https://share.example.com",
+    "err_unreachable": "Sunucuya ulaşılamadı.",
+    "err_server": "Sunucu isteği reddetti.",
+    "err_unauthorized": "Sunucu artık bu aracı kabul etmiyor: yeniden eşleyin.",
+    "err_not_paired": "Önce aracı paylaşım sunucunuzla eşleyin: Ayarlar > Yolculuk paylaşımı.",
+    "err_no_trip": "Önce bir yolculuk başlatın.",
+    "share_button": "Konumu paylaş",
+    "sharing_button": "Konum paylaşılıyor: bağlantıyı göster",
+    "dialog_title": "Canlı konum bağlantısı",
+    "privacy": "Bu bağlantıya sahip olan herkes, paylaşımı durdurana veya yolculuğu bitirene kadar aracın canlı konumunu görür.",
+    "stop": "Paylaşımı durdur",
+    "copy": "Bağlantıyı kopyala",
+    "copied": "Bağlantı kopyalandı"
   }
 }

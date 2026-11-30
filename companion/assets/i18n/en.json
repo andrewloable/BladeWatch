@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "Use biometrics instead of PIN",
     "settings_lock_biometric_reason": "Unlock BladeWatch settings",
     "settings_lock_biometric_retry": "Try biometrics again"
+  },
+  "share": {
+    "section": "Trip Sharing",
+    "subtitle": "Share a trip's live location through your own server",
+    "intro": "Pair the car with your own BladeWatch share server. Then, during a manual trip, Share location on the dashboard gives a link to the car's live position and its route since the start.",
+    "server_url": "Server address",
+    "code": "Pairing code",
+    "pair": "Pair",
+    "paired_to": "Paired with {url}",
+    "unpair": "Unpair",
+    "unpair_confirm": "Unpair the car from {url}? A running share stops.",
+    "err_invalid_code": "That code is wrong, used or expired: make a new one on the admin page.",
+    "err_insecure_url": "The address must start with https://",
+    "err_bad_url": "Enter only the server address, like https://share.example.com",
+    "err_unreachable": "The server could not be reached.",
+    "err_server": "The server refused the request.",
+    "err_unauthorized": "The server no longer accepts this car: pair it again.",
+    "err_not_paired": "Pair the car with your share server first: Settings > Trip Sharing.",
+    "err_no_trip": "Start a trip first.",
+    "share_button": "Share location",
+    "sharing_button": "Sharing location: show link",
+    "dialog_title": "Live location link",
+    "privacy": "Anyone with this link sees the car's live position until you stop sharing or end the trip.",
+    "stop": "Stop sharing",
+    "copy": "Copy link",
+    "copied": "Link copied"
   }
 }

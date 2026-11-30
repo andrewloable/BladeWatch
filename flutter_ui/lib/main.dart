@@ -18,6 +18,7 @@ import 'platform/public_config_channel.dart';
 import 'platform/setup_channel.dart';
 import 'package:bladewatch_rpc/rpc/connect_client.dart';
 import 'package:bladewatch_rpc/rpc/raw_http_sender.dart';
+import 'package:bladewatch_rpc/rpc/services/share_service_client.dart';
 import 'package:bladewatch_rpc/rpc/services/recordings_service_client.dart';
 import 'package:bladewatch_rpc/rpc/services/safe_locations_service_client.dart';
 import 'package:bladewatch_rpc/rpc/services/settings_service_client.dart';
@@ -211,6 +212,7 @@ class _BladeWatchAppState extends State<BladeWatchApp> {
         recordingsService: _recordingsService,
         systemService: _systemService,
         daemonChannel: _daemonChannel,
+        shareService: ShareServiceClient(_rpcTransport),
       );
 
   late final TripReminderController _tripReminderController =
@@ -436,6 +438,7 @@ class _BladeWatchAppState extends State<BladeWatchApp> {
                         jwtSource: _authChannel,
                         settingsLockController: _settingsLockController,
                         pairingChannel: _pairingChannel,
+                        shareService: ShareServiceClient(_rpcTransport),
                       ),
                     ),
                     settingsAboutScreen: SettingsAboutScreen(

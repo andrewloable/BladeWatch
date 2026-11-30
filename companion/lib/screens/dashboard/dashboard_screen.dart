@@ -15,6 +15,7 @@ import '../common/format.dart';
 import '../common/stats.dart';
 import '../common/shell_nav.dart';
 import '../common/loader.dart';
+import '../share/trip_share.dart';
 
 /// The web dashboard's counterpart: how the car is reached, whether it is recording, its battery,
 /// and this week's driving. Status refreshes every 5 s, like the web page.
@@ -53,7 +54,7 @@ class _DashboardScreenState extends State<DashboardScreen> with LoadersState {
             return PageList(children: [
               _Chips(status: s),
               const SizedBox(height: 12),
-              if (manual != null && manual.manual) _ManualTrip(status: manual),
+              if (manual != null && manual.manual) _ManualTrip(status: manual, onShareChanged: () => _active.load()),
               _Vehicle(status: s, sizes: sizes),
               _Week(trips: _week.value, status: s),
             ]);
@@ -63,11 +64,13 @@ class _DashboardScreenState extends State<DashboardScreen> with LoadersState {
 }
 
 /// A manual trip is recording (BladeWatch-gklt.7): when it started and how long it has run. No
-/// button: starting and stopping it is the in-car dashboard's job.
+/// Start/Stop button: that is the in-car dashboard's job. Sharing its live location is offered here
+/// (BladeWatch-1ux8.9).
 class _ManualTrip extends StatelessWidget {
-  const _ManualTrip({required this.status});
+  const _ManualTrip({required this.status, required this.onShareChanged});
 
   final ActiveTripStatus status;
+  final Future<void> Function() onShareChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +82,7 @@ class _ManualTrip extends StatelessWidget {
       children: [
         InfoRow(tr('companion.manual_trip_started'), Fmt.dateTime(status.startTimeMs, tr.lang)),
         InfoRow(tr('companion.manual_trip_elapsed'), Fmt.duration(elapsed <= 0 ? 0 : elapsed ~/ 1000)),
+        ManualTripShare(status: status, onChanged: onShareChanged),
       ],
     );
   }

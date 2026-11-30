@@ -58,13 +58,32 @@ class EnergyModeSegments {
         val chargedKwh: Double = 0.0,
     )
 
-    /** What the open trip has used so far: EV kWh and HEV litres. */
-    data class Live(val evKwh: Double, val hevLitres: Double)
+    /**
+     * What the open trip has used so far: EV kWh and HEV litres, plus [gridKwh], the net pack drop
+     * since the trip started with plug-in charges added back (null without both readings), and
+     * whether any HEV driving happened. See [billedKwh].
+     */
+    data class Live(
+        val evKwh: Double,
+        val hevLitres: Double,
+        val gridKwh: Double? = null,
+        val hadHev: Boolean = false,
+    ) {
+        /**
+         * The kWh to bill so far, matching the trip-end rule (TripAnalyticsManager.gridEnergyKwh,
+         * BladeWatch-9uie): the grid energy once HEV driving happened, because EV stretches then
+         * also draw what the engine put into the pack; EV kWh otherwise.
+         */
+        fun billedKwh(): Double = if (hadHev && gridKwh != null) gridKwh else evKwh
+    }
 
     private enum class Mode { EV, HEV }
 
     private var openMode: Mode? = null
     private var openStart: Snapshot? = null
+
+    /** The first reading of the trip, for the grid energy so far ([Live.gridKwh]). */
+    private var tripStart: Snapshot? = null
     private var last: Snapshot? = null
 
     /** kWh charged inside the open segment, and over the whole trip. */
@@ -87,6 +106,7 @@ class EnergyModeSegments {
         reset()
         openMode = modeOf(s.modeRaw)
         openStart = s
+        tripStart = s
         last = s
     }
 
@@ -150,12 +170,19 @@ class EnergyModeSegments {
         val end = last ?: return null
         var kwh = evKwh
         var litres = hevLitres
-        if ((openMode ?: Mode.EV) == Mode.EV) {
+        val openHev = (openMode ?: Mode.EV) == Mode.HEV
+        if (!openHev) {
             kwh += segmentKwh(start, end, openCharged)
         } else {
             litres += counterDelta(start.fuelConL, end.fuelConL)
         }
-        return Live(kwh, litres)
+        val first = tripStart
+        val grid = if (first != null && first.kwhRemaining > 0 && end.kwhRemaining > 0) {
+            (first.kwhRemaining + totalCharged - end.kwhRemaining).coerceAtLeast(0.0)
+        } else {
+            null
+        }
+        return Live(kwh, litres, grid, hadHev = openHev || hevKm > 0 || hevLitres > 0 || hevSeconds > 0)
     }
 
     /** Whether a trip is being tracked. */
@@ -168,6 +195,7 @@ class EnergyModeSegments {
         timeline.clear()
         openMode = null
         openStart = null
+        tripStart = null
         last = null
         openCharged = 0.0
         totalCharged = 0.0
@@ -271,6 +299,7 @@ class EnergyModeSegments {
             .put("timeline", JSONArray(timeline))
             .put("openCharged", openCharged).put("totalCharged", totalCharged)
         openStart?.let { j.put("openStart", snapshotJson(it)) }
+        tripStart?.let { j.put("tripStart", snapshotJson(it)) }
         last?.let { j.put("last", snapshotJson(it)) }
         openMode?.let { j.put("openMode", it.name) }
         return j
@@ -292,6 +321,8 @@ class EnergyModeSegments {
                 for (i in 0 until a.length()) timeline.add(a.getJSONObject(i))
             }
             openStart = j.optJSONObject("openStart")?.let(::snapshotOf)
+            // A state saved before BladeWatch-9uie has no trip start: no grid figure, EV kWh billed.
+            tripStart = j.optJSONObject("tripStart")?.let(::snapshotOf)
             last = j.optJSONObject("last")?.let(::snapshotOf)
             openMode = j.optString("openMode", "").let { n -> Mode.values().firstOrNull { it.name == n } }
         } catch (e: Exception) {

@@ -65,6 +65,7 @@ class _TripsScreenState extends State<TripsScreen> {
       tripId: c.selectedTripId!,
       config: c.state is TripsLoaded ? (c.state as TripsLoaded).config : null,
       onClose: c.closeDetail,
+      onDeleted: c.tripDeleted,
     );
   }
 

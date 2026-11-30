@@ -534,6 +534,67 @@ class TripDatabase {
         return -1
     }
 
+    /**
+     * Correct every stored trip once with the charging and hybrid-grid costing fixes
+     * (BladeWatch-hdis, see [TripCostRecompute]), then rebuild the weekly and monthly totals from
+     * the corrected trips.
+     *
+     * [samplesFor] returns the SoC history for a time window, or null when that history is not
+     * open yet: then nothing is done and the flag is not set, so the next start retries rather than
+     * marking the work done without the data it needs.
+     *
+     * @return the number of trips changed (0 when already done)
+     */
+    fun recomputeCostsOnce(samplesFor: (Long, Long) -> List<TripCostRecompute.SocSample>?): Int {
+        if (!ensureConnection()) return 0
+        try {
+            val c = conn()
+            val done = c.prepareStatement("SELECT 1 FROM schema_flags WHERE name = ?").use { ps ->
+                ps.setString(1, RECOMPUTE_FLAG)
+                ps.executeQuery().use { it.next() }
+            }
+            if (done) return 0
+
+            val trips = getTrips(DAYS_ALL, Int.MAX_VALUE).filter { it.endTime > 0 }.sortedBy { it.startTime }
+            val changed = ArrayList<TripRecord>()
+            for (t in trips) {
+                val samples = samplesFor(t.startTime, t.endTime) ?: run {
+                    logger.info("Trip cost recompute postponed: SoC history not open yet")
+                    return 0
+                }
+                if (TripCostRecompute.apply(t, samples)) changed.add(t)
+            }
+            for (t in changed) updateTrip(t)
+
+            val wasAuto = c.autoCommit
+            c.autoCommit = false
+            try {
+                c.createStatement().use { it.executeUpdate("DELETE FROM weekly_rollups") }
+                c.createStatement().use { it.executeUpdate("DELETE FROM monthly_rollups") }
+                c.commit()
+            } catch (e: Exception) {
+                c.rollback()
+                throw e
+            } finally {
+                c.autoCommit = wasAuto
+            }
+            for (t in trips) {
+                updateWeeklyRollup(t)
+                updateMonthlyRollup(t)
+            }
+            c.prepareStatement("INSERT INTO schema_flags (name, applied_at) VALUES (?, ?)").use { ps ->
+                ps.setString(1, RECOMPUTE_FLAG)
+                ps.setLong(2, System.currentTimeMillis())
+                ps.executeUpdate()
+            }
+            logger.info("One-time trip cost recompute: ${changed.size} of ${trips.size} trips changed, totals rebuilt")
+            return changed.size
+        } catch (e: Exception) {
+            logger.error("Trip cost recompute failed (will retry on the next start): " + e.message)
+            return 0
+        }
+    }
+
     /** Update all fields of an existing trip by id. */
     fun updateTrip(trip: TripRecord) {
         if (!ensureConnection()) return
@@ -1680,6 +1741,12 @@ class TripDatabase {
 
         /** The flag in schema_flags that records the one-time wipe of pre-EV/HEV trip history. */
         internal const val WIPE_FLAG = "trips_wipe_energy_mode_v1"
+
+        /** The flag in schema_flags that records the one-time cost recompute (BladeWatch-hdis). */
+        internal const val RECOMPUTE_FLAG = "trips_recompute_charge_grid_v1"
+
+        /** "Every trip" for [getTrips]: far older than any trip this car can have. */
+        private const val DAYS_ALL = 36500
 
         /** The tables the wipe empties besides trips. Fixed, never derived from user input. */
         private val WIPED_TABLES = listOf("routes", "weekly_rollups", "monthly_rollups", "consumption_buckets")

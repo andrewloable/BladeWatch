@@ -3105,4 +3105,97 @@ class AppLocalizationsEn extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'So far: electricity $electric';
   }
+
+  @override
+  String get settings_section_share => 'Trip Sharing';
+
+  @override
+  String get settings_share_subtitle =>
+      'Share a trip\'s live location through your own server';
+
+  @override
+  String get share_intro =>
+      'Pair the car with your own BladeWatch share server. Then, during a manual trip, Share location on the dashboard gives a link to the car\'s live position and its route since the start.';
+
+  @override
+  String get share_server_url => 'Server address';
+
+  @override
+  String get share_code => 'Pairing code';
+
+  @override
+  String get share_pair => 'Pair';
+
+  @override
+  String share_paired_to(String url) {
+    return 'Paired with $url';
+  }
+
+  @override
+  String get share_unpair => 'Unpair';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'Unpair the car from $url? A running share stops.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'That code is wrong, used or expired: make a new one on the admin page.';
+
+  @override
+  String get share_err_insecure_url => 'The address must start with https://';
+
+  @override
+  String get share_err_bad_url =>
+      'Enter only the server address, like https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'The server could not be reached.';
+
+  @override
+  String get share_err_server => 'The server refused the request.';
+
+  @override
+  String get share_err_unauthorized =>
+      'The server no longer accepts this car: pair it again.';
+
+  @override
+  String get share_err_not_paired =>
+      'Pair the car with your share server first: Settings > Trip Sharing.';
+
+  @override
+  String get share_err_no_trip => 'Start a trip first.';
+
+  @override
+  String get dashboard_share_location => 'Share location';
+
+  @override
+  String get dashboard_sharing_location => 'Sharing location: show link';
+
+  @override
+  String get share_dialog_title => 'Live location link';
+
+  @override
+  String get share_dialog_privacy =>
+      'Anyone with this link sees the car\'s live position until you stop sharing or end the trip.';
+
+  @override
+  String get share_stop => 'Stop sharing';
+
+  @override
+  String get share_copy => 'Copy link';
+
+  @override
+  String get share_copied => 'Link copied';
+
+  @override
+  String get trips_delete_tooltip => 'Delete trip';
+
+  @override
+  String get trips_delete_confirm =>
+      'Delete this trip? Its route and statistics are removed from the car. This cannot be undone.';
+
+  @override
+  String get trips_delete_failed => 'Could not delete the trip';
 }

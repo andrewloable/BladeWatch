@@ -251,4 +251,41 @@ class TripCostTest {
         TripAnalyticsManager.creditCharge(noReading, 9.0)
         assertEquals(0.0, noReading.kwhStart, EPS)
     }
+
+    // ── BladeWatch-9uie: a hybrid trip bills grid energy, not what EV stretches drew ──
+
+    /** Trip 1569 (2026-11-30): EV drew 30.74 kWh, but only 8.97 net + 11.53 plugged in came from the grid. */
+    @Test
+    fun `a hybrid trip bills the grid energy, not the EV draw`() {
+        val t = trip {
+            distanceKm = 420.0; kwhStart = 13.91; kwhEnd = 4.94
+            evKm = 306.0; evKwh = 30.74; hevKm = 114.5; hevLitres = 8.3
+            energySegmentsJson = "[]"
+        }
+        TripAnalyticsManager.creditCharge(t, 11.53)
+        val leg = TripAnalyticsManager.electricLeg(t, 0.0)
+        TripAnalyticsManager.computeCosts(t, 13.0, "PHP", 63.0, TripAnalyticsManager.gridEnergyKwh(t, leg.kwh))
+
+        assertEquals("efficiency still uses what EV drew", 30.74, leg.kwh, EPS)
+        assertEquals(20.5 * 13.0, t.electricCost, 1e-6)
+        assertEquals(8.3 * 63.0, t.fuelCost, 1e-6)
+    }
+
+    @Test
+    fun `an all EV trip bills what it drew, as before`() {
+        val t = trip { distanceKm = 10.0; kwhStart = 50.0; kwhEnd = 48.5; evKm = 10.0; evKwh = 1.5; energySegmentsJson = "[]" }
+        assertEquals(1.5, TripAnalyticsManager.gridEnergyKwh(t, 1.5), EPS)
+    }
+
+    @Test
+    fun `a hybrid trip whose pack ended fuller bills no electricity`() {
+        val t = trip { kwhStart = 5.0; kwhEnd = 9.0; evKwh = 2.0; hevKm = 30.0; energySegmentsJson = "[]" }
+        assertEquals(0.0, TripAnalyticsManager.gridEnergyKwh(t, 2.0), EPS)
+    }
+
+    @Test
+    fun `a hybrid trip without both pack readings keeps the EV draw`() {
+        val t = trip { kwhStart = 0.0; kwhEnd = 9.0; evKwh = 2.0; hevKm = 30.0; energySegmentsJson = "[]" }
+        assertEquals(2.0, TripAnalyticsManager.gridEnergyKwh(t, 2.0), EPS)
+    }
 }

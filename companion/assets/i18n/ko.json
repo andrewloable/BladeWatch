@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "PIN 대신 생체 인식 사용",
     "settings_lock_biometric_reason": "BladeWatch 설정 잠금 해제",
     "settings_lock_biometric_retry": "생체 인식 다시 시도"
+  },
+  "share": {
+    "section": "주행 공유",
+    "subtitle": "내 서버로 주행 중 실시간 위치 공유",
+    "intro": "차량을 나의 BladeWatch 공유 서버와 페어링하세요. 수동 주행 중 대시보드의 \"위치 공유\"로 차량의 실시간 위치와 출발 이후 경로 링크를 만들 수 있습니다.",
+    "server_url": "서버 주소",
+    "code": "페어링 코드",
+    "pair": "페어링",
+    "paired_to": "{url}에 페어링됨",
+    "unpair": "페어링 해제",
+    "unpair_confirm": "{url}에서 페어링을 해제할까요? 진행 중인 공유가 중지됩니다.",
+    "err_invalid_code": "코드가 틀렸거나 이미 사용되었거나 만료되었습니다. 관리 페이지에서 새로 만드세요.",
+    "err_insecure_url": "주소는 https://로 시작해야 합니다",
+    "err_bad_url": "서버 주소만 입력하세요. 예: https://share.example.com",
+    "err_unreachable": "서버에 연결할 수 없습니다.",
+    "err_server": "서버가 요청을 거부했습니다.",
+    "err_unauthorized": "서버가 더 이상 이 차량을 허용하지 않습니다. 다시 페어링하세요.",
+    "err_not_paired": "먼저 차량을 공유 서버와 페어링하세요: 설정 > 주행 공유.",
+    "err_no_trip": "먼저 주행을 시작하세요.",
+    "share_button": "위치 공유",
+    "sharing_button": "위치 공유 중: 링크 보기",
+    "dialog_title": "실시간 위치 링크",
+    "privacy": "이 링크가 있는 사람은 공유를 중지하거나 주행을 끝낼 때까지 차량의 실시간 위치를 볼 수 있습니다.",
+    "stop": "공유 중지",
+    "copy": "링크 복사",
+    "copied": "링크를 복사했습니다"
   }
 }

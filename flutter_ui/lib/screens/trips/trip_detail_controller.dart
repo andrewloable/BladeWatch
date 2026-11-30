@@ -65,6 +65,15 @@ class TripDetailController extends ChangeNotifier with DisposedSafeNotifier {
     notifyListeners();
   }
 
+  /// Deletes the trip on the car (BladeWatch-85ua): whether the daemon removed it.
+  Future<bool> delete(int tripId) async {
+    try {
+      return (await _tripsService.deleteTrip(DeleteTripRequest(id: Int64(tripId)))).success;
+    } catch (_) {
+      return false;
+    }
+  }
+
   static TripDetailData _toDetail(TripDetail t) {
     final s = t.summary;
     return TripDetailData(

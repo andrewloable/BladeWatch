@@ -59,6 +59,22 @@ class TripAnalyticsManager {
     /** EV/HEV split of the trip in progress (BladeWatch-reml.1). Fed every [ENERGY_SAMPLE_SECONDS]. */
     private val segments = EnergyModeSegments()
 
+    /** BladeWatch-1ux8.7: the open manual trip's downsampled path, for sharing it. */
+    private val track = net.bladewatch.app.share.TripTrack(File(TRACK_PATH))
+
+    /** BladeWatch-1ux8.7: the share of the open manual trip on the owner's server, if any. */
+    val shareManager = net.bladewatch.app.share.TripShareManager(
+        net.bladewatch.app.share.ShareSettings(net.bladewatch.app.config.SecretConfigStore()),
+        net.bladewatch.app.share.ShareServerClient(),
+        track,
+        manualTripStartMs = {
+            val d = detector
+            val t = d?.getActiveTrip()
+            if (enabled && t != null && t.isManual && d.isTripActive()) t.startTime else null
+        },
+        persist = { saveManualState() },
+    )
+
     /** When to remind the driver to stop an open manual trip. See [ManualTripReminder]. */
     private val reminder = ManualTripReminder(
         clock = System::currentTimeMillis,
@@ -303,6 +319,10 @@ class TripAnalyticsManager {
         json.put("reminderAckedSeq", if (manual) ackedSeq else 0L)
         json.put("telemetryPaused", manual && recorder?.isPaused == true)
         putLiveCost(json, open)
+        // BladeWatch-1ux8: live location sharing of this trip.
+        val share = if (manual) shareManager.snapshot() else null
+        json.put("shareActive", share?.active == true)
+        json.put("shareUrl", share?.url.orEmpty())
         return json
     }
 
@@ -318,7 +338,7 @@ class TripAnalyticsManager {
         val price = cfg?.getFuelPricePerL() ?: 0.0
         val available = live != null && (rate > 0 || price > 0)
         json.put("liveCostAvailable", available)
-        json.put("liveElectricCost", if (available && rate > 0) live!!.evKwh * rate else 0.0)
+        json.put("liveElectricCost", if (available && rate > 0) live!!.billedKwh() * rate else 0.0)
         json.put("liveFuelCost", if (available && price > 0) live!!.hevLitres * price else 0.0)
         json.put("liveCurrency", if (available) cfg?.getCurrency() ?: "" else "")
         json.put("liveHasFuel", available && price > 0)
@@ -525,6 +545,12 @@ class TripAnalyticsManager {
             if (openTripFile != null) setOf(openTripFile) else emptySet(),
         )
 
+        // BladeWatch-hdis: correct trips stored before the charging and hybrid-grid fixes, once.
+        db.recomputeCostsOnce { from, to ->
+            val soc = net.bladewatch.app.monitor.SocHistoryDatabase.getInstance()
+            if (soc.isReady()) soc.socSamples(from, to) else null
+        }
+
         // Clean up orphaned trips from previous daemon crashes (no end_time, older than 24h).
         try {
             val cutoff = System.currentTimeMillis() - 24 * 60 * 60 * 1000L
@@ -615,6 +641,7 @@ class TripAnalyticsManager {
         updateExtras {
             it.put("reminder", reminder.toJson())
             it.put("energySegments", segments.toJson())
+            it.put("share", shareManager.toJson())
         }
     }
 
@@ -646,6 +673,21 @@ class TripAnalyticsManager {
         if (detector?.isTripActive() == true && segments.isTracking()) {
             segments.onSnapshot(readEnergySnapshot())
         }
+        sampleTrack()
+    }
+
+    /**
+     * BladeWatch-1ux8.7: feed the manual trip's track from GpsMonitor and let the share upload. The
+     * share's tick also runs with no trip open, to retry a delete that failed when the trip ended.
+     */
+    private fun sampleTrack() {
+        if (isManualTripActive()) {
+            val gps = net.bladewatch.app.monitor.GpsMonitor.getInstance()
+            if (gps.hasLocation()) {
+                track.onFix(gps.lastUpdate, gps.latitude, gps.longitude, gps.speed * 3.6, System.currentTimeMillis())
+            }
+        }
+        shareManager.tick()
     }
 
     /** Close the split and copy the per-mode figures onto [trip]. */
@@ -700,6 +742,8 @@ class TripAnalyticsManager {
         synchronized(manualLock) { manualExtras = state.extras }
         reminder.restore(state.extras.optJSONObject("reminder"))
         segments.restore(state.extras.optJSONObject("energySegments"))
+        track.load()
+        shareManager.restore(state.extras.optJSONObject("share"))
         // A state saved before the split existed: track from now rather than not at all.
         if (!segments.isTracking()) segments.start(readEnergySnapshot())
         telemetryDataCollector?.let {
@@ -759,6 +803,8 @@ class TripAnalyticsManager {
 
         recorder?.startRecording(trip.startTime)
         segments.start(readEnergySnapshot())
+        // A new manual trip starts a new track (a restored one does not come through here).
+        if (trip.isManual) track.clear()
     }
 
     /**
@@ -769,6 +815,12 @@ class TripAnalyticsManager {
         logger.info(
             "Trip ended — duration=${trip.durationSeconds}s, distance=${trip.distanceKm}km"
         )
+
+        // BladeWatch-1ux8.7: the share link ends with the trip, and the track goes.
+        if (trip.isManual) {
+            shareManager.onTripEnded()
+            track.clear()
+        }
 
         // Release the telemetry polling ref acquired in handleTripStarted.
         telemetryDataCollector?.stopPolling()
@@ -833,11 +885,13 @@ class TripAnalyticsManager {
         }
 
         // 5. Snapshot the rates and cost both legs, using the SAME resolved energy figure so
-        // the cost and the efficiency can never disagree about how much was consumed.
+        // the cost and the efficiency can never disagree about how much was consumed. On a trip with
+        // HEV driving the bill is the GRID energy instead (BladeWatch-9uie): EV stretches also draw
+        // what the engine put into the pack, and the fuel cost has already paid for that.
         config?.let { cfg ->
             computeCosts(
                 trip, cfg.getElectricityRate(), cfg.getCurrency(),
-                cfg.getFuelPricePerL(), energyUsed
+                cfg.getFuelPricePerL(), gridEnergyKwh(trip, energyUsed)
             )
         }
 
@@ -950,6 +1004,9 @@ class TripAnalyticsManager {
         private const val MANUAL_STATE_PATH =
             "/storage/emulated/0/BladeWatch/data/active_manual_trip.json"
 
+        /** The open manual trip's track (BladeWatch-1ux8.7), beside its state. */
+        private const val TRACK_PATH = "/storage/emulated/0/BladeWatch/data/active_manual_trip_track.jsonl"
+
         private const val TICK_SECONDS = 60L
 
         /** How often the EV/HEV tracker is fed. Slower than the 5 Hz telemetry on purpose: it only
@@ -1019,6 +1076,25 @@ class TripAnalyticsManager {
          *  - **HEV driving present**: only the EV segments' kWh and km. HEV driving contributes no
          *    electricity at all (owner decision), and a trip with no EV driving has no electric leg.
          */
+        /**
+         * The electricity a trip is BILLED for (BladeWatch-9uie): energy bought from the grid.
+         *
+         * With HEV driving that is the net pack drop over the whole trip, plug-in charges included
+         * ([creditCharge] has added them to kwhStart): the engine charges the pack in HEV mode, EV
+         * stretches then draw that energy too, and its fuel is already in the fuel cost. Billing what
+         * EV stretches drew ([legKwh]) would charge it twice. A pack that ended fuller bills 0.
+         *
+         * Every other trip (a BEV, an all-EV trip) bills [legKwh] exactly as before, and so does an
+         * HEV trip without both remaining-energy readings, the only figure it has.
+         */
+        @JvmStatic
+        internal fun gridEnergyKwh(trip: TripRecord, legKwh: Double): Double =
+            if (trip.hasHevLeg() && trip.kwhStart > 0 && trip.kwhEnd > 0) {
+                (trip.kwhStart - trip.kwhEnd).coerceAtLeast(0.0)
+            } else {
+                legKwh
+            }
+
         @JvmStatic
         internal fun electricLeg(trip: TripRecord, nominalKwh: Double): ElectricLeg =
             if (trip.hasHevLeg()) {

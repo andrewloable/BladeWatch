@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "Bruk biometri i stedet for PIN",
     "settings_lock_biometric_reason": "Lås opp BladeWatch-innstillinger",
     "settings_lock_biometric_retry": "Prøv biometri på nytt"
+  },
+  "share": {
+    "section": "Turdeling",
+    "subtitle": "Del en turs posisjon direkte via din egen server",
+    "intro": "Koble bilen til din egen BladeWatch-delingsserver. Under en manuell tur gir «Del posisjon» på dashbordet en lenke til bilens posisjon og ruten siden start.",
+    "server_url": "Serveradresse",
+    "code": "Paringskode",
+    "pair": "Par",
+    "paired_to": "Paret med {url}",
+    "unpair": "Fjern paring",
+    "unpair_confirm": "Fjerne paringen med {url}? En pågående deling stopper.",
+    "err_invalid_code": "Koden er feil, brukt eller utløpt: lag en ny på admin-siden.",
+    "err_insecure_url": "Adressen må begynne med https://",
+    "err_bad_url": "Skriv bare serveradressen, for eksempel https://share.example.com",
+    "err_unreachable": "Fikk ikke kontakt med serveren.",
+    "err_server": "Serveren avviste forespørselen.",
+    "err_unauthorized": "Serveren godtar ikke lenger denne bilen: par den på nytt.",
+    "err_not_paired": "Par bilen med delingsserveren først: Innstillinger > Turdeling.",
+    "err_no_trip": "Start en tur først.",
+    "share_button": "Del posisjon",
+    "sharing_button": "Deler posisjon: vis lenke",
+    "dialog_title": "Lenke til posisjon",
+    "privacy": "Alle med denne lenken ser bilens posisjon til du stopper delingen eller avslutter turen.",
+    "stop": "Stopp deling",
+    "copy": "Kopier lenke",
+    "copied": "Lenke kopiert"
   }
 }

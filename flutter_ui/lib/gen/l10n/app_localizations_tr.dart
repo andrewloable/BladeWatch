@@ -3126,4 +3126,98 @@ class AppLocalizationsTr extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'Şu ana kadar: elektrik $electric';
   }
+
+  @override
+  String get settings_section_share => 'Yolculuk paylaşımı';
+
+  @override
+  String get settings_share_subtitle =>
+      'Bir yolculuğun canlı konumunu kendi sunucunuzla paylaşın';
+
+  @override
+  String get share_intro =>
+      'Aracı kendi BladeWatch paylaşım sunucunuzla eşleyin. Ardından manuel bir yolculukta panodaki \"Konumu paylaş\", aracın canlı konumuna ve başlangıçtan beri rotasına bir bağlantı verir.';
+
+  @override
+  String get share_server_url => 'Sunucu adresi';
+
+  @override
+  String get share_code => 'Eşleme kodu';
+
+  @override
+  String get share_pair => 'Eşle';
+
+  @override
+  String share_paired_to(String url) {
+    return '$url ile eşlendi';
+  }
+
+  @override
+  String get share_unpair => 'Eşlemeyi kaldır';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'Araç $url ile eşlemeden çıkarılsın mı? Süren paylaşım durur.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'Kod yanlış, kullanılmış veya süresi dolmuş: yönetici sayfasında yenisini oluşturun.';
+
+  @override
+  String get share_err_insecure_url => 'Adres https:// ile başlamalıdır';
+
+  @override
+  String get share_err_bad_url =>
+      'Yalnızca sunucu adresini girin, örneğin https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'Sunucuya ulaşılamadı.';
+
+  @override
+  String get share_err_server => 'Sunucu isteği reddetti.';
+
+  @override
+  String get share_err_unauthorized =>
+      'Sunucu artık bu aracı kabul etmiyor: yeniden eşleyin.';
+
+  @override
+  String get share_err_not_paired =>
+      'Önce aracı paylaşım sunucunuzla eşleyin: Ayarlar > Yolculuk paylaşımı.';
+
+  @override
+  String get share_err_no_trip => 'Önce bir yolculuk başlatın.';
+
+  @override
+  String get dashboard_share_location => 'Konumu paylaş';
+
+  @override
+  String get dashboard_sharing_location =>
+      'Konum paylaşılıyor: bağlantıyı göster';
+
+  @override
+  String get share_dialog_title => 'Canlı konum bağlantısı';
+
+  @override
+  String get share_dialog_privacy =>
+      'Bu bağlantıya sahip olan herkes, paylaşımı durdurana veya yolculuğu bitirene kadar aracın canlı konumunu görür.';
+
+  @override
+  String get share_stop => 'Paylaşımı durdur';
+
+  @override
+  String get share_copy => 'Bağlantıyı kopyala';
+
+  @override
+  String get share_copied => 'Bağlantı kopyalandı';
+
+  @override
+  String get trips_delete_tooltip => 'Yolculuğu sil';
+
+  @override
+  String get trips_delete_confirm =>
+      'Bu yolculuk silinsin mi? Rotası ve istatistikleri araçtan kaldırılır. Bu işlem geri alınamaz.';
+
+  @override
+  String get trips_delete_failed => 'Yolculuk silinemedi';
 }

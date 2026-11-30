@@ -465,4 +465,52 @@ class EnergyModeSegmentsTest {
 
         assertEquals(1.5, r.hevLitres, EPS)
     }
+
+    // ── BladeWatch-9uie: the live cost bills grid energy once HEV driving happened ──
+
+    @Test
+    fun `live grid energy excludes what the engine put into the pack`() {
+        val s = EnergyModeSegments()
+        s.start(snap(0, EV, odo = 100.0, remain = 10.0, fuel = 300.0))
+        s.onSnapshot(snap(300, HEV, odo = 105.0, remain = 8.0, fuel = 300.0))     // EV drew 2
+        s.onSnapshot(snap(900, EV, odo = 115.0, remain = 11.0, fuel = 301.0))     // engine +3
+        s.onSnapshot(snap(1200, EV, odo = 125.0, remain = 7.0, fuel = 301.0))     // EV drew 4
+
+        val l = s.live()!!
+        assertEquals(6.0, l.evKwh, EPS)
+        assertEquals(3.0, l.gridKwh!!, EPS)
+        assertTrue(l.hadHev)
+        assertEquals("billed is the grid energy", 3.0, l.billedKwh(), EPS)
+    }
+
+    @Test
+    fun `an all EV trip bills its EV kWh live`() {
+        val s = EnergyModeSegments()
+        s.start(snap(0, EV, odo = 100.0, remain = 10.0))
+        s.onSnapshot(snap(300, EV, odo = 105.0, remain = 9.0))
+        assertFalse(s.live()!!.hadHev)
+        assertEquals(1.0, s.live()!!.billedKwh(), EPS)
+    }
+
+    @Test
+    fun `a plug-in charge does not cancel what the trip drew`() {
+        val s = EnergyModeSegments()
+        s.start(snap(0, EV, odo = 100.0, remain = 10.0, fuel = 300.0))
+        s.onSnapshot(snap(300, HEV, odo = 105.0, remain = 8.0, fuel = 300.0))
+        s.onSnapshot(snap(4000, HEV, odo = 105.0, remain = 14.0, fuel = 300.0, charging = true))  // +6 plugged
+        s.onSnapshot(snap(4300, EV, odo = 110.0, remain = 13.0, fuel = 300.0))
+        // Drew 2, then 1 after the charge; the 6 kWh plugged in are still in the pack: 10 + 6 - 13.
+        assertEquals(3.0, s.live()!!.gridKwh!!, EPS)
+    }
+
+    @Test
+    fun `a restored trip keeps its start for the grid figure`() {
+        val a = EnergyModeSegments()
+        a.start(snap(0, EV, odo = 100.0, remain = 10.0, fuel = 300.0))
+        a.onSnapshot(snap(300, HEV, odo = 105.0, remain = 8.0, fuel = 300.0))
+        val b = EnergyModeSegments()
+        b.restore(JSONObject(a.toJson().toString()))
+        b.onSnapshot(snap(600, EV, odo = 110.0, remain = 7.0, fuel = 301.0))
+        assertEquals(3.0, b.live()!!.gridKwh!!, EPS)
+    }
 }

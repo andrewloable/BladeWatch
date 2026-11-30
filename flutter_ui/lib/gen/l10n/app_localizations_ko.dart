@@ -3037,4 +3037,93 @@ class AppLocalizationsKo extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return '지금까지: 전기 $electric';
   }
+
+  @override
+  String get settings_section_share => '주행 공유';
+
+  @override
+  String get settings_share_subtitle => '내 서버로 주행 중 실시간 위치 공유';
+
+  @override
+  String get share_intro =>
+      '차량을 나의 BladeWatch 공유 서버와 페어링하세요. 수동 주행 중 대시보드의 \"위치 공유\"로 차량의 실시간 위치와 출발 이후 경로 링크를 만들 수 있습니다.';
+
+  @override
+  String get share_server_url => '서버 주소';
+
+  @override
+  String get share_code => '페어링 코드';
+
+  @override
+  String get share_pair => '페어링';
+
+  @override
+  String share_paired_to(String url) {
+    return '$url에 페어링됨';
+  }
+
+  @override
+  String get share_unpair => '페어링 해제';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return '$url에서 페어링을 해제할까요? 진행 중인 공유가 중지됩니다.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      '코드가 틀렸거나 이미 사용되었거나 만료되었습니다. 관리 페이지에서 새로 만드세요.';
+
+  @override
+  String get share_err_insecure_url => '주소는 https://로 시작해야 합니다';
+
+  @override
+  String get share_err_bad_url => '서버 주소만 입력하세요. 예: https://share.example.com';
+
+  @override
+  String get share_err_unreachable => '서버에 연결할 수 없습니다.';
+
+  @override
+  String get share_err_server => '서버가 요청을 거부했습니다.';
+
+  @override
+  String get share_err_unauthorized => '서버가 더 이상 이 차량을 허용하지 않습니다. 다시 페어링하세요.';
+
+  @override
+  String get share_err_not_paired => '먼저 차량을 공유 서버와 페어링하세요: 설정 > 주행 공유.';
+
+  @override
+  String get share_err_no_trip => '먼저 주행을 시작하세요.';
+
+  @override
+  String get dashboard_share_location => '위치 공유';
+
+  @override
+  String get dashboard_sharing_location => '위치 공유 중: 링크 보기';
+
+  @override
+  String get share_dialog_title => '실시간 위치 링크';
+
+  @override
+  String get share_dialog_privacy =>
+      '이 링크가 있는 사람은 공유를 중지하거나 주행을 끝낼 때까지 차량의 실시간 위치를 볼 수 있습니다.';
+
+  @override
+  String get share_stop => '공유 중지';
+
+  @override
+  String get share_copy => '링크 복사';
+
+  @override
+  String get share_copied => '링크를 복사했습니다';
+
+  @override
+  String get trips_delete_tooltip => '주행 삭제';
+
+  @override
+  String get trips_delete_confirm =>
+      '이 주행을 삭제할까요? 경로와 통계가 차량에서 삭제됩니다. 되돌릴 수 없습니다.';
+
+  @override
+  String get trips_delete_failed => '주행을 삭제할 수 없습니다';
 }

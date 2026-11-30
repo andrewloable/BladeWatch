@@ -3123,4 +3123,97 @@ class AppLocalizationsVi extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'Đến nay: điện $electric';
   }
+
+  @override
+  String get settings_section_share => 'Chia sẻ chuyến đi';
+
+  @override
+  String get settings_share_subtitle =>
+      'Chia sẻ vị trí trực tiếp của chuyến đi qua máy chủ của bạn';
+
+  @override
+  String get share_intro =>
+      'Ghép nối xe với máy chủ chia sẻ BladeWatch của bạn. Sau đó, trong chuyến đi thủ công, \"Chia sẻ vị trí\" trên bảng điều khiển sẽ tạo liên kết tới vị trí trực tiếp và lộ trình từ lúc bắt đầu.';
+
+  @override
+  String get share_server_url => 'Địa chỉ máy chủ';
+
+  @override
+  String get share_code => 'Mã ghép nối';
+
+  @override
+  String get share_pair => 'Ghép nối';
+
+  @override
+  String share_paired_to(String url) {
+    return 'Đã ghép nối với $url';
+  }
+
+  @override
+  String get share_unpair => 'Hủy ghép nối';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return 'Hủy ghép nối xe khỏi $url? Chia sẻ đang chạy sẽ dừng.';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'Mã sai, đã dùng hoặc hết hạn: hãy tạo mã mới trên trang quản trị.';
+
+  @override
+  String get share_err_insecure_url => 'Địa chỉ phải bắt đầu bằng https://';
+
+  @override
+  String get share_err_bad_url =>
+      'Chỉ nhập địa chỉ máy chủ, ví dụ https://share.example.com';
+
+  @override
+  String get share_err_unreachable => 'Không thể kết nối tới máy chủ.';
+
+  @override
+  String get share_err_server => 'Máy chủ đã từ chối yêu cầu.';
+
+  @override
+  String get share_err_unauthorized =>
+      'Máy chủ không còn chấp nhận xe này: hãy ghép nối lại.';
+
+  @override
+  String get share_err_not_paired =>
+      'Hãy ghép nối xe với máy chủ trước: Cài đặt > Chia sẻ chuyến đi.';
+
+  @override
+  String get share_err_no_trip => 'Hãy bắt đầu chuyến đi trước.';
+
+  @override
+  String get dashboard_share_location => 'Chia sẻ vị trí';
+
+  @override
+  String get dashboard_sharing_location => 'Đang chia sẻ vị trí: xem liên kết';
+
+  @override
+  String get share_dialog_title => 'Liên kết vị trí trực tiếp';
+
+  @override
+  String get share_dialog_privacy =>
+      'Bất kỳ ai có liên kết này đều thấy vị trí trực tiếp của xe cho đến khi bạn dừng chia sẻ hoặc kết thúc chuyến đi.';
+
+  @override
+  String get share_stop => 'Dừng chia sẻ';
+
+  @override
+  String get share_copy => 'Sao chép liên kết';
+
+  @override
+  String get share_copied => 'Đã sao chép liên kết';
+
+  @override
+  String get trips_delete_tooltip => 'Xóa chuyến đi';
+
+  @override
+  String get trips_delete_confirm =>
+      'Xóa chuyến đi này? Lộ trình và thống kê sẽ bị xóa khỏi xe. Không thể hoàn tác.';
+
+  @override
+  String get trips_delete_failed => 'Không thể xóa chuyến đi';
 }

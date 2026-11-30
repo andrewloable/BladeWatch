@@ -590,6 +590,40 @@ class SocHistoryDatabase private constructor() {
      * Uses time-based bucketing for efficient downsampling - larger windows = larger buckets.
      * Returns data in ASC order (oldest first) for time-series chart rendering.
      */
+    /** Whether the database is open, so a reader can tell "no history" from "not ready yet". */
+    fun isReady(): Boolean = initialized && connection != null
+
+    /**
+     * Every SoC row from [fromMs] to [toMs], oldest first, for the one-time trip recompute
+     * (BladeWatch-hdis). Empty when there are none or the database is not open.
+     */
+    fun socSamples(fromMs: Long, toMs: Long): List<net.bladewatch.app.trips.TripCostRecompute.SocSample> {
+        val out = ArrayList<net.bladewatch.app.trips.TripCostRecompute.SocSample>()
+        val conn = connection
+        if (!initialized || conn == null) return out
+        try {
+            conn.prepareStatement(
+                "SELECT timestamp, soc_percent, is_charging FROM $TABLE_SOC " +
+                    "WHERE timestamp BETWEEN ? AND ? ORDER BY timestamp"
+            ).use { ps ->
+                ps.setLong(1, fromMs)
+                ps.setLong(2, toMs)
+                ps.executeQuery().use { rs ->
+                    while (rs.next()) {
+                        out.add(
+                            net.bladewatch.app.trips.TripCostRecompute.SocSample(
+                                rs.getLong(1), rs.getDouble(2), rs.getInt(3) != 0,
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            logger.warn("socSamples failed: " + e.message)
+        }
+        return out
+    }
+
     fun getSocHistory(hoursBack: Int, maxPoints: Int): JSONArray {
         val results = JSONArray()
 

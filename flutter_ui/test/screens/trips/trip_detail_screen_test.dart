@@ -1,3 +1,4 @@
+import 'package:bladewatch_rpc/gen/bladewatch/v1/trips.pb.dart';
 import 'package:bladewatch_ui/gen/l10n/app_localizations.dart';
 import 'package:bladewatch_rpc/rpc/services/trips_service_client.dart';
 import 'package:bladewatch_ui/screens/trips/trip_detail_controller.dart';
@@ -16,6 +17,7 @@ void main() {
   late FakeRpcClient rpc;
   late TripDetailController controller;
   late bool closed;
+  late bool deleted;
 
   Map<String, dynamic> aTripDetailResponse() => {
         'success': true,
@@ -49,6 +51,7 @@ void main() {
     rpc = FakeRpcClient();
     controller = TripDetailController(tripsService: TripsServiceClient(rpc));
     closed = false;
+    deleted = false;
   });
 
   Future<void> pumpScreen(WidgetTester tester, {TripsConfig? config, Brightness brightness = Brightness.light}) async {
@@ -63,7 +66,7 @@ void main() {
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: TripDetailScreen(controller: controller, tripId: 1, config: config, onClose: () => closed = true),
+        body: TripDetailScreen(controller: controller, tripId: 1, config: config, onClose: () => closed = true, onDeleted: () => deleted = true),
       ),
     ));
     await tester.pumpAndSettle();
@@ -284,6 +287,64 @@ void main() {
     await tester.pump();
 
     expect(closed, isTrue);
+  });
+
+  group('delete (BladeWatch-85ua)', () {
+    Future<void> openDelete(WidgetTester tester) async {
+      rpc.stubJson('TripsService', 'GetTrip', aTripDetailResponse());
+      rpc.stubJson('TripsService', 'GetTelemetry', {'success': true, 'telemetry': []});
+      await pumpScreen(tester);
+      await tester.tap(find.byKey(const ValueKey('tripDetail.delete')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('tripDetail.deleteDialog')), findsOneWidget);
+    }
+
+    Iterable<RpcCall> deletes() => rpc.calls.where((c) => c.method == 'DeleteTrip');
+
+    testWidgets('confirming deletes this trip on the car and calls onDeleted', (tester) async {
+      rpc.stubJson('TripsService', 'DeleteTrip', {'success': true});
+      await openDelete(tester);
+      await tester.tap(find.byKey(const ValueKey('tripDetail.deleteConfirm')));
+      await tester.pumpAndSettle();
+
+      expect(deletes().single.request, isA<DeleteTripRequest>().having((r) => r.id.toInt(), 'id', 1));
+      expect(deleted, isTrue);
+    });
+
+    testWidgets('cancel deletes nothing', (tester) async {
+      await openDelete(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(deletes(), isEmpty);
+      expect(deleted, isFalse);
+    });
+
+    testWidgets('a refused delete stays on the trip and says so', (tester) async {
+      rpc.stubJson('TripsService', 'DeleteTrip', {'success': false, 'error': 'Trip not found'});
+      await openDelete(tester);
+      await tester.tap(find.byKey(const ValueKey('tripDetail.deleteConfirm')));
+      await tester.pumpAndSettle();
+
+      expect(deleted, isFalse);
+      expect(find.text('Could not delete the trip'), findsOneWidget);
+    });
+
+    testWidgets('an unreachable daemon is a failed delete, not a crash', (tester) async {
+      rpc.stubError('TripsService', 'DeleteTrip', const ConnectError('unavailable', 'no daemon'));
+      await openDelete(tester);
+      await tester.tap(find.byKey(const ValueKey('tripDetail.deleteConfirm')));
+      await tester.pumpAndSettle();
+
+      expect(deleted, isFalse);
+      expect(find.text('Could not delete the trip'), findsOneWidget);
+    });
+
+    testWidgets('no delete button while the trip is not loaded', (tester) async {
+      rpc.stubError('TripsService', 'GetTrip', const ConnectError('unavailable', 'no daemon'));
+      await pumpScreen(tester);
+      expect(find.byKey(const ValueKey('tripDetail.delete')), findsNothing);
+    });
   });
 
   testWidgets('renders correctly in dark theme', (tester) async {

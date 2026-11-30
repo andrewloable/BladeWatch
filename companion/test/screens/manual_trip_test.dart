@@ -55,8 +55,9 @@ void main() {
       await tester.pump();
 
       expect(manualRow, findsOneWidget);
-      expect(find.descendant(of: manualRow, matching: find.byType(ButtonStyleButton)), findsNothing);
-      expect(find.byType(FilledButton), findsNothing);
+      // The one button is Share location (BladeWatch-1ux8.9); starting and stopping stay in the car.
+      expect(find.descendant(of: manualRow, matching: find.byWidgetPredicate((w) => w is ButtonStyleButton)), findsOneWidget);
+      expect(find.descendant(of: manualRow, matching: find.byKey(const ValueKey('dash.share'))), findsOneWidget);
       expect(find.textContaining(RegExp('start trip|stop trip', caseSensitive: false)), findsNothing);
       await unmount(tester);
     });

@@ -34,6 +34,7 @@ private static final long serialVersionUID = 0L;
   private ActiveTripStatus() {
     reminderReason_ = "";
     liveCurrency_ = "";
+    shareUrl_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -302,6 +303,61 @@ private static final long serialVersionUID = 0L;
     return liveHasFuel_;
   }
 
+  public static final int SHARE_ACTIVE_FIELD_NUMBER = 15;
+  private boolean shareActive_ = false;
+  /**
+   * <pre>
+   * Live location sharing of this trip (BladeWatch-1ux8, ShareService): whether its link works now,
+   * and the link. Only a manual trip can be shared.
+   * </pre>
+   *
+   * <code>bool share_active = 15 [json_name = "shareActive"];</code>
+   * @return The shareActive.
+   */
+  @java.lang.Override
+  public boolean getShareActive() {
+    return shareActive_;
+  }
+
+  public static final int SHARE_URL_FIELD_NUMBER = 16;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object shareUrl_ = "";
+  /**
+   * <code>string share_url = 16 [json_name = "shareUrl"];</code>
+   * @return The shareUrl.
+   */
+  @java.lang.Override
+  public java.lang.String getShareUrl() {
+    java.lang.Object ref = shareUrl_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      shareUrl_ = s;
+      return s;
+    }
+  }
+  /**
+   * <code>string share_url = 16 [json_name = "shareUrl"];</code>
+   * @return The bytes for shareUrl.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getShareUrlBytes() {
+    java.lang.Object ref = shareUrl_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      shareUrl_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -357,6 +413,12 @@ private static final long serialVersionUID = 0L;
     }
     if (liveHasFuel_ != false) {
       output.writeBool(14, liveHasFuel_);
+    }
+    if (shareActive_ != false) {
+      output.writeBool(15, shareActive_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(shareUrl_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 16, shareUrl_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -416,6 +478,13 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(14, liveHasFuel_);
     }
+    if (shareActive_ != false) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeBoolSize(15, shareActive_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(shareUrl_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(16, shareUrl_);
+    }
     return size;
   }
   @java.lang.Override
@@ -471,6 +540,10 @@ private static final long serialVersionUID = 0L;
         .equals(other.getLiveCurrency())) return false;
     if (getLiveHasFuel()
         != other.getLiveHasFuel()) return false;
+    if (getShareActive()
+        != other.getShareActive()) return false;
+    if (!getShareUrl()
+        .equals(other.getShareUrl())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -522,6 +595,11 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + LIVE_HAS_FUEL_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getLiveHasFuel());
+    hash = (37 * hash) + SHARE_ACTIVE_FIELD_NUMBER;
+    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+        getShareActive());
+    hash = (37 * hash) + SHARE_URL_FIELD_NUMBER;
+    hash = (53 * hash) + getShareUrl().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -671,6 +749,8 @@ private static final long serialVersionUID = 0L;
       liveFuelCost_ = 0D;
       liveCurrency_ = "";
       liveHasFuel_ = false;
+      shareActive_ = false;
+      shareUrl_ = "";
       return this;
     }
 
@@ -746,6 +826,12 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00002000) != 0)) {
         result.liveHasFuel_ = liveHasFuel_;
       }
+      if (((from_bitField0_ & 0x00004000) != 0)) {
+        result.shareActive_ = shareActive_;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        result.shareUrl_ = shareUrl_;
+      }
     }
 
     @java.lang.Override
@@ -805,6 +891,14 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getLiveHasFuel() != false) {
         setLiveHasFuel(other.getLiveHasFuel());
+      }
+      if (other.getShareActive() != false) {
+        setShareActive(other.getShareActive());
+      }
+      if (!other.getShareUrl().isEmpty()) {
+        shareUrl_ = other.shareUrl_;
+        bitField0_ |= 0x00008000;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -902,6 +996,16 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00002000;
               break;
             } // case 112
+            case 120: {
+              shareActive_ = input.readBool();
+              bitField0_ |= 0x00004000;
+              break;
+            } // case 120
+            case 130: {
+              shareUrl_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00008000;
+              break;
+            } // case 130
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1557,6 +1661,125 @@ private static final long serialVersionUID = 0L;
     public Builder clearLiveHasFuel() {
       bitField0_ = (bitField0_ & ~0x00002000);
       liveHasFuel_ = false;
+      onChanged();
+      return this;
+    }
+
+    private boolean shareActive_ ;
+    /**
+     * <pre>
+     * Live location sharing of this trip (BladeWatch-1ux8, ShareService): whether its link works now,
+     * and the link. Only a manual trip can be shared.
+     * </pre>
+     *
+     * <code>bool share_active = 15 [json_name = "shareActive"];</code>
+     * @return The shareActive.
+     */
+    @java.lang.Override
+    public boolean getShareActive() {
+      return shareActive_;
+    }
+    /**
+     * <pre>
+     * Live location sharing of this trip (BladeWatch-1ux8, ShareService): whether its link works now,
+     * and the link. Only a manual trip can be shared.
+     * </pre>
+     *
+     * <code>bool share_active = 15 [json_name = "shareActive"];</code>
+     * @param value The shareActive to set.
+     * @return This builder for chaining.
+     */
+    public Builder setShareActive(boolean value) {
+
+      shareActive_ = value;
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Live location sharing of this trip (BladeWatch-1ux8, ShareService): whether its link works now,
+     * and the link. Only a manual trip can be shared.
+     * </pre>
+     *
+     * <code>bool share_active = 15 [json_name = "shareActive"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearShareActive() {
+      bitField0_ = (bitField0_ & ~0x00004000);
+      shareActive_ = false;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object shareUrl_ = "";
+    /**
+     * <code>string share_url = 16 [json_name = "shareUrl"];</code>
+     * @return The shareUrl.
+     */
+    public java.lang.String getShareUrl() {
+      java.lang.Object ref = shareUrl_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        shareUrl_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <code>string share_url = 16 [json_name = "shareUrl"];</code>
+     * @return The bytes for shareUrl.
+     */
+    public com.google.protobuf.ByteString
+        getShareUrlBytes() {
+      java.lang.Object ref = shareUrl_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        shareUrl_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <code>string share_url = 16 [json_name = "shareUrl"];</code>
+     * @param value The shareUrl to set.
+     * @return This builder for chaining.
+     */
+    public Builder setShareUrl(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      shareUrl_ = value;
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string share_url = 16 [json_name = "shareUrl"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearShareUrl() {
+      shareUrl_ = getDefaultInstance().getShareUrl();
+      bitField0_ = (bitField0_ & ~0x00008000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string share_url = 16 [json_name = "shareUrl"];</code>
+     * @param value The bytes for shareUrl to set.
+     * @return This builder for chaining.
+     */
+    public Builder setShareUrlBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      shareUrl_ = value;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }

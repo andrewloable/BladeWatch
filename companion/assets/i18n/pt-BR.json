@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "Usar biometria em vez do PIN",
     "settings_lock_biometric_reason": "Desbloquear as configurações do BladeWatch",
     "settings_lock_biometric_retry": "Tentar biometria novamente"
+  },
+  "share": {
+    "section": "Compartilhamento de viagem",
+    "subtitle": "Compartilhe a localização ao vivo de uma viagem pelo seu servidor",
+    "intro": "Pareie o carro com o seu servidor de compartilhamento BladeWatch. Depois, durante uma viagem manual, \"Compartilhar localização\" no painel cria um link para a posição ao vivo e o trajeto desde o início.",
+    "server_url": "Endereço do servidor",
+    "code": "Código de pareamento",
+    "pair": "Parear",
+    "paired_to": "Pareado com {url}",
+    "unpair": "Desparear",
+    "unpair_confirm": "Desparear o carro de {url}? Um compartilhamento em andamento será encerrado.",
+    "err_invalid_code": "O código está errado, já foi usado ou expirou: gere outro na página de administração.",
+    "err_insecure_url": "O endereço deve começar com https://",
+    "err_bad_url": "Digite só o endereço do servidor, como https://share.example.com",
+    "err_unreachable": "Não foi possível acessar o servidor.",
+    "err_server": "O servidor recusou a solicitação.",
+    "err_unauthorized": "O servidor não aceita mais este carro: pareie-o de novo.",
+    "err_not_paired": "Pareie primeiro o carro com o servidor: Configurações > Compartilhamento de viagem.",
+    "err_no_trip": "Inicie uma viagem primeiro.",
+    "share_button": "Compartilhar localização",
+    "sharing_button": "Compartilhando localização: ver link",
+    "dialog_title": "Link da localização ao vivo",
+    "privacy": "Quem tiver este link vê a posição do carro ao vivo até você parar de compartilhar ou encerrar a viagem.",
+    "stop": "Parar compartilhamento",
+    "copy": "Copiar link",
+    "copied": "Link copiado"
   }
 }

@@ -23,12 +23,16 @@ class TripDetailScreen extends StatefulWidget {
   final TripsConfig? config;
   final VoidCallback onClose;
 
+  /// The trip was deleted on the car (BladeWatch-85ua).
+  final VoidCallback onDeleted;
+
   const TripDetailScreen({
     super.key,
     required this.controller,
     required this.tripId,
     required this.config,
     required this.onClose,
+    required this.onDeleted,
   });
 
   @override
@@ -53,6 +57,33 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     super.dispose();
   }
 
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const ValueKey('tripDetail.deleteDialog'),
+        content: Text(l10n.trips_delete_confirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.action_cancel)),
+          FilledButton(
+            key: const ValueKey('tripDetail.deleteConfirm'),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.action_delete),
+          ),
+        ],
+      ),
+    );
+    if (yes != true) return;
+    if (await widget.controller.delete(widget.tripId)) {
+      widget.onDeleted();
+    } else {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.trips_delete_failed)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -73,6 +104,15 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
                   icon: const Icon(Icons.chevron_left),
                   label: Text(l10n.cd_back),
                 ),
+                const Spacer(),
+                if (c.detail != null)
+                  IconButton(
+                    key: const ValueKey('tripDetail.delete'),
+                    tooltip: l10n.trips_delete_tooltip,
+                    icon: const Icon(Icons.delete_outline),
+                    color: theme.colorScheme.error,
+                    onPressed: _delete,
+                  ),
               ],
             ),
           ),

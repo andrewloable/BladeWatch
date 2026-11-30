@@ -3034,4 +3034,92 @@ class AppLocalizationsJa extends AppLocalizations {
   String dashboard_trip_live_cost_ev(String electric) {
     return 'ここまで：電気 $electric';
   }
+
+  @override
+  String get settings_section_share => '走行の共有';
+
+  @override
+  String get settings_share_subtitle => '自分のサーバーで走行中の現在地を共有';
+
+  @override
+  String get share_intro =>
+      '車をご自身のBladeWatch共有サーバーとペアリングします。手動走行中にダッシュボードの「位置を共有」で、車の現在地と出発からのルートへのリンクを作成できます。';
+
+  @override
+  String get share_server_url => 'サーバーアドレス';
+
+  @override
+  String get share_code => 'ペアリングコード';
+
+  @override
+  String get share_pair => 'ペアリング';
+
+  @override
+  String share_paired_to(String url) {
+    return '$url とペアリング済み';
+  }
+
+  @override
+  String get share_unpair => 'ペアリング解除';
+
+  @override
+  String share_unpair_confirm(String url) {
+    return '$url とのペアリングを解除しますか？共有中の場合は停止します。';
+  }
+
+  @override
+  String get share_err_invalid_code =>
+      'コードが違うか、使用済みか、期限切れです。管理ページで新しいコードを作成してください。';
+
+  @override
+  String get share_err_insecure_url => 'アドレスは https:// で始めてください';
+
+  @override
+  String get share_err_bad_url =>
+      'サーバーアドレスのみを入力してください（例: https://share.example.com）';
+
+  @override
+  String get share_err_unreachable => 'サーバーに接続できませんでした。';
+
+  @override
+  String get share_err_server => 'サーバーが要求を拒否しました。';
+
+  @override
+  String get share_err_unauthorized => 'サーバーがこの車を受け付けなくなりました。もう一度ペアリングしてください。';
+
+  @override
+  String get share_err_not_paired => '先に車を共有サーバーとペアリングしてください：設定 > 走行の共有。';
+
+  @override
+  String get share_err_no_trip => '先に走行を開始してください。';
+
+  @override
+  String get dashboard_share_location => '位置を共有';
+
+  @override
+  String get dashboard_sharing_location => '位置を共有中：リンクを表示';
+
+  @override
+  String get share_dialog_title => '現在地のリンク';
+
+  @override
+  String get share_dialog_privacy => 'このリンクを持つ人は、共有を停止するか走行を終了するまで車の現在地を見られます。';
+
+  @override
+  String get share_stop => '共有を停止';
+
+  @override
+  String get share_copy => 'リンクをコピー';
+
+  @override
+  String get share_copied => 'リンクをコピーしました';
+
+  @override
+  String get trips_delete_tooltip => '走行を削除';
+
+  @override
+  String get trips_delete_confirm => 'この走行を削除しますか？ルートと統計が車から削除されます。元に戻せません。';
+
+  @override
+  String get trips_delete_failed => '走行を削除できませんでした';
 }

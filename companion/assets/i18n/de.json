@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "Biometrie statt PIN verwenden",
     "settings_lock_biometric_reason": "BladeWatch-Einstellungen entsperren",
     "settings_lock_biometric_retry": "Biometrie erneut versuchen"
+  },
+  "share": {
+    "section": "Fahrt teilen",
+    "subtitle": "Live-Standort einer Fahrt über Ihren eigenen Server teilen",
+    "intro": "Koppeln Sie das Auto mit Ihrem eigenen BladeWatch-Freigabeserver. Während einer manuellen Fahrt erzeugt „Standort teilen“ im Dashboard dann einen Link zur Live-Position des Autos und zur Strecke seit dem Start.",
+    "server_url": "Serveradresse",
+    "code": "Kopplungscode",
+    "pair": "Koppeln",
+    "paired_to": "Gekoppelt mit {url}",
+    "unpair": "Kopplung aufheben",
+    "unpair_confirm": "Kopplung mit {url} aufheben? Eine laufende Freigabe endet.",
+    "err_invalid_code": "Der Code ist falsch, verbraucht oder abgelaufen: Erzeugen Sie auf der Admin-Seite einen neuen.",
+    "err_insecure_url": "Die Adresse muss mit https:// beginnen",
+    "err_bad_url": "Nur die Serveradresse eingeben, z. B. https://share.example.com",
+    "err_unreachable": "Der Server ist nicht erreichbar.",
+    "err_server": "Der Server hat die Anfrage abgelehnt.",
+    "err_unauthorized": "Der Server akzeptiert dieses Auto nicht mehr: koppeln Sie es erneut.",
+    "err_not_paired": "Koppeln Sie das Auto zuerst mit Ihrem Freigabeserver: Einstellungen > Fahrt teilen.",
+    "err_no_trip": "Starten Sie zuerst eine Fahrt.",
+    "share_button": "Standort teilen",
+    "sharing_button": "Standort wird geteilt: Link zeigen",
+    "dialog_title": "Link zum Live-Standort",
+    "privacy": "Wer diesen Link hat, sieht die Live-Position des Autos, bis Sie das Teilen beenden oder die Fahrt beenden.",
+    "stop": "Teilen beenden",
+    "copy": "Link kopieren",
+    "copied": "Link kopiert"
   }
 }

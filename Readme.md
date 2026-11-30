@@ -23,7 +23,26 @@ They share one Android UID, which is what lets the UI talk to the daemons over l
 
 A third app, the **companion** (`net.bladewatch.companionapp`), goes on your phone or computer, never on the car. It is optional, and it is how you reach the car remotely: see [Install the companion app](#install-the-companion-app).
 
-## What's new in v1.4.1.6
+## What's new in v1.5.0.0
+
+- **Share where the car is, live.** During a manual trip, **Share location** gives a link anyone can
+  open in a browser to see the car's position and its route since Start Trip, with speed, distance and
+  time. The link stops when you stop sharing or end the trip. It runs on your own optional share
+  server (Docker, behind a Cloudflare tunnel on your domain): see [`share/README.md`](share/README.md).
+  On the car the link is a QR code; the companion uses the phone's share sheet.
+- **Trip costs, corrected.** Charging during a manual trip no longer cancels the energy you drove, and
+  a hybrid trip is billed for the electricity it took from the grid, not again for what the engine put
+  into the battery. Trips already recorded are corrected once on the first start.
+- **Consumption in the unit you like**, separately for electricity and fuel: kWh/100 km or km/kWh,
+  L/100 km or km/L (Trips settings).
+- **A missed ignition-on is corrected within a minute.** After a charging stop the car could stay
+  convinced it was off, and a manual trip stopped recording its route; it now re-checks.
+- **Fixed:** opening a trip of 0 km and 0 s crashed the trip page (in the car and the companion).
+- **Under the hood:** flutter_pear 0.4.15, Flutter 3.50.1, and the Pear status now shows whether your
+  relay is on and whether a connection went through it.
+- **One version everywhere:** 1.5.0.0.
+
+### v1.4.1.6
 
 - **flutter_pear 0.4.12** (was 0.4.9) in the companion and in the car's Pear peer. Remote access
   works as before: pairing, the relay key and saved cars are unchanged.
@@ -521,7 +540,7 @@ and the release build holds no keys. Build it yourself on a Mac with Xcode:
   ```bash
   cd companion
   flutter build ios --release --no-codesign
-  V=$(plutil -extract CFBundleShortVersionString raw ios/Runner/Info.plist)   # 1.4.1.6
+  V=$(plutil -extract CFBundleShortVersionString raw ios/Runner/Info.plist)   # 1.5.0.0
   rm -rf build/ipa && mkdir -p build/ipa/Payload
   cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
   (cd build/ipa && zip -qry "BladeWatch-$V.ipa" Payload && zip -q "BladeWatch-$V-sidestore.zip" "BladeWatch-$V.ipa" && rm -rf Payload "BladeWatch-$V.ipa")

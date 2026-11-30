@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "使用生物识别代替 PIN 码",
     "settings_lock_biometric_reason": "解锁 BladeWatch 设置",
     "settings_lock_biometric_retry": "重新尝试生物识别"
+  },
+  "share": {
+    "section": "行程共享",
+    "subtitle": "通过您自己的服务器共享行程实时位置",
+    "intro": "将车辆与您自己的 BladeWatch 共享服务器配对。之后在手动行程中，仪表板上的“共享位置”会生成车辆实时位置及出发以来路线的链接。",
+    "server_url": "服务器地址",
+    "code": "配对码",
+    "pair": "配对",
+    "paired_to": "已与 {url} 配对",
+    "unpair": "取消配对",
+    "unpair_confirm": "要取消车辆与 {url} 的配对吗？正在进行的共享将停止。",
+    "err_invalid_code": "代码错误、已使用或已过期：请在管理页面生成新代码。",
+    "err_insecure_url": "地址必须以 https:// 开头",
+    "err_bad_url": "只输入服务器地址，例如 https://share.example.com",
+    "err_unreachable": "无法连接服务器。",
+    "err_server": "服务器拒绝了请求。",
+    "err_unauthorized": "服务器不再接受此车辆：请重新配对。",
+    "err_not_paired": "请先将车辆与共享服务器配对：设置 > 行程共享。",
+    "err_no_trip": "请先开始行程。",
+    "share_button": "共享位置",
+    "sharing_button": "正在共享位置：显示链接",
+    "dialog_title": "实时位置链接",
+    "privacy": "持有此链接的任何人都能看到车辆实时位置，直到您停止共享或结束行程。",
+    "stop": "停止共享",
+    "copy": "复制链接",
+    "copied": "已复制链接"
   }
 }

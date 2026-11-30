@@ -1,0 +1,8 @@
+# Owner-specific settings: the domain, the admin password and the tunnel token.
+.env
+# Build output and dependencies.
+web/node_modules/
+web/dist/
+web/.angular/
+server/web/dist/*
+!server/web/dist/.keep

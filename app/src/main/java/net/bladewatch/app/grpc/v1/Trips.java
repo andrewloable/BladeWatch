@@ -407,7 +407,7 @@ public final class Trips extends com.google.protobuf.GeneratedFile {
       "Request\022\027\n\007trip_id\030\001 \001(\003R\006tripId\"p\n\023GetG" +
       "psTraceResponse\022\030\n\007success\030\001 \001(\010R\007succes" +
       "s\022)\n\003gps\030\002 \003(\0132\027.bladewatch.v1.GpsPointR" +
-      "\003gps\022\024\n\005error\030\003 \001(\tR\005error\"\240\004\n\020ActiveTri" +
+      "\003gps\022\024\n\005error\030\003 \001(\tR\005error\"\340\004\n\020ActiveTri" +
       "pStatus\022\026\n\006active\030\001 \001(\010R\006active\022\026\n\006manua" +
       "l\030\002 \001(\010R\006manual\022\"\n\rstart_time_ms\030\003 \001(\003R\013" +
       "startTimeMs\022\037\n\013distance_km\030\004 \001(\001R\ndistan" +
@@ -421,58 +421,60 @@ public final class Trips extends com.google.protobuf.GeneratedFile {
       " \001(\001R\020liveElectricCost\022$\n\016live_fuel_cost" +
       "\030\014 \001(\001R\014liveFuelCost\022#\n\rlive_currency\030\r " +
       "\001(\tR\014liveCurrency\022\"\n\rlive_has_fuel\030\016 \001(\010" +
-      "R\013liveHasFuel\"\030\n\026StartManualTripRequest\"" +
-      "R\n\027StartManualTripResponse\0227\n\006status\030\001 \001" +
-      "(\0132\037.bladewatch.v1.ActiveTripStatusR\006sta" +
-      "tus\"\027\n\025StopManualTripRequest\"2\n\026StopManu" +
-      "alTripResponse\022\030\n\007stopped\030\001 \001(\010R\007stopped" +
-      "\"\026\n\024GetActiveTripRequest\"P\n\025GetActiveTri" +
-      "pResponse\0227\n\006status\030\001 \001(\0132\037.bladewatch.v" +
-      "1.ActiveTripStatusR\006status\"C\n\036Acknowledg" +
-      "eTripReminderRequest\022!\n\014reminder_seq\030\001 \001" +
-      "(\003R\013reminderSeq\"Z\n\037AcknowledgeTripRemind" +
-      "erResponse\0227\n\006status\030\001 \001(\0132\037.bladewatch." +
-      "v1.ActiveTripStatusR\006status2\240\014\n\014TripsSer" +
-      "vice\022N\n\tListTrips\022\037.bladewatch.v1.ListTr" +
-      "ipsRequest\032 .bladewatch.v1.ListTripsResp" +
-      "onse\022H\n\007GetTrip\022\035.bladewatch.v1.GetTripR" +
-      "equest\032\036.bladewatch.v1.GetTripResponse\022Q" +
-      "\n\nDeleteTrip\022 .bladewatch.v1.DeleteTripR" +
-      "equest\032!.bladewatch.v1.DeleteTripRespons" +
-      "e\022Q\n\nGetSummary\022 .bladewatch.v1.GetSumma" +
-      "ryRequest\032!.bladewatch.v1.GetSummaryResp" +
-      "onse\022E\n\006GetDna\022\034.bladewatch.v1.GetDnaReq" +
-      "uest\032\035.bladewatch.v1.GetDnaResponse\022K\n\010G" +
-      "etRange\022\036.bladewatch.v1.GetRangeRequest\032" +
-      "\037.bladewatch.v1.GetRangeResponse\022N\n\tGetC" +
-      "onfig\022\037.bladewatch.v1.GetConfigRequest\032 " +
-      ".bladewatch.v1.GetConfigResponse\022N\n\tSetC" +
-      "onfig\022\037.bladewatch.v1.SetConfigRequest\032 " +
-      ".bladewatch.v1.SetConfigResponse\022Q\n\nGetS" +
-      "torage\022 .bladewatch.v1.GetStorageRequest" +
-      "\032!.bladewatch.v1.GetStorageResponse\022Q\n\nS" +
-      "etStorage\022 .bladewatch.v1.SetStorageRequ" +
-      "est\032!.bladewatch.v1.SetStorageResponse\022N" +
-      "\n\tSyncTrips\022\037.bladewatch.v1.SyncTripsReq" +
-      "uest\032 .bladewatch.v1.SyncTripsResponse\022W" +
-      "\n\014GetTelemetry\022\".bladewatch.v1.GetTeleme" +
-      "tryRequest\032#.bladewatch.v1.GetTelemetryR" +
-      "esponse\022`\n\017GetSimilarTrips\022%.bladewatch." +
-      "v1.GetSimilarTripsRequest\032&.bladewatch.v" +
-      "1.GetSimilarTripsResponse\022T\n\013GetGpsTrace" +
-      "\022!.bladewatch.v1.GetGpsTraceRequest\032\".bl" +
-      "adewatch.v1.GetGpsTraceResponse\022`\n\017Start" +
-      "ManualTrip\022%.bladewatch.v1.StartManualTr" +
-      "ipRequest\032&.bladewatch.v1.StartManualTri" +
-      "pResponse\022]\n\016StopManualTrip\022$.bladewatch" +
-      ".v1.StopManualTripRequest\032%.bladewatch.v" +
-      "1.StopManualTripResponse\022Z\n\rGetActiveTri" +
-      "p\022#.bladewatch.v1.GetActiveTripRequest\032$" +
-      ".bladewatch.v1.GetActiveTripResponse\022x\n\027" +
-      "AcknowledgeTripReminder\022-.bladewatch.v1." +
-      "AcknowledgeTripReminderRequest\032..bladewa" +
-      "tch.v1.AcknowledgeTripReminderResponseB\036" +
-      "\n\032net.bladewatch.app.grpc.v1P\001b\006proto3"
+      "R\013liveHasFuel\022!\n\014share_active\030\017 \001(\010R\013sha" +
+      "reActive\022\033\n\tshare_url\030\020 \001(\tR\010shareUrl\"\030\n" +
+      "\026StartManualTripRequest\"R\n\027StartManualTr" +
+      "ipResponse\0227\n\006status\030\001 \001(\0132\037.bladewatch." +
+      "v1.ActiveTripStatusR\006status\"\027\n\025StopManua" +
+      "lTripRequest\"2\n\026StopManualTripResponse\022\030" +
+      "\n\007stopped\030\001 \001(\010R\007stopped\"\026\n\024GetActiveTri" +
+      "pRequest\"P\n\025GetActiveTripResponse\0227\n\006sta" +
+      "tus\030\001 \001(\0132\037.bladewatch.v1.ActiveTripStat" +
+      "usR\006status\"C\n\036AcknowledgeTripReminderReq" +
+      "uest\022!\n\014reminder_seq\030\001 \001(\003R\013reminderSeq\"" +
+      "Z\n\037AcknowledgeTripReminderResponse\0227\n\006st" +
+      "atus\030\001 \001(\0132\037.bladewatch.v1.ActiveTripSta" +
+      "tusR\006status2\240\014\n\014TripsService\022N\n\tListTrip" +
+      "s\022\037.bladewatch.v1.ListTripsRequest\032 .bla" +
+      "dewatch.v1.ListTripsResponse\022H\n\007GetTrip\022" +
+      "\035.bladewatch.v1.GetTripRequest\032\036.bladewa" +
+      "tch.v1.GetTripResponse\022Q\n\nDeleteTrip\022 .b" +
+      "ladewatch.v1.DeleteTripRequest\032!.bladewa" +
+      "tch.v1.DeleteTripResponse\022Q\n\nGetSummary\022" +
+      " .bladewatch.v1.GetSummaryRequest\032!.blad" +
+      "ewatch.v1.GetSummaryResponse\022E\n\006GetDna\022\034" +
+      ".bladewatch.v1.GetDnaRequest\032\035.bladewatc" +
+      "h.v1.GetDnaResponse\022K\n\010GetRange\022\036.bladew" +
+      "atch.v1.GetRangeRequest\032\037.bladewatch.v1." +
+      "GetRangeResponse\022N\n\tGetConfig\022\037.bladewat" +
+      "ch.v1.GetConfigRequest\032 .bladewatch.v1.G" +
+      "etConfigResponse\022N\n\tSetConfig\022\037.bladewat" +
+      "ch.v1.SetConfigRequest\032 .bladewatch.v1.S" +
+      "etConfigResponse\022Q\n\nGetStorage\022 .bladewa" +
+      "tch.v1.GetStorageRequest\032!.bladewatch.v1" +
+      ".GetStorageResponse\022Q\n\nSetStorage\022 .blad" +
+      "ewatch.v1.SetStorageRequest\032!.bladewatch" +
+      ".v1.SetStorageResponse\022N\n\tSyncTrips\022\037.bl" +
+      "adewatch.v1.SyncTripsRequest\032 .bladewatc" +
+      "h.v1.SyncTripsResponse\022W\n\014GetTelemetry\022\"" +
+      ".bladewatch.v1.GetTelemetryRequest\032#.bla" +
+      "dewatch.v1.GetTelemetryResponse\022`\n\017GetSi" +
+      "milarTrips\022%.bladewatch.v1.GetSimilarTri" +
+      "psRequest\032&.bladewatch.v1.GetSimilarTrip" +
+      "sResponse\022T\n\013GetGpsTrace\022!.bladewatch.v1" +
+      ".GetGpsTraceRequest\032\".bladewatch.v1.GetG" +
+      "psTraceResponse\022`\n\017StartManualTrip\022%.bla" +
+      "dewatch.v1.StartManualTripRequest\032&.blad" +
+      "ewatch.v1.StartManualTripResponse\022]\n\016Sto" +
+      "pManualTrip\022$.bladewatch.v1.StopManualTr" +
+      "ipRequest\032%.bladewatch.v1.StopManualTrip" +
+      "Response\022Z\n\rGetActiveTrip\022#.bladewatch.v" +
+      "1.GetActiveTripRequest\032$.bladewatch.v1.G" +
+      "etActiveTripResponse\022x\n\027AcknowledgeTripR" +
+      "eminder\022-.bladewatch.v1.AcknowledgeTripR" +
+      "eminderRequest\032..bladewatch.v1.Acknowled" +
+      "geTripReminderResponseB\036\n\032net.bladewatch" +
+      ".app.grpc.v1P\001b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -705,7 +707,7 @@ public final class Trips extends com.google.protobuf.GeneratedFile {
     internal_static_bladewatch_v1_ActiveTripStatus_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_bladewatch_v1_ActiveTripStatus_descriptor,
-        new java.lang.String[] { "Active", "Manual", "StartTimeMs", "DistanceKm", "AutoStopAtMs", "ReminderSeq", "ReminderReason", "ReminderAckedSeq", "TelemetryPaused", "LiveCostAvailable", "LiveElectricCost", "LiveFuelCost", "LiveCurrency", "LiveHasFuel", });
+        new java.lang.String[] { "Active", "Manual", "StartTimeMs", "DistanceKm", "AutoStopAtMs", "ReminderSeq", "ReminderReason", "ReminderAckedSeq", "TelemetryPaused", "LiveCostAvailable", "LiveElectricCost", "LiveFuelCost", "LiveCurrency", "LiveHasFuel", "ShareActive", "ShareUrl", });
     internal_static_bladewatch_v1_StartManualTripRequest_descriptor =
       getDescriptor().getMessageType(38);
     internal_static_bladewatch_v1_StartManualTripRequest_fieldAccessorTable = new

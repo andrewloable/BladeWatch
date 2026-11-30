@@ -1779,5 +1779,31 @@
     "settings_lock_biometric_switch": "Dùng sinh trắc học thay cho mã PIN",
     "settings_lock_biometric_reason": "Mở khóa cài đặt BladeWatch",
     "settings_lock_biometric_retry": "Thử lại bằng sinh trắc học"
+  },
+  "share": {
+    "section": "Chia sẻ chuyến đi",
+    "subtitle": "Chia sẻ vị trí trực tiếp của chuyến đi qua máy chủ của bạn",
+    "intro": "Ghép nối xe với máy chủ chia sẻ BladeWatch của bạn. Sau đó, trong chuyến đi thủ công, \"Chia sẻ vị trí\" trên bảng điều khiển sẽ tạo liên kết tới vị trí trực tiếp và lộ trình từ lúc bắt đầu.",
+    "server_url": "Địa chỉ máy chủ",
+    "code": "Mã ghép nối",
+    "pair": "Ghép nối",
+    "paired_to": "Đã ghép nối với {url}",
+    "unpair": "Hủy ghép nối",
+    "unpair_confirm": "Hủy ghép nối xe khỏi {url}? Chia sẻ đang chạy sẽ dừng.",
+    "err_invalid_code": "Mã sai, đã dùng hoặc hết hạn: hãy tạo mã mới trên trang quản trị.",
+    "err_insecure_url": "Địa chỉ phải bắt đầu bằng https://",
+    "err_bad_url": "Chỉ nhập địa chỉ máy chủ, ví dụ https://share.example.com",
+    "err_unreachable": "Không thể kết nối tới máy chủ.",
+    "err_server": "Máy chủ đã từ chối yêu cầu.",
+    "err_unauthorized": "Máy chủ không còn chấp nhận xe này: hãy ghép nối lại.",
+    "err_not_paired": "Hãy ghép nối xe với máy chủ trước: Cài đặt > Chia sẻ chuyến đi.",
+    "err_no_trip": "Hãy bắt đầu chuyến đi trước.",
+    "share_button": "Chia sẻ vị trí",
+    "sharing_button": "Đang chia sẻ vị trí: xem liên kết",
+    "dialog_title": "Liên kết vị trí trực tiếp",
+    "privacy": "Bất kỳ ai có liên kết này đều thấy vị trí trực tiếp của xe cho đến khi bạn dừng chia sẻ hoặc kết thúc chuyến đi.",
+    "stop": "Dừng chia sẻ",
+    "copy": "Sao chép liên kết",
+    "copied": "Đã sao chép liên kết"
   }
 }

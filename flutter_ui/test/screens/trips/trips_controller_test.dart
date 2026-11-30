@@ -343,6 +343,16 @@ void main() {
       expect(controller.selectedTripId, isNull);
     });
 
+    test('tripDeleted closes the detail and reloads the list', () async {
+      stubAllLoads(trips: [aTrip(id: 2)]);
+      controller.openDetail(1);
+      await controller.tripDeleted();
+
+      expect(controller.selectedTripId, isNull);
+      expect(rpc.calls.where((c) => c.method == 'ListTrips'), hasLength(1));
+      expect((controller.state as TripsLoaded).trips.map((t) => t.id), [2]);
+    });
+
     test('notifies listeners on open and close', () {
       var notifications = 0;
       controller.addListener(() => notifications++);

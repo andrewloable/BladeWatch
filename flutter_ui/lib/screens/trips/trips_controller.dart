@@ -192,6 +192,12 @@ class TripsController extends ChangeNotifier with DisposedSafeNotifier {
     notifyListeners();
   }
 
+  /// The open trip was deleted: back to the list, which no longer has it.
+  Future<void> tripDeleted() {
+    _selectedTripId = null;
+    return load();
+  }
+
   static TripItem _toTripItem(TripSummary t) => TripItem(
         id: t.id.toInt(),
         startTime: DateTime.fromMillisecondsSinceEpoch(t.startTime.toInt()),
