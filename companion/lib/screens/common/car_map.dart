@@ -37,12 +37,14 @@ class CarMap extends StatelessWidget {
     final map = ExcludeFocus(
       excluding: isTv(context),
       child: FlutterMap(
-        options: route.length > 1
+        // Two DISTINCT points: two samples at one spot are a zero-area box that no camera fit can
+        // resolve, and a 0 km trip crashed its detail page on exactly that (2026-11-30).
+        options: route.toSet().length > 1
             ? MapOptions(initialCameraFit: CameraFit.coordinates(coordinates: route, padding: const EdgeInsets.all(32)))
             : MapOptions(initialCenter: center, initialZoom: zoom),
         children: [
           night ? ColorFiltered(colorFilter: _invert, child: tiles) : tiles,
-          if (route.length > 1) PolylineLayer(polylines: [Polyline(points: route, strokeWidth: 4, color: hud.accent)]),
+          if (route.toSet().length > 1) PolylineLayer(polylines: [Polyline(points: route, strokeWidth: 4, color: hud.accent)]),
           MarkerLayer(markers: [
             for (final m in markers) Marker(point: m, width: 36, height: 36, child: Icon(Icons.location_on, size: 36, color: hud.magenta)),
           ]),

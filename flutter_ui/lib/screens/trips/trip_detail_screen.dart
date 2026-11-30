@@ -92,6 +92,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
 
     final trip = c.detail!;
     final distUnit = widget.config?.distanceUnit ?? 'km';
+    final effUnit = widget.config?.efficiencyUnit ?? '';
 
     return ListView(
       key: const ValueKey('tripDetail.loaded'),
@@ -119,11 +120,11 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         // cost, and HEV driving shows no kWh at all.
         if (trip.hasEvLeg) ...[
           const SizedBox(height: 12),
-          _ModeCard(key: const ValueKey('tripDetail.evCard'), trip: trip, distanceUnit: distUnit, hev: false),
+          _ModeCard(key: const ValueKey('tripDetail.evCard'), trip: trip, distanceUnit: distUnit, efficiencyUnit: effUnit, hev: false),
         ],
         if (trip.hasHevLeg) ...[
           const SizedBox(height: 12),
-          _ModeCard(key: const ValueKey('tripDetail.hevCard'), trip: trip, distanceUnit: distUnit, hev: true),
+          _ModeCard(key: const ValueKey('tripDetail.hevCard'), trip: trip, distanceUnit: distUnit, efficiencyUnit: effUnit, hev: true),
         ],
         const SizedBox(height: 12),
         _ScoresCard(trip: trip),
@@ -160,7 +161,7 @@ class _RouteCard extends StatelessWidget {
         height: 260,
         // Native hides the MapView entirely below 2 points rather than showing
         // an empty world map, and says so in words.
-        child: points.length < 2
+        child: !tripRouteFits(points)
             ? Center(
                 key: const ValueKey('tripDetail.route.empty'),
                 child: Text(l10n.trip_no_route_data, style: TextStyle(color: theme.colorScheme.onSurfaceVariant)),
@@ -324,14 +325,16 @@ class _SummaryCard extends StatelessWidget {
 class _ModeCard extends StatelessWidget {
   final TripDetailData trip;
   final String distanceUnit;
+  final String efficiencyUnit;
   final bool hev;
-  const _ModeCard({super.key, required this.trip, required this.distanceUnit, required this.hev});
+  const _ModeCard({super.key, required this.trip, required this.distanceUnit, required this.efficiencyUnit, required this.hev});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final miles = distanceUnit == 'mi';
+    final economy = efficiencyUnit == 'economy';
     String rate(double? v, String unitLabel) => v == null ? '--' : '${v.toStringAsFixed(1)} $unitLabel';
     String money(double v) => trip.tripCost > 0 || v > 0 ? Currency.format(v, trip.currency) : '--';
 
@@ -340,8 +343,8 @@ class _ModeCard extends StatelessWidget {
             (l10n.trips_detail_distance, formatDistance(trip.hevKm, distanceUnit)),
             (l10n.trips_detail_fuel_used, '${trip.hevLitres.toStringAsFixed(1)} L'),
             (
-              miles ? l10n.trips_detail_l_per_100mi : l10n.trips_detail_l_per_100km,
-              rate(per100(trip.hevLitres, trip.hevKm, distanceUnit), 'L'),
+              economy ? economyLabel('L', distanceUnit) : (miles ? l10n.trips_detail_l_per_100mi : l10n.trips_detail_l_per_100km),
+              rate(efficiency(trip.hevLitres, trip.hevKm, distanceUnit, efficiencyUnit), economy ? economyLabel('L', distanceUnit) : 'L'),
             ),
             (l10n.trips_detail_fuel_cost, money(trip.fuelCost)),
           ]
@@ -349,8 +352,8 @@ class _ModeCard extends StatelessWidget {
             (l10n.trips_detail_distance, formatDistance(trip.evKm, distanceUnit)),
             (l10n.trips_detail_energy, '${trip.evKwh.toStringAsFixed(1)} kWh'),
             (
-              miles ? l10n.trips_detail_kwh_per_100mi : l10n.trips_detail_kwh_per_100km,
-              rate(per100(trip.evKwh, trip.evKm, distanceUnit), 'kWh'),
+              economy ? economyLabel('kWh', distanceUnit) : (miles ? l10n.trips_detail_kwh_per_100mi : l10n.trips_detail_kwh_per_100km),
+              rate(efficiency(trip.evKwh, trip.evKm, distanceUnit, efficiencyUnit), economy ? economyLabel('kWh', distanceUnit) : 'kWh'),
             ),
             (l10n.trips_detail_electric_cost, money(trip.electricCost)),
           ];

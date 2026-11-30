@@ -275,6 +275,7 @@
       "rate_help": "旅行費用の計算のためのkWhあたり費用",
       "distance_unit": "距離単位",
       "distance_unit_desc": "距離と速度をkmまたはマイルで表示する",
+      "efficiency_unit": "電費・燃費の単位",
       "unit_km": " km",
       "unit_miles": "マイル",
       "storage_location": "収納場所",

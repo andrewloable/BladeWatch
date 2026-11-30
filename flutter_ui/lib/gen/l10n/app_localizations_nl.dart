@@ -2366,6 +2366,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'Afstandseenheid';
 
   @override
+  String get trips_storage_efficiency_unit_label => 'Verbruikseenheid';
+
+  @override
   String get trips_storage_location_label => 'Opslaglocatie';
 
   @override

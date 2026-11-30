@@ -179,6 +179,11 @@ message TripConfig {
   // stay visible so it can be cleared, and the drivetrain probe can read false while the HAL
   // is warming up. See the gating rule in the web and Flutter trips settings.
   bool is_phev = 7;
+
+  // How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+  // value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+  // stored figures stay kWh/km and L/km.
+  string efficiency_unit = 8;
 }
 
 // TripStorageInfo reports trips storage usage and limits.
@@ -294,6 +299,10 @@ message SetConfigRequest {
   bool has_fuel_price_per_l = 8;
   double fuel_tank_capacity_l = 9;
   bool has_fuel_tank_capacity_l = 10;
+
+  // "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
+  // stored choice unchanged, so no presence companion is needed.
+  string efficiency_unit = 11;
 }
 
 message SetConfigResponse {

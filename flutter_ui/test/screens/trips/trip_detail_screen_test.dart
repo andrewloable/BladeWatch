@@ -196,6 +196,25 @@ void main() {
     expect(find.byKey(const ValueKey('tripDetail.route.map')), findsNothing);
   });
 
+  testWidgets('two GPS points at the same spot are not a route (0 km trip crash)', (tester) async {
+    // A manual trip stopped a second after it started: two samples, one position. Counting points
+    // let it through to the camera fit, which cannot resolve a zoom for a zero-area box.
+    rpc.stubJson('TripsService', 'GetTrip', aTripDetailResponse());
+    rpc.stubJson('TripsService', 'GetTelemetry', {
+      'success': true,
+      'telemetry': [
+        {'sampleJson': '{"t":1,"s":0,"a":0,"b":0,"la":37.1,"lo":-122.1}'},
+        {'sampleJson': '{"t":2,"s":0,"a":0,"b":0,"la":37.1,"lo":-122.1}'},
+      ],
+    });
+
+    await pumpScreen(tester);
+
+    expect(find.byKey(const ValueKey('tripDetail.route.empty')), findsOneWidget);
+    expect(find.byKey(const ValueKey('tripDetail.route.map')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a single GPS point is not a route', (tester) async {
     // One point yields a zero-area bounding box that no camera fit can resolve,
     // so the 2-point threshold is load-bearing, not cosmetic.

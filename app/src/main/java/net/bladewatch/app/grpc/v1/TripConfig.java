@@ -34,6 +34,7 @@ private static final long serialVersionUID = 0L;
   private TripConfig() {
     currency_ = "";
     distanceUnit_ = "";
+    efficiencyUnit_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -212,6 +213,57 @@ private static final long serialVersionUID = 0L;
     return isPhev_;
   }
 
+  public static final int EFFICIENCY_UNIT_FIELD_NUMBER = 8;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object efficiencyUnit_ = "";
+  /**
+   * <pre>
+   * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+   * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+   * stored figures stay kWh/km and L/km.
+   * </pre>
+   *
+   * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
+   * @return The efficiencyUnit.
+   */
+  @java.lang.Override
+  public java.lang.String getEfficiencyUnit() {
+    java.lang.Object ref = efficiencyUnit_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      efficiencyUnit_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+   * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+   * stored figures stay kWh/km and L/km.
+   * </pre>
+   *
+   * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
+   * @return The bytes for efficiencyUnit.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getEfficiencyUnitBytes() {
+    java.lang.Object ref = efficiencyUnit_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      efficiencyUnit_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -247,6 +299,9 @@ private static final long serialVersionUID = 0L;
     if (isPhev_ != false) {
       output.writeBool(7, isPhev_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(efficiencyUnit_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 8, efficiencyUnit_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -276,6 +331,9 @@ private static final long serialVersionUID = 0L;
     if (isPhev_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(7, isPhev_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(efficiencyUnit_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(8, efficiencyUnit_);
     }
     return size;
   }
@@ -318,6 +376,8 @@ private static final long serialVersionUID = 0L;
             other.getFuelTankCapacityL())) return false;
     if (getIsPhev()
         != other.getIsPhev()) return false;
+    if (!getEfficiencyUnit()
+        .equals(other.getEfficiencyUnit())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -348,6 +408,8 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + IS_PHEV_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getIsPhev());
+    hash = (37 * hash) + EFFICIENCY_UNIT_FIELD_NUMBER;
+    hash = (53 * hash) + getEfficiencyUnit().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -490,6 +552,7 @@ private static final long serialVersionUID = 0L;
       fuelPricePerL_ = 0D;
       fuelTankCapacityL_ = 0D;
       isPhev_ = false;
+      efficiencyUnit_ = "";
       return this;
     }
 
@@ -544,6 +607,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000040) != 0)) {
         result.isPhev_ = isPhev_;
       }
+      if (((from_bitField0_ & 0x00000080) != 0)) {
+        result.efficiencyUnit_ = efficiencyUnit_;
+      }
     }
 
     @java.lang.Override
@@ -582,6 +648,11 @@ private static final long serialVersionUID = 0L;
       }
       if (other.getIsPhev() != false) {
         setIsPhev(other.getIsPhev());
+      }
+      if (!other.getEfficiencyUnit().isEmpty()) {
+        efficiencyUnit_ = other.efficiencyUnit_;
+        bitField0_ |= 0x00000080;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -644,6 +715,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000040;
               break;
             } // case 56
+            case 66: {
+              efficiencyUnit_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000080;
+              break;
+            } // case 66
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1036,6 +1112,108 @@ private static final long serialVersionUID = 0L;
     public Builder clearIsPhev() {
       bitField0_ = (bitField0_ & ~0x00000040);
       isPhev_ = false;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object efficiencyUnit_ = "";
+    /**
+     * <pre>
+     * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+     * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+     * stored figures stay kWh/km and L/km.
+     * </pre>
+     *
+     * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
+     * @return The efficiencyUnit.
+     */
+    public java.lang.String getEfficiencyUnit() {
+      java.lang.Object ref = efficiencyUnit_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        efficiencyUnit_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+     * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+     * stored figures stay kWh/km and L/km.
+     * </pre>
+     *
+     * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
+     * @return The bytes for efficiencyUnit.
+     */
+    public com.google.protobuf.ByteString
+        getEfficiencyUnitBytes() {
+      java.lang.Object ref = efficiencyUnit_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        efficiencyUnit_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+     * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+     * stored figures stay kWh/km and L/km.
+     * </pre>
+     *
+     * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
+     * @param value The efficiencyUnit to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEfficiencyUnit(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      efficiencyUnit_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+     * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+     * stored figures stay kWh/km and L/km.
+     * </pre>
+     *
+     * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearEfficiencyUnit() {
+      efficiencyUnit_ = getDefaultInstance().getEfficiencyUnit();
+      bitField0_ = (bitField0_ & ~0x00000080);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+     * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+     * stored figures stay kWh/km and L/km.
+     * </pre>
+     *
+     * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
+     * @param value The bytes for efficiencyUnit to set.
+     * @return This builder for chaining.
+     */
+    public Builder setEfficiencyUnitBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      efficiencyUnit_ = value;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }

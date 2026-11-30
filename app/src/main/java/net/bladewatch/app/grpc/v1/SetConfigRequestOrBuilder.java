@@ -91,4 +91,26 @@ public interface SetConfigRequestOrBuilder extends
    * @return The hasFuelTankCapacityL.
    */
   boolean getHasFuelTankCapacityL();
+
+  /**
+   * <pre>
+   * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
+   * stored choice unchanged, so no presence companion is needed.
+   * </pre>
+   *
+   * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
+   * @return The efficiencyUnit.
+   */
+  java.lang.String getEfficiencyUnit();
+  /**
+   * <pre>
+   * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
+   * stored choice unchanged, so no presence companion is needed.
+   * </pre>
+   *
+   * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
+   * @return The bytes for efficiencyUnit.
+   */
+  com.google.protobuf.ByteString
+      getEfficiencyUnitBytes();
 }

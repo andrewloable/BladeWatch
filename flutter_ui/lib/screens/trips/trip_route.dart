@@ -24,6 +24,12 @@ List<LatLng> tripRoutePoints(List<TelemetryPoint> telemetry) =>
 ///
 /// [LatLngBounds] throws on an empty list, and a single point yields a
 /// zero-area box that `CameraFit.bounds` cannot resolve a zoom for — callers
-/// must therefore not reach here below 2 points, which is exactly the
-/// threshold native uses to hide the map entirely.
+/// must therefore not reach here unless [tripRouteFits].
 LatLngBounds tripRouteBounds(List<LatLng> points) => LatLngBounds.fromPoints(points);
+
+/// Whether [points] form a route the camera can fit: at least two DISTINCT positions.
+///
+/// Counting points is not enough. A manual trip stopped a second after it started has two samples
+/// at the same spot, which is still a zero-area box, and fitting it crashed the trip detail
+/// (BladeWatch, trip of 0 km and 0 s, 2026-11-27). Native's threshold is 2 points.
+bool tripRouteFits(List<LatLng> points) => points.toSet().length >= 2;

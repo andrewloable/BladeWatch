@@ -2386,6 +2386,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'Единица расстояния';
 
   @override
+  String get trips_storage_efficiency_unit_label => 'Единица расхода';
+
+  @override
   String get trips_storage_location_label => 'Место хранения';
 
   @override

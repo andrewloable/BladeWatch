@@ -70,7 +70,7 @@ void main() {
     rpc.stubJson('TripsService', 'GetTelemetry', {'success': true, 'telemetry': []});
   });
 
-  Future<void> pump(WidgetTester tester, Map<String, dynamic> r, {String unit = 'km'}) async {
+  Future<void> pump(WidgetTester tester, Map<String, dynamic> r, {String unit = 'km', String efficiency = ''}) async {
     rpc.stubJson('TripsService', 'GetTrip', r);
     tester.view.physicalSize = const Size(1400, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -86,7 +86,7 @@ void main() {
         body: TripDetailScreen(
           controller: controller,
           tripId: 1,
-          config: TripsConfig(enabled: true, electricityRate: 0.2, currency: 'USD', distanceUnit: unit),
+          config: TripsConfig(enabled: true, electricityRate: 0.2, currency: 'USD', distanceUnit: unit, efficiencyUnit: efficiency),
           onClose: () {},
         ),
       ),
@@ -172,5 +172,32 @@ void main() {
     expect(hevCard, findsNothing);
     expect(find.text('Fuel Used'), findsOneWidget);
     expect(find.text('Fuel Cost'), findsOneWidget);
+  });
+
+  // ── the owner's consumption unit (TripConfig.efficiencyUnit) ──
+
+  testWidgets('economy shows km per kWh and km per litre instead of per 100 km', (tester) async {
+    await pump(
+      tester,
+      response(evKm: 10, evKwh: 1.5, hevKm: 20, hevLitres: 1.25, energyPerKm: 0.15, electricCost: 0.3, fuelCost: 2.16),
+      efficiency: 'economy',
+    );
+
+    expect(find.descendant(of: evCard, matching: find.text('6.7 km/kWh')), findsOneWidget);
+    expect(find.descendant(of: hevCard, matching: find.text('16.0 km/L')), findsOneWidget);
+    expect(find.textContaining('/ 100'), findsNothing);
+  });
+
+  testWidgets('economy in miles is miles per kWh', (tester) async {
+    await pump(tester, response(evKm: 16.09344, evKwh: 2.0, energyPerKm: 0.124), unit: 'mi', efficiency: 'economy');
+
+    expect(find.descendant(of: evCard, matching: find.text('5.0 mi/kWh')), findsOneWidget);
+  });
+
+  testWidgets('the default is still kWh per 100 km', (tester) async {
+    await pump(tester, response(evKm: 10, evKwh: 1.5, energyPerKm: 0.15));
+
+    expect(find.descendant(of: evCard, matching: find.text('15.0 kWh')), findsOneWidget);
+    expect(find.textContaining('km/kWh'), findsNothing);
   });
 }

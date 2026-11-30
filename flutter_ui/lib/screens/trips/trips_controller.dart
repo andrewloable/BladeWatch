@@ -118,6 +118,7 @@ class TripsController extends ChangeNotifier with DisposedSafeNotifier {
     required double fuelTankCapacityL,
     required String currency,
     required String distanceUnit,
+    String efficiencyUnit = '',
     required String storageType,
   }) async {
     final loaded = _state;
@@ -139,6 +140,7 @@ class TripsController extends ChangeNotifier with DisposedSafeNotifier {
         hasFuelTankCapacityL_10: true,
         currency: currency,
         distanceUnit: distanceUnit,
+        efficiencyUnit: efficiencyUnit,
       ));
       final storageResp = await _tripsService.setStorage(SetStorageRequest(
         storageType: storageType,
@@ -276,6 +278,7 @@ class TripsController extends ChangeNotifier with DisposedSafeNotifier {
         isPhev: cfg.isPhev,
         currency: cfg.currency,
         distanceUnit: cfg.distanceUnit,
+        efficiencyUnit: cfg.efficiencyUnit,
       );
 
   static TripsStorage _toStorage(TripStorageInfo s) => TripsStorage(

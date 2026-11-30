@@ -786,6 +786,7 @@
   "trips_storage_tank_capacity_label": "Dung tích bình nhiên liệu (lít)",
   "@trips_storage_tank_capacity_label": {},
   "trips_storage_distance_unit_label": "Đơn vị khoảng cách",
+  "trips_storage_efficiency_unit_label": "Đơn vị tiêu thụ",
   "@trips_storage_distance_unit_label": {},
   "trips_storage_location_label": "Vị trí lưu trữ",
   "@trips_storage_location_label": {},

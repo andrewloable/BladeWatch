@@ -275,6 +275,7 @@
       "rate_help": "Costo por kWh para el cálculo del coste del viaje",
       "distance_unit": "Unidad de distancia",
       "distance_unit_desc": "Distancias y velocidades en km o millas",
+      "efficiency_unit": "Unidad de consumo",
       "unit_km": " km",
       "unit_miles": " millas",
       "storage_location": "Lugar de almacenamiento",

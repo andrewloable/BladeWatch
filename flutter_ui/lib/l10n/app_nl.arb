@@ -786,6 +786,7 @@
   "trips_storage_tank_capacity_label": "Tankinhoud (liter)",
   "@trips_storage_tank_capacity_label": {},
   "trips_storage_distance_unit_label": "Afstandseenheid",
+  "trips_storage_efficiency_unit_label": "Verbruikseenheid",
   "@trips_storage_distance_unit_label": {},
   "trips_storage_location_label": "Opslaglocatie",
   "@trips_storage_location_label": {},

@@ -130,6 +130,17 @@ void main() {
       await unmount(tester);
     });
 
+    testWidgets('two GPS points at the same spot are not a route (0 km trip crash)', (tester) async {
+      final s = TestSession();
+      stubAll(s);
+      s.rpc.stubJson('TripsService', 'GetGpsTrace', {'gps': [{'lat': 37.1, 'lon': -122.1}, {'lat': 37.1, 'lon': -122.1}]});
+      s.rpc.stubJson('TripsService', 'GetTrip', {'trip': {'summary': {'id': '7'}}});
+      await pumpScreen(tester, s, TripDetailScreen(id: Int64(7)), size: const Size(1200, 1600));
+      expect(tester.takeException(), isNull);
+      expect(find.text(t('trips.no_route_data')), findsOneWidget);
+      await unmount(tester);
+    });
+
     testWidgets('a trip without a route says so; an empty list says so', (tester) async {
       final s = TestSession();
       stubAll(s);
@@ -164,7 +175,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('trips.days.14')), findsOneWidget);
       expect(find.byKey(const ValueKey('trips.days.90')), findsNothing);
-      for (final text in ['0h 15m', '2.2', '13.52', t('trips.kwh_per_100km'), '10.0\u00A0mi', t('companion.total_cost')]) {
+      // A miles owner's period average is per 100 mi like each trip's own figure (0.1352 kWh/km =
+      // 21.76 kWh/100 mi); it used to stay per 100 km.
+      for (final text in ['0h 15m', '2.2', '21.76', t('companion.trip_kwh_per_100', {'unit': 'mi'}), '10.0\u00A0mi', t('companion.total_cost')]) {
         expect(find.text(text), findsWidgets, reason: text);
       }
       expect(find.textContaining(' · ₱16.65'), findsOneWidget, reason: 'the trip row carries its cost');
@@ -238,6 +251,9 @@ void main() {
       await pumpScreen(tester, s, const TripsScreen(), size: const Size(1200, 1600));
       await tester.tap(find.text(t('trips.tab_storage')));
       await tester.pumpAndSettle();
+      // On a car with a tank the consumption chips name the fuel unit too: one choice switches both.
+      expect(find.text('km/kWh · km/L'), findsOneWidget);
+      expect(find.text('kWh/100\u00A0km · L/100\u00A0km'), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('trips.fuel_price')), '68.5');
       await tester.enterText(find.byKey(const ValueKey('trips.tank')), '52');
       await tester.tap(find.byKey(const ValueKey('trips.apply')));

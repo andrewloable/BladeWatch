@@ -131,15 +131,22 @@ void main() {
       // The currency comes before the rates that are in it, and the rate says so.
       expect(tester.getTopLeft(find.byKey(const ValueKey('trips.currency'))).dy,
           lessThan(tester.getTopLeft(find.byKey(const ValueKey('trips.rate'))).dy));
-      expect(find.textContaining('/kWh'), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const ValueKey('trips.rate')), matching: find.textContaining('/kWh')), findsOneWidget);
       await tester.ensureVisible(find.byKey(const ValueKey('trips.unit.mi')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('trips.unit.mi')));
+      await tester.pumpAndSettle();
+      // The consumption unit: kWh/100 by default, its chips follow the distance unit just picked.
+      expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('trips.efficiency.consumption'))).selected, isTrue);
+      expect(find.text('mi/kWh'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('trips.efficiency.economy')));
+      await tester.tap(find.byKey(const ValueKey('trips.efficiency.economy')));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const ValueKey('trips.apply')));
       await tester.tap(find.byKey(const ValueKey('trips.apply')));
       await tester.pumpAndSettle();
       expect((s.rpc.calls.lastWhere((c) => c.method == 'SetConfig').request as SetConfigRequest).distanceUnit, 'mi');
+      expect((s.rpc.calls.lastWhere((c) => c.method == 'SetConfig').request as SetConfigRequest).efficiencyUnit, 'economy');
 
       await tester.tap(find.byKey(const ValueKey('trips.storage.SD_CARD')));
       await tester.pumpAndSettle();

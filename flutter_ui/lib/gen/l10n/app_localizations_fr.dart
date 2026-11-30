@@ -2395,6 +2395,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'Unité de distance';
 
   @override
+  String get trips_storage_efficiency_unit_label => 'Unité de consommation';
+
+  @override
   String get trips_storage_location_label => 'Emplacement de stockage';
 
   @override

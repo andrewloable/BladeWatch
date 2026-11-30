@@ -88,4 +88,28 @@ public interface TripConfigOrBuilder extends
    * @return The isPhev.
    */
   boolean getIsPhev();
+
+  /**
+   * <pre>
+   * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+   * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+   * stored figures stay kWh/km and L/km.
+   * </pre>
+   *
+   * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
+   * @return The efficiencyUnit.
+   */
+  java.lang.String getEfficiencyUnit();
+  /**
+   * <pre>
+   * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
+   * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
+   * stored figures stay kWh/km and L/km.
+   * </pre>
+   *
+   * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
+   * @return The bytes for efficiencyUnit.
+   */
+  com.google.protobuf.ByteString
+      getEfficiencyUnitBytes();
 }

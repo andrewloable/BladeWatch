@@ -1731,6 +1731,8 @@
   "trips_storage_tank_capacity_label": "Fuel Tank Capacity (litres)",
   "@trips_storage_tank_capacity_label": {},
   "trips_storage_distance_unit_label": "Distance Unit",
+  "trips_storage_efficiency_unit_label": "Consumption Unit",
+  "@trips_storage_efficiency_unit_label": {"description": "Label of the choice between kWh/100 km and km/kWh (and L/100 km vs km/L) in the trip settings."},
   "@trips_storage_distance_unit_label": {},
   "trips_storage_location_label": "Storage Location",
   "@trips_storage_location_label": {},

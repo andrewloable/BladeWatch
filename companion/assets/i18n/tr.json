@@ -275,6 +275,7 @@
       "rate_help": "Yolculuk maliyetinin hesaplanması için kWh başına maliyet",
       "distance_unit": "Mesafe Birimi",
       "distance_unit_desc": "Kilometre veya millerde gösterilen mesafeler ve hızlar",
+      "efficiency_unit": "Tüketim birimi",
       "unit_km": " km",
       "unit_miles": "Miller",
       "storage_location": "Depolama yeri",

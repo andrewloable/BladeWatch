@@ -266,6 +266,9 @@ class TripsConfig {
   final String currency;
   final String distanceUnit;
 
+  /// "consumption" (kWh/100 km, the default) or "economy" (km/kWh); see [efficiency].
+  final String efficiencyUnit;
+
   /// Whether this vehicle has a fuel system at all.
   ///
   /// A live drivetrain read carried on the config, NOT a stored setting. See
@@ -291,6 +294,7 @@ class TripsConfig {
     this.isPhev = false,
     required this.currency,
     required this.distanceUnit,
+    this.efficiencyUnit = '',
   });
 }
 
@@ -390,6 +394,20 @@ double? per100(double amount, double km, String unit) {
   final distance = unit == 'mi' ? km * kMilesPerKm : km;
   return distance > 0 ? amount / distance * 100 : null;
 }
+
+/// [amount] (kWh or L) over [km] the way the owner chose to see it (TripConfig.efficiencyUnit):
+/// per 100 km or mi ("consumption", the default and anything unknown), or km or mi per kWh or L
+/// ("economy"). Null when there is nothing to divide by, including an economy figure for a leg
+/// that used nothing.
+double? efficiency(double amount, double km, String unit, String mode) {
+  if (mode != 'economy') return per100(amount, km, unit);
+  final distance = unit == 'mi' ? km * kMilesPerKm : km;
+  return distance > 0 && amount > 0 ? distance / amount : null;
+}
+
+/// The unit an [efficiency] figure is in, for the "economy" mode: km/kWh, mi/L and so on. The
+/// consumption labels stay the localised catalog strings.
+String economyLabel(String energy, String unit) => '${unit == 'mi' ? 'mi' : 'km'}/$energy';
 
 String formatSpeed(double kmh, String unit, {int decimals = 0}) => unit == 'mi'
     ? '${(kmh * kMilesPerKm).toStringAsFixed(decimals)} mph'

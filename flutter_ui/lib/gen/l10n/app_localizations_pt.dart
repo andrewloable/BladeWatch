@@ -2379,6 +2379,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'Unidade de distância';
 
   @override
+  String get trips_storage_efficiency_unit_label => 'Unidade de consumo';
+
+  @override
   String get trips_storage_location_label => 'Localização do armazenamento';
 
   @override
@@ -5518,6 +5521,9 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get trips_storage_distance_unit_label => 'Unidade de distância';
+
+  @override
+  String get trips_storage_efficiency_unit_label => 'Unidade de consumo';
 
   @override
   String get trips_storage_location_label => 'Local de armazenamento';

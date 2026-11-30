@@ -275,6 +275,7 @@
       "rate_help": "ราคาค่าไฟต่อ kWh เอาไว้คำนวณค่าใช้จ่ายทริป",
       "distance_unit": "หน่วยระยะทาง",
       "distance_unit_desc": "แสดงระยะทางเป็นกิโลเมตรหรือไมล์",
+      "efficiency_unit": "หน่วยอัตราสิ้นเปลือง",
       "unit_km": "กม.",
       "unit_miles": "ไมล์",
       "storage_location": "ที่เก็บข้อมูล",

@@ -316,159 +316,161 @@ public final class Trips extends com.google.protobuf.GeneratedFile {
       "erall\030\006 \001(\005R\007overall\"4\n\021WeeklyRollupEntr" +
       "y\022\037\n\013rollup_json\030\001 \001(\tR\nrollupJson\"2\n\017Te" +
       "lemetrySample\022\037\n\013sample_json\030\001 \001(\tR\nsamp" +
-      "leJson\"\205\002\n\nTripConfig\022\030\n\007enabled\030\001 \001(\010R\007" +
+      "leJson\"\256\002\n\nTripConfig\022\030\n\007enabled\030\001 \001(\010R\007" +
       "enabled\022)\n\020electricity_rate\030\002 \001(\001R\017elect" +
       "ricityRate\022\032\n\010currency\030\003 \001(\tR\010currency\022#" +
       "\n\rdistance_unit\030\004 \001(\tR\014distanceUnit\022\'\n\020f" +
       "uel_price_per_l\030\005 \001(\001R\rfuelPricePerL\022/\n\024" +
       "fuel_tank_capacity_l\030\006 \001(\001R\021fuelTankCapa" +
-      "cityL\022\027\n\007is_phev\030\007 \001(\010R\006isPhev\"\365\001\n\017TripS" +
-      "torageInfo\022!\n\014storage_type\030\001 \001(\tR\013storag" +
-      "eType\022\031\n\010limit_mb\030\002 \001(\003R\007limitMb\022\027\n\007used" +
-      "_mb\030\003 \001(\001R\006usedMb\022\033\n\tused_unit\030\004 \001(\tR\010us" +
-      "edUnit\022*\n\021sd_card_available\030\005 \001(\010R\017sdCar" +
-      "dAvailable\022\037\n\013trips_count\030\006 \001(\005R\ntripsCo" +
-      "unt\022!\n\014storage_path\030\007 \001(\tR\013storagePath\"\342" +
-      "\002\n\021SimilarTripsStats\022%\n\016avg_efficiency\030\001" +
-      " \001(\001R\ravgEfficiency\022\033\n\tavg_score\030\002 \001(\001R\010" +
-      "avgScore\0220\n\024avg_duration_seconds\030\003 \001(\001R\022" +
-      "avgDurationSeconds\022\"\n\ravg_speed_kmh\030\004 \001(" +
-      "\001R\013avgSpeedKmh\022\031\n\010avg_cost\030\005 \001(\001R\007avgCos" +
-      "t\022 \n\014best_trip_id\030\006 \001(\003R\nbestTripId\022\'\n\017b" +
-      "est_efficiency\030\007 \001(\001R\016bestEfficiency\022\"\n\r" +
-      "worst_trip_id\030\010 \001(\003R\013worstTripId\022)\n\020wors" +
-      "t_efficiency\030\t \001(\001R\017worstEfficiency\".\n\010G" +
-      "psPoint\022\020\n\003lat\030\001 \001(\001R\003lat\022\020\n\003lon\030\002 \001(\001R\003" +
-      "lon\"T\n\020ListTripsRequest\022\022\n\004days\030\001 \001(\005R\004d" +
-      "ays\022\024\n\005limit\030\002 \001(\005R\005limit\022\026\n\006offset\030\003 \001(" +
-      "\005R\006offset\"_\n\021ListTripsResponse\022\030\n\007succes" +
-      "s\030\001 \001(\010R\007success\0220\n\005trips\030\002 \003(\0132\032.bladew" +
-      "atch.v1.TripSummaryR\005trips\" \n\016GetTripReq" +
-      "uest\022\016\n\002id\030\001 \001(\003R\002id\"p\n\017GetTripResponse\022" +
-      "\030\n\007success\030\001 \001(\010R\007success\022-\n\004trip\030\002 \001(\0132" +
-      "\031.bladewatch.v1.TripDetailR\004trip\022\024\n\005erro" +
-      "r\030\003 \001(\tR\005error\"#\n\021DeleteTripRequest\022\016\n\002i" +
-      "d\030\001 \001(\003R\002id\"D\n\022DeleteTripResponse\022\030\n\007suc" +
-      "cess\030\001 \001(\010R\007success\022\024\n\005error\030\002 \001(\tR\005erro" +
-      "r\"\'\n\021GetSummaryRequest\022\022\n\004days\030\001 \001(\005R\004da" +
-      "ys\"j\n\022GetSummaryResponse\022\030\n\007success\030\001 \001(" +
-      "\010R\007success\022:\n\007summary\030\002 \003(\0132 .bladewatch" +
-      ".v1.WeeklyRollupEntryR\007summary\"#\n\rGetDna" +
-      "Request\022\022\n\004days\030\001 \001(\005R\004days\"V\n\016GetDnaRes" +
-      "ponse\022\030\n\007success\030\001 \001(\010R\007success\022*\n\003dna\030\002" +
-      " \001(\0132\030.bladewatch.v1.DnaScoresR\003dna\"\021\n\017G" +
-      "etRangeRequest\"e\n\020GetRangeResponse\022\030\n\007su" +
-      "ccess\030\001 \001(\010R\007success\022\035\n\nrange_json\030\002 \001(\t" +
-      "R\trangeJson\022\030\n\007message\030\003 \001(\tR\007message\"\022\n" +
-      "\020GetConfigRequest\"`\n\021GetConfigResponse\022\030" +
-      "\n\007success\030\001 \001(\010R\007success\0221\n\006config\030\002 \001(\013" +
-      "2\031.bladewatch.v1.TripConfigR\006config\"\255\003\n\020" +
-      "SetConfigRequest\022\030\n\007enabled\030\001 \001(\010R\007enabl" +
-      "ed\022\037\n\013has_enabled\030\002 \001(\010R\nhasEnabled\022)\n\020e" +
-      "lectricity_rate\030\003 \001(\001R\017electricityRate\0220" +
-      "\n\024has_electricity_rate\030\004 \001(\010R\022hasElectri" +
-      "cityRate\022\032\n\010currency\030\005 \001(\tR\010currency\022#\n\r" +
-      "distance_unit\030\006 \001(\tR\014distanceUnit\022\'\n\020fue" +
-      "l_price_per_l\030\007 \001(\001R\rfuelPricePerL\022.\n\024ha" +
-      "s_fuel_price_per_l\030\010 \001(\010R\020hasFuelPricePe" +
-      "rL\022/\n\024fuel_tank_capacity_l\030\t \001(\001R\021fuelTa" +
-      "nkCapacityL\0226\n\030has_fuel_tank_capacity_l\030" +
-      "\n \001(\010R\024hasFuelTankCapacityL\"C\n\021SetConfig" +
-      "Response\022\030\n\007success\030\001 \001(\010R\007success\022\024\n\005er" +
-      "ror\030\002 \001(\tR\005error\"\023\n\021GetStorageRequest\"h\n" +
-      "\022GetStorageResponse\022\030\n\007success\030\001 \001(\010R\007su" +
-      "ccess\0228\n\007storage\030\002 \001(\0132\036.bladewatch.v1.T" +
-      "ripStorageInfoR\007storage\"\221\001\n\021SetStorageRe" +
-      "quest\022!\n\014storage_type\030\001 \001(\tR\013storageType" +
-      "\022(\n\020storage_limit_mb\030\002 \001(\003R\016storageLimit" +
-      "Mb\022/\n\024has_storage_limit_mb\030\003 \001(\010R\021hasSto" +
-      "rageLimitMb\"D\n\022SetStorageResponse\022\030\n\007suc" +
-      "cess\030\001 \001(\010R\007success\022\024\n\005error\030\002 \001(\tR\005erro" +
-      "r\"\022\n\020SyncTripsRequest\"\211\001\n\021SyncTripsRespo" +
-      "nse\022\030\n\007success\030\001 \001(\010R\007success\022\024\n\005error\030\002" +
-      " \001(\tR\005error\022\024\n\005added\030\003 \001(\005R\005added\022\030\n\007rem" +
-      "oved\030\004 \001(\005R\007removed\022\024\n\005total\030\005 \001(\005R\005tota" +
-      "l\".\n\023GetTelemetryRequest\022\027\n\007trip_id\030\001 \001(" +
-      "\003R\006tripId\"\204\001\n\024GetTelemetryResponse\022\030\n\007su" +
-      "ccess\030\001 \001(\010R\007success\022<\n\ttelemetry\030\002 \003(\0132" +
-      "\036.bladewatch.v1.TelemetrySampleR\ttelemet" +
-      "ry\022\024\n\005error\030\003 \001(\tR\005error\"1\n\026GetSimilarTr" +
-      "ipsRequest\022\027\n\007trip_id\030\001 \001(\003R\006tripId\"\315\001\n\027" +
-      "GetSimilarTripsResponse\022\030\n\007success\030\001 \001(\010" +
-      "R\007success\0224\n\007similar\030\002 \003(\0132\032.bladewatch." +
-      "v1.TripSummaryR\007similar\022\024\n\005count\030\003 \001(\005R\005" +
-      "count\0226\n\005stats\030\004 \001(\0132 .bladewatch.v1.Sim" +
-      "ilarTripsStatsR\005stats\022\024\n\005error\030\005 \001(\tR\005er" +
-      "ror\"-\n\022GetGpsTraceRequest\022\027\n\007trip_id\030\001 \001" +
-      "(\003R\006tripId\"p\n\023GetGpsTraceResponse\022\030\n\007suc" +
-      "cess\030\001 \001(\010R\007success\022)\n\003gps\030\002 \003(\0132\027.blade" +
-      "watch.v1.GpsPointR\003gps\022\024\n\005error\030\003 \001(\tR\005e" +
-      "rror\"\240\004\n\020ActiveTripStatus\022\026\n\006active\030\001 \001(" +
-      "\010R\006active\022\026\n\006manual\030\002 \001(\010R\006manual\022\"\n\rsta" +
-      "rt_time_ms\030\003 \001(\003R\013startTimeMs\022\037\n\013distanc" +
-      "e_km\030\004 \001(\001R\ndistanceKm\022%\n\017auto_stop_at_m" +
-      "s\030\005 \001(\003R\014autoStopAtMs\022!\n\014reminder_seq\030\006 " +
-      "\001(\003R\013reminderSeq\022\'\n\017reminder_reason\030\007 \001(" +
-      "\tR\016reminderReason\022,\n\022reminder_acked_seq\030" +
-      "\010 \001(\003R\020reminderAckedSeq\022)\n\020telemetry_pau" +
-      "sed\030\t \001(\010R\017telemetryPaused\022.\n\023live_cost_" +
-      "available\030\n \001(\010R\021liveCostAvailable\022,\n\022li" +
-      "ve_electric_cost\030\013 \001(\001R\020liveElectricCost" +
-      "\022$\n\016live_fuel_cost\030\014 \001(\001R\014liveFuelCost\022#" +
-      "\n\rlive_currency\030\r \001(\tR\014liveCurrency\022\"\n\rl" +
-      "ive_has_fuel\030\016 \001(\010R\013liveHasFuel\"\030\n\026Start" +
-      "ManualTripRequest\"R\n\027StartManualTripResp" +
-      "onse\0227\n\006status\030\001 \001(\0132\037.bladewatch.v1.Act" +
-      "iveTripStatusR\006status\"\027\n\025StopManualTripR" +
-      "equest\"2\n\026StopManualTripResponse\022\030\n\007stop" +
-      "ped\030\001 \001(\010R\007stopped\"\026\n\024GetActiveTripReque" +
-      "st\"P\n\025GetActiveTripResponse\0227\n\006status\030\001 " +
-      "\001(\0132\037.bladewatch.v1.ActiveTripStatusR\006st" +
-      "atus\"C\n\036AcknowledgeTripReminderRequest\022!" +
-      "\n\014reminder_seq\030\001 \001(\003R\013reminderSeq\"Z\n\037Ack" +
-      "nowledgeTripReminderResponse\0227\n\006status\030\001" +
-      " \001(\0132\037.bladewatch.v1.ActiveTripStatusR\006s" +
-      "tatus2\240\014\n\014TripsService\022N\n\tListTrips\022\037.bl" +
-      "adewatch.v1.ListTripsRequest\032 .bladewatc" +
-      "h.v1.ListTripsResponse\022H\n\007GetTrip\022\035.blad" +
-      "ewatch.v1.GetTripRequest\032\036.bladewatch.v1" +
-      ".GetTripResponse\022Q\n\nDeleteTrip\022 .bladewa" +
-      "tch.v1.DeleteTripRequest\032!.bladewatch.v1" +
-      ".DeleteTripResponse\022Q\n\nGetSummary\022 .blad" +
-      "ewatch.v1.GetSummaryRequest\032!.bladewatch" +
-      ".v1.GetSummaryResponse\022E\n\006GetDna\022\034.blade" +
-      "watch.v1.GetDnaRequest\032\035.bladewatch.v1.G" +
-      "etDnaResponse\022K\n\010GetRange\022\036.bladewatch.v" +
-      "1.GetRangeRequest\032\037.bladewatch.v1.GetRan" +
-      "geResponse\022N\n\tGetConfig\022\037.bladewatch.v1." +
-      "GetConfigRequest\032 .bladewatch.v1.GetConf" +
-      "igResponse\022N\n\tSetConfig\022\037.bladewatch.v1." +
-      "SetConfigRequest\032 .bladewatch.v1.SetConf" +
-      "igResponse\022Q\n\nGetStorage\022 .bladewatch.v1" +
-      ".GetStorageRequest\032!.bladewatch.v1.GetSt" +
-      "orageResponse\022Q\n\nSetStorage\022 .bladewatch" +
-      ".v1.SetStorageRequest\032!.bladewatch.v1.Se" +
-      "tStorageResponse\022N\n\tSyncTrips\022\037.bladewat" +
-      "ch.v1.SyncTripsRequest\032 .bladewatch.v1.S" +
-      "yncTripsResponse\022W\n\014GetTelemetry\022\".blade" +
-      "watch.v1.GetTelemetryRequest\032#.bladewatc" +
-      "h.v1.GetTelemetryResponse\022`\n\017GetSimilarT" +
-      "rips\022%.bladewatch.v1.GetSimilarTripsRequ" +
-      "est\032&.bladewatch.v1.GetSimilarTripsRespo" +
-      "nse\022T\n\013GetGpsTrace\022!.bladewatch.v1.GetGp" +
-      "sTraceRequest\032\".bladewatch.v1.GetGpsTrac" +
-      "eResponse\022`\n\017StartManualTrip\022%.bladewatc" +
-      "h.v1.StartManualTripRequest\032&.bladewatch" +
-      ".v1.StartManualTripResponse\022]\n\016StopManua" +
-      "lTrip\022$.bladewatch.v1.StopManualTripRequ" +
-      "est\032%.bladewatch.v1.StopManualTripRespon" +
-      "se\022Z\n\rGetActiveTrip\022#.bladewatch.v1.GetA" +
-      "ctiveTripRequest\032$.bladewatch.v1.GetActi" +
-      "veTripResponse\022x\n\027AcknowledgeTripReminde" +
-      "r\022-.bladewatch.v1.AcknowledgeTripReminde" +
-      "rRequest\032..bladewatch.v1.AcknowledgeTrip" +
-      "ReminderResponseB\036\n\032net.bladewatch.app.g" +
-      "rpc.v1P\001b\006proto3"
+      "cityL\022\027\n\007is_phev\030\007 \001(\010R\006isPhev\022\'\n\017effici" +
+      "ency_unit\030\010 \001(\tR\016efficiencyUnit\"\365\001\n\017Trip" +
+      "StorageInfo\022!\n\014storage_type\030\001 \001(\tR\013stora" +
+      "geType\022\031\n\010limit_mb\030\002 \001(\003R\007limitMb\022\027\n\007use" +
+      "d_mb\030\003 \001(\001R\006usedMb\022\033\n\tused_unit\030\004 \001(\tR\010u" +
+      "sedUnit\022*\n\021sd_card_available\030\005 \001(\010R\017sdCa" +
+      "rdAvailable\022\037\n\013trips_count\030\006 \001(\005R\ntripsC" +
+      "ount\022!\n\014storage_path\030\007 \001(\tR\013storagePath\"" +
+      "\342\002\n\021SimilarTripsStats\022%\n\016avg_efficiency\030" +
+      "\001 \001(\001R\ravgEfficiency\022\033\n\tavg_score\030\002 \001(\001R" +
+      "\010avgScore\0220\n\024avg_duration_seconds\030\003 \001(\001R" +
+      "\022avgDurationSeconds\022\"\n\ravg_speed_kmh\030\004 \001" +
+      "(\001R\013avgSpeedKmh\022\031\n\010avg_cost\030\005 \001(\001R\007avgCo" +
+      "st\022 \n\014best_trip_id\030\006 \001(\003R\nbestTripId\022\'\n\017" +
+      "best_efficiency\030\007 \001(\001R\016bestEfficiency\022\"\n" +
+      "\rworst_trip_id\030\010 \001(\003R\013worstTripId\022)\n\020wor" +
+      "st_efficiency\030\t \001(\001R\017worstEfficiency\".\n\010" +
+      "GpsPoint\022\020\n\003lat\030\001 \001(\001R\003lat\022\020\n\003lon\030\002 \001(\001R" +
+      "\003lon\"T\n\020ListTripsRequest\022\022\n\004days\030\001 \001(\005R\004" +
+      "days\022\024\n\005limit\030\002 \001(\005R\005limit\022\026\n\006offset\030\003 \001" +
+      "(\005R\006offset\"_\n\021ListTripsResponse\022\030\n\007succe" +
+      "ss\030\001 \001(\010R\007success\0220\n\005trips\030\002 \003(\0132\032.blade" +
+      "watch.v1.TripSummaryR\005trips\" \n\016GetTripRe" +
+      "quest\022\016\n\002id\030\001 \001(\003R\002id\"p\n\017GetTripResponse" +
+      "\022\030\n\007success\030\001 \001(\010R\007success\022-\n\004trip\030\002 \001(\013" +
+      "2\031.bladewatch.v1.TripDetailR\004trip\022\024\n\005err" +
+      "or\030\003 \001(\tR\005error\"#\n\021DeleteTripRequest\022\016\n\002" +
+      "id\030\001 \001(\003R\002id\"D\n\022DeleteTripResponse\022\030\n\007su" +
+      "ccess\030\001 \001(\010R\007success\022\024\n\005error\030\002 \001(\tR\005err" +
+      "or\"\'\n\021GetSummaryRequest\022\022\n\004days\030\001 \001(\005R\004d" +
+      "ays\"j\n\022GetSummaryResponse\022\030\n\007success\030\001 \001" +
+      "(\010R\007success\022:\n\007summary\030\002 \003(\0132 .bladewatc" +
+      "h.v1.WeeklyRollupEntryR\007summary\"#\n\rGetDn" +
+      "aRequest\022\022\n\004days\030\001 \001(\005R\004days\"V\n\016GetDnaRe" +
+      "sponse\022\030\n\007success\030\001 \001(\010R\007success\022*\n\003dna\030" +
+      "\002 \001(\0132\030.bladewatch.v1.DnaScoresR\003dna\"\021\n\017" +
+      "GetRangeRequest\"e\n\020GetRangeResponse\022\030\n\007s" +
+      "uccess\030\001 \001(\010R\007success\022\035\n\nrange_json\030\002 \001(" +
+      "\tR\trangeJson\022\030\n\007message\030\003 \001(\tR\007message\"\022" +
+      "\n\020GetConfigRequest\"`\n\021GetConfigResponse\022" +
+      "\030\n\007success\030\001 \001(\010R\007success\0221\n\006config\030\002 \001(" +
+      "\0132\031.bladewatch.v1.TripConfigR\006config\"\326\003\n" +
+      "\020SetConfigRequest\022\030\n\007enabled\030\001 \001(\010R\007enab" +
+      "led\022\037\n\013has_enabled\030\002 \001(\010R\nhasEnabled\022)\n\020" +
+      "electricity_rate\030\003 \001(\001R\017electricityRate\022" +
+      "0\n\024has_electricity_rate\030\004 \001(\010R\022hasElectr" +
+      "icityRate\022\032\n\010currency\030\005 \001(\tR\010currency\022#\n" +
+      "\rdistance_unit\030\006 \001(\tR\014distanceUnit\022\'\n\020fu" +
+      "el_price_per_l\030\007 \001(\001R\rfuelPricePerL\022.\n\024h" +
+      "as_fuel_price_per_l\030\010 \001(\010R\020hasFuelPriceP" +
+      "erL\022/\n\024fuel_tank_capacity_l\030\t \001(\001R\021fuelT" +
+      "ankCapacityL\0226\n\030has_fuel_tank_capacity_l" +
+      "\030\n \001(\010R\024hasFuelTankCapacityL\022\'\n\017efficien" +
+      "cy_unit\030\013 \001(\tR\016efficiencyUnit\"C\n\021SetConf" +
+      "igResponse\022\030\n\007success\030\001 \001(\010R\007success\022\024\n\005" +
+      "error\030\002 \001(\tR\005error\"\023\n\021GetStorageRequest\"" +
+      "h\n\022GetStorageResponse\022\030\n\007success\030\001 \001(\010R\007" +
+      "success\0228\n\007storage\030\002 \001(\0132\036.bladewatch.v1" +
+      ".TripStorageInfoR\007storage\"\221\001\n\021SetStorage" +
+      "Request\022!\n\014storage_type\030\001 \001(\tR\013storageTy" +
+      "pe\022(\n\020storage_limit_mb\030\002 \001(\003R\016storageLim" +
+      "itMb\022/\n\024has_storage_limit_mb\030\003 \001(\010R\021hasS" +
+      "torageLimitMb\"D\n\022SetStorageResponse\022\030\n\007s" +
+      "uccess\030\001 \001(\010R\007success\022\024\n\005error\030\002 \001(\tR\005er" +
+      "ror\"\022\n\020SyncTripsRequest\"\211\001\n\021SyncTripsRes" +
+      "ponse\022\030\n\007success\030\001 \001(\010R\007success\022\024\n\005error" +
+      "\030\002 \001(\tR\005error\022\024\n\005added\030\003 \001(\005R\005added\022\030\n\007r" +
+      "emoved\030\004 \001(\005R\007removed\022\024\n\005total\030\005 \001(\005R\005to" +
+      "tal\".\n\023GetTelemetryRequest\022\027\n\007trip_id\030\001 " +
+      "\001(\003R\006tripId\"\204\001\n\024GetTelemetryResponse\022\030\n\007" +
+      "success\030\001 \001(\010R\007success\022<\n\ttelemetry\030\002 \003(" +
+      "\0132\036.bladewatch.v1.TelemetrySampleR\ttelem" +
+      "etry\022\024\n\005error\030\003 \001(\tR\005error\"1\n\026GetSimilar" +
+      "TripsRequest\022\027\n\007trip_id\030\001 \001(\003R\006tripId\"\315\001" +
+      "\n\027GetSimilarTripsResponse\022\030\n\007success\030\001 \001" +
+      "(\010R\007success\0224\n\007similar\030\002 \003(\0132\032.bladewatc" +
+      "h.v1.TripSummaryR\007similar\022\024\n\005count\030\003 \001(\005" +
+      "R\005count\0226\n\005stats\030\004 \001(\0132 .bladewatch.v1.S" +
+      "imilarTripsStatsR\005stats\022\024\n\005error\030\005 \001(\tR\005" +
+      "error\"-\n\022GetGpsTraceRequest\022\027\n\007trip_id\030\001" +
+      " \001(\003R\006tripId\"p\n\023GetGpsTraceResponse\022\030\n\007s" +
+      "uccess\030\001 \001(\010R\007success\022)\n\003gps\030\002 \003(\0132\027.bla" +
+      "dewatch.v1.GpsPointR\003gps\022\024\n\005error\030\003 \001(\tR" +
+      "\005error\"\240\004\n\020ActiveTripStatus\022\026\n\006active\030\001 " +
+      "\001(\010R\006active\022\026\n\006manual\030\002 \001(\010R\006manual\022\"\n\rs" +
+      "tart_time_ms\030\003 \001(\003R\013startTimeMs\022\037\n\013dista" +
+      "nce_km\030\004 \001(\001R\ndistanceKm\022%\n\017auto_stop_at" +
+      "_ms\030\005 \001(\003R\014autoStopAtMs\022!\n\014reminder_seq\030" +
+      "\006 \001(\003R\013reminderSeq\022\'\n\017reminder_reason\030\007 " +
+      "\001(\tR\016reminderReason\022,\n\022reminder_acked_se" +
+      "q\030\010 \001(\003R\020reminderAckedSeq\022)\n\020telemetry_p" +
+      "aused\030\t \001(\010R\017telemetryPaused\022.\n\023live_cos" +
+      "t_available\030\n \001(\010R\021liveCostAvailable\022,\n\022" +
+      "live_electric_cost\030\013 \001(\001R\020liveElectricCo" +
+      "st\022$\n\016live_fuel_cost\030\014 \001(\001R\014liveFuelCost" +
+      "\022#\n\rlive_currency\030\r \001(\tR\014liveCurrency\022\"\n" +
+      "\rlive_has_fuel\030\016 \001(\010R\013liveHasFuel\"\030\n\026Sta" +
+      "rtManualTripRequest\"R\n\027StartManualTripRe" +
+      "sponse\0227\n\006status\030\001 \001(\0132\037.bladewatch.v1.A" +
+      "ctiveTripStatusR\006status\"\027\n\025StopManualTri" +
+      "pRequest\"2\n\026StopManualTripResponse\022\030\n\007st" +
+      "opped\030\001 \001(\010R\007stopped\"\026\n\024GetActiveTripReq" +
+      "uest\"P\n\025GetActiveTripResponse\0227\n\006status\030" +
+      "\001 \001(\0132\037.bladewatch.v1.ActiveTripStatusR\006" +
+      "status\"C\n\036AcknowledgeTripReminderRequest" +
+      "\022!\n\014reminder_seq\030\001 \001(\003R\013reminderSeq\"Z\n\037A" +
+      "cknowledgeTripReminderResponse\0227\n\006status" +
+      "\030\001 \001(\0132\037.bladewatch.v1.ActiveTripStatusR" +
+      "\006status2\240\014\n\014TripsService\022N\n\tListTrips\022\037." +
+      "bladewatch.v1.ListTripsRequest\032 .bladewa" +
+      "tch.v1.ListTripsResponse\022H\n\007GetTrip\022\035.bl" +
+      "adewatch.v1.GetTripRequest\032\036.bladewatch." +
+      "v1.GetTripResponse\022Q\n\nDeleteTrip\022 .blade" +
+      "watch.v1.DeleteTripRequest\032!.bladewatch." +
+      "v1.DeleteTripResponse\022Q\n\nGetSummary\022 .bl" +
+      "adewatch.v1.GetSummaryRequest\032!.bladewat" +
+      "ch.v1.GetSummaryResponse\022E\n\006GetDna\022\034.bla" +
+      "dewatch.v1.GetDnaRequest\032\035.bladewatch.v1" +
+      ".GetDnaResponse\022K\n\010GetRange\022\036.bladewatch" +
+      ".v1.GetRangeRequest\032\037.bladewatch.v1.GetR" +
+      "angeResponse\022N\n\tGetConfig\022\037.bladewatch.v" +
+      "1.GetConfigRequest\032 .bladewatch.v1.GetCo" +
+      "nfigResponse\022N\n\tSetConfig\022\037.bladewatch.v" +
+      "1.SetConfigRequest\032 .bladewatch.v1.SetCo" +
+      "nfigResponse\022Q\n\nGetStorage\022 .bladewatch." +
+      "v1.GetStorageRequest\032!.bladewatch.v1.Get" +
+      "StorageResponse\022Q\n\nSetStorage\022 .bladewat" +
+      "ch.v1.SetStorageRequest\032!.bladewatch.v1." +
+      "SetStorageResponse\022N\n\tSyncTrips\022\037.bladew" +
+      "atch.v1.SyncTripsRequest\032 .bladewatch.v1" +
+      ".SyncTripsResponse\022W\n\014GetTelemetry\022\".bla" +
+      "dewatch.v1.GetTelemetryRequest\032#.bladewa" +
+      "tch.v1.GetTelemetryResponse\022`\n\017GetSimila" +
+      "rTrips\022%.bladewatch.v1.GetSimilarTripsRe" +
+      "quest\032&.bladewatch.v1.GetSimilarTripsRes" +
+      "ponse\022T\n\013GetGpsTrace\022!.bladewatch.v1.Get" +
+      "GpsTraceRequest\032\".bladewatch.v1.GetGpsTr" +
+      "aceResponse\022`\n\017StartManualTrip\022%.bladewa" +
+      "tch.v1.StartManualTripRequest\032&.bladewat" +
+      "ch.v1.StartManualTripResponse\022]\n\016StopMan" +
+      "ualTrip\022$.bladewatch.v1.StopManualTripRe" +
+      "quest\032%.bladewatch.v1.StopManualTripResp" +
+      "onse\022Z\n\rGetActiveTrip\022#.bladewatch.v1.Ge" +
+      "tActiveTripRequest\032$.bladewatch.v1.GetAc" +
+      "tiveTripResponse\022x\n\027AcknowledgeTripRemin" +
+      "der\022-.bladewatch.v1.AcknowledgeTripRemin" +
+      "derRequest\032..bladewatch.v1.AcknowledgeTr" +
+      "ipReminderResponseB\036\n\032net.bladewatch.app" +
+      ".grpc.v1P\001b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -509,7 +511,7 @@ public final class Trips extends com.google.protobuf.GeneratedFile {
     internal_static_bladewatch_v1_TripConfig_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_bladewatch_v1_TripConfig_descriptor,
-        new java.lang.String[] { "Enabled", "ElectricityRate", "Currency", "DistanceUnit", "FuelPricePerL", "FuelTankCapacityL", "IsPhev", });
+        new java.lang.String[] { "Enabled", "ElectricityRate", "Currency", "DistanceUnit", "FuelPricePerL", "FuelTankCapacityL", "IsPhev", "EfficiencyUnit", });
     internal_static_bladewatch_v1_TripStorageInfo_descriptor =
       getDescriptor().getMessageType(6);
     internal_static_bladewatch_v1_TripStorageInfo_fieldAccessorTable = new
@@ -617,7 +619,7 @@ public final class Trips extends com.google.protobuf.GeneratedFile {
     internal_static_bladewatch_v1_SetConfigRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_bladewatch_v1_SetConfigRequest_descriptor,
-        new java.lang.String[] { "Enabled", "HasEnabled", "ElectricityRate", "HasElectricityRate", "Currency", "DistanceUnit", "FuelPricePerL", "HasFuelPricePerL", "FuelTankCapacityL", "HasFuelTankCapacityL", });
+        new java.lang.String[] { "Enabled", "HasEnabled", "ElectricityRate", "HasElectricityRate", "Currency", "DistanceUnit", "FuelPricePerL", "HasFuelPricePerL", "FuelTankCapacityL", "HasFuelTankCapacityL", "EfficiencyUnit", });
     internal_static_bladewatch_v1_SetConfigResponse_descriptor =
       getDescriptor().getMessageType(24);
     internal_static_bladewatch_v1_SetConfigResponse_fieldAccessorTable = new

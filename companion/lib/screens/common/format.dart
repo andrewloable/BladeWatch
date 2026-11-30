@@ -23,6 +23,18 @@ abstract final class Fmt {
     return distance > 0 ? (amount / distance * 100).toStringAsFixed(1) : null;
   }
 
+  /// [amount] (kWh or L) over [km] as the owner chose to see it (TripConfig.efficiencyUnit): per 100
+  /// km or mi ("consumption", the default and anything unknown) or km or mi per unit ("economy").
+  /// Null when there is nothing to divide by, including an economy figure for a leg that used nothing.
+  static String? efficiency(double amount, double km, {String unit = 'km', String mode = '', int decimals = 1}) {
+    final distance = unit == 'mi' ? km / _kmPerMile : km;
+    if (mode != 'economy') return distance > 0 ? (amount / distance * 100).toStringAsFixed(decimals) : null;
+    return distance > 0 && amount > 0 ? (distance / amount).toStringAsFixed(decimals) : null;
+  }
+
+  /// The unit of an "economy" figure: km/kWh, mi/L and so on.
+  static String economyLabel(String energy, {String unit = 'km'}) => '${unit == 'mi' ? 'mi' : 'km'}/$energy';
+
   /// In the owner's unit, as the in-car trip detail shows it: whole km/h or mph.
   static String speed(double kmh, {String unit = 'km'}) =>
       unit == 'mi' ? '${(kmh / _kmPerMile).toStringAsFixed(0)}${nbsp}mph' : '${kmh.toStringAsFixed(0)}${nbsp}km/h';

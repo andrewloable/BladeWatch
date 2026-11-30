@@ -4179,6 +4179,12 @@ abstract class AppLocalizations {
   /// **'Distance Unit'**
   String get trips_storage_distance_unit_label;
 
+  /// Label of the choice between kWh/100 km and km/kWh (and L/100 km vs km/L) in the trip settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumption Unit'**
+  String get trips_storage_efficiency_unit_label;
+
   /// No description provided for @trips_storage_location_label.
   ///
   /// In en, this message translates to:

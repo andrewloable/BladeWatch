@@ -207,7 +207,7 @@ class _TripsTab extends StatelessWidget {
         _FilterRow(activeFilter: activeFilter, onSelect: onSelectFilter),
         const SizedBox(height: 8),
         if (state.summary != null) ...[
-          _SummaryCard(summary: state.summary!, distanceUnit: distUnit, costs: state.costs),
+          _SummaryCard(summary: state.summary!, distanceUnit: distUnit, efficiencyUnit: state.config?.efficiencyUnit ?? '', costs: state.costs),
           const SizedBox(height: 12),
         ],
         if (state.trips.isEmpty)
@@ -231,11 +231,12 @@ class _TripsTab extends StatelessWidget {
 class _SummaryCard extends StatelessWidget {
   final TripsSummary summary;
   final String distanceUnit;
+  final String efficiencyUnit;
 
   /// BladeWatch-c149: the period's fuel, electric and total cost, after what it always showed.
   final TripCosts costs;
 
-  const _SummaryCard({required this.summary, required this.distanceUnit, this.costs = const TripCosts()});
+  const _SummaryCard({required this.summary, required this.distanceUnit, this.efficiencyUnit = '', this.costs = const TripCosts()});
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +279,14 @@ class _SummaryCard extends StatelessWidget {
                   child: Column(
                     children: [
                       _stat(summary.totalEnergyKwh.toStringAsFixed(1), l10n.trips_stat_kwh),
-                      _stat((summary.avgEnergyPerKm * 100).toStringAsFixed(2), l10n.trips_stat_kwh_per_100km),
+                      // kWh/km over one km is the rate itself, so efficiency() converts it like a trip's
+                      // own figures; this stat used to stay per 100 km for a miles owner too.
+                      _stat(
+                        efficiency(summary.avgEnergyPerKm, 1, distanceUnit, efficiencyUnit)?.toStringAsFixed(2) ?? '--',
+                        efficiencyUnit == 'economy'
+                            ? economyLabel('kWh', distanceUnit)
+                            : (distanceUnit == 'mi' ? l10n.trips_detail_kwh_per_100mi : l10n.trips_stat_kwh_per_100km),
+                      ),
                     ],
                   ),
                 ),

@@ -60,7 +60,7 @@ class _SettingsTripsScreenState extends State<SettingsTripsScreen> {
       case TripsLoaded():
         final loaded = widget.controller.state as TripsLoaded;
         return _TripsSettingsBody(
-          key: ValueKey('settings.trips.${loaded.config?.distanceUnit}.${loaded.storage?.storageType}'),
+          key: ValueKey('settings.trips.${loaded.config?.distanceUnit}.${loaded.config?.efficiencyUnit}.${loaded.storage?.storageType}'),
           state: loaded,
           controller: widget.controller,
         );
@@ -102,6 +102,7 @@ class _TripsSettingsBodyState extends State<_TripsSettingsBody> {
   late final String _storedCurrency;
   bool _currencyPicked = false;
   late String _distanceUnit;
+  late String _efficiencyUnit;
   late String _storageType;
 
   @override
@@ -119,6 +120,7 @@ class _TripsSettingsBodyState extends State<_TripsSettingsBody> {
     _tankCapacityController =
         TextEditingController(text: (cfg?.fuelTankCapacityL ?? 0.0).toStringAsFixed(1));
     _distanceUnit = cfg?.distanceUnit ?? 'km';
+    _efficiencyUnit = cfg?.efficiencyUnit == 'economy' ? 'economy' : 'consumption';
     _storageType = storage?.storageType ?? 'INTERNAL';
   }
 
@@ -159,6 +161,7 @@ class _TripsSettingsBodyState extends State<_TripsSettingsBody> {
       fuelTankCapacityL: tankCapacity,
       currency: _currencyPicked || _storedCurrency.isEmpty ? _currency : _storedCurrency,
       distanceUnit: _distanceUnit,
+      efficiencyUnit: _efficiencyUnit,
       storageType: _storageType,
     );
     if (!mounted) return;
@@ -272,6 +275,28 @@ class _TripsSettingsBodyState extends State<_TripsSettingsBody> {
                   BwChoiceChip(key: const ValueKey('trips.storage.unit.km'), label: const Text('km'), selected: _distanceUnit == 'km', onSelected: (_) => setState(() => _distanceUnit = 'km')),
                   const SizedBox(width: 8),
                   BwChoiceChip(key: const ValueKey('trips.storage.unit.mi'), label: const Text('mi'), selected: _distanceUnit == 'mi', onSelected: (_) => setState(() => _distanceUnit = 'mi')),
+                ]),
+                const SizedBox(height: 12),
+                Text(l10n.trips_storage_efficiency_unit_label, style: theme.textTheme.labelMedium),
+                const SizedBox(height: 4),
+                // The labels follow the distance unit picked above, so they read as what the trips will show,
+                // and name the fuel unit too on a car with a tank: one choice switches both.
+                Row(children: [
+                  BwChoiceChip(
+                    key: const ValueKey('trips.storage.efficiency.consumption'),
+                    label: Text(_showFuelSettings ? 'kWh/100 $_distanceUnit · L/100 $_distanceUnit' : 'kWh/100 $_distanceUnit'),
+                    selected: _efficiencyUnit == 'consumption',
+                    onSelected: (_) => setState(() => _efficiencyUnit = 'consumption'),
+                  ),
+                  const SizedBox(width: 8),
+                  BwChoiceChip(
+                    key: const ValueKey('trips.storage.efficiency.economy'),
+                    label: Text(_showFuelSettings
+                        ? '${economyLabel('kWh', _distanceUnit)} · ${economyLabel('L', _distanceUnit)}'
+                        : economyLabel('kWh', _distanceUnit)),
+                    selected: _efficiencyUnit == 'economy',
+                    onSelected: (_) => setState(() => _efficiencyUnit = 'economy'),
+                  ),
                 ]),
                 const SizedBox(height: 12),
                 Text(l10n.trips_storage_location_label, style: theme.textTheme.labelMedium),

@@ -211,6 +211,7 @@ const TripConfig$json = {
       '10': 'fuelTankCapacityL'
     },
     {'1': 'is_phev', '3': 7, '4': 1, '5': 8, '10': 'isPhev'},
+    {'1': 'efficiency_unit', '3': 8, '4': 1, '5': 9, '10': 'efficiencyUnit'},
   ],
 };
 
@@ -220,7 +221,8 @@ final $typed_data.Uint8List tripConfigDescriptor = $convert.base64Decode(
     'F0ZRgCIAEoAVIPZWxlY3RyaWNpdHlSYXRlEhoKCGN1cnJlbmN5GAMgASgJUghjdXJyZW5jeRIj'
     'Cg1kaXN0YW5jZV91bml0GAQgASgJUgxkaXN0YW5jZVVuaXQSJwoQZnVlbF9wcmljZV9wZXJfbB'
     'gFIAEoAVINZnVlbFByaWNlUGVyTBIvChRmdWVsX3RhbmtfY2FwYWNpdHlfbBgGIAEoAVIRZnVl'
-    'bFRhbmtDYXBhY2l0eUwSFwoHaXNfcGhldhgHIAEoCFIGaXNQaGV2');
+    'bFRhbmtDYXBhY2l0eUwSFwoHaXNfcGhldhgHIAEoCFIGaXNQaGV2EicKD2VmZmljaWVuY3lfdW'
+    '5pdBgIIAEoCVIOZWZmaWNpZW5jeVVuaXQ=');
 
 @$core.Deprecated('Use tripStorageInfoDescriptor instead')
 const TripStorageInfo$json = {
@@ -544,6 +546,7 @@ const SetConfigRequest$json = {
       '5': 8,
       '10': 'hasFuelTankCapacityL'
     },
+    {'1': 'efficiency_unit', '3': 11, '4': 1, '5': 9, '10': 'efficiencyUnit'},
   ],
 };
 
@@ -556,7 +559,8 @@ final $typed_data.Uint8List setConfigRequestDescriptor = $convert.base64Decode(
     'DGRpc3RhbmNlVW5pdBInChBmdWVsX3ByaWNlX3Blcl9sGAcgASgBUg1mdWVsUHJpY2VQZXJMEi'
     '4KFGhhc19mdWVsX3ByaWNlX3Blcl9sGAggASgIUhBoYXNGdWVsUHJpY2VQZXJMEi8KFGZ1ZWxf'
     'dGFua19jYXBhY2l0eV9sGAkgASgBUhFmdWVsVGFua0NhcGFjaXR5TBI2ChhoYXNfZnVlbF90YW'
-    '5rX2NhcGFjaXR5X2wYCiABKAhSFGhhc0Z1ZWxUYW5rQ2FwYWNpdHlM');
+    '5rX2NhcGFjaXR5X2wYCiABKAhSFGhhc0Z1ZWxUYW5rQ2FwYWNpdHlMEicKD2VmZmljaWVuY3lf'
+    'dW5pdBgLIAEoCVIOZWZmaWNpZW5jeVVuaXQ=');
 
 @$core.Deprecated('Use setConfigResponseDescriptor instead')
 const SetConfigResponse$json = {

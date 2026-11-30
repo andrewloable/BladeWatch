@@ -2295,6 +2295,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get trips_storage_distance_unit_label => '거리 단위';
 
   @override
+  String get trips_storage_efficiency_unit_label => '연비 단위';
+
+  @override
   String get trips_storage_location_label => '저장 위치';
 
   @override

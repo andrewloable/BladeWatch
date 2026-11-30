@@ -48,6 +48,12 @@ class TripConfig {
     private var distanceUnitValue: String = "km"
 
     /**
+     * How the apps show consumption: "consumption" (default; kWh/100 km and L/100 km) or "economy"
+     * (km/kWh and km/L, or per mile). Display only: every stored figure stays kWh/km and L/km.
+     */
+    private var efficiencyUnitValue: String = EFFICIENCY_CONSUMPTION
+
+    /**
      * Load configuration from UnifiedConfigManager.
      *
      * @return true if the section was read successfully, false otherwise
@@ -121,6 +127,7 @@ class TripConfig {
         section.put("fuelTankCapacityL", fuelTankCapacityValue)
         section.put("currency", currencyValue)
         section.put("distanceUnit", distanceUnitValue)
+        section.put("efficiencyUnit", efficiencyUnitValue)
         return section
     }
 
@@ -139,6 +146,7 @@ class TripConfig {
         fuelTankCapacityValue = section.optDouble("fuelTankCapacityL", 0.0)
         currencyValue = section.optString("currency", "")
         distanceUnitValue = section.optString("distanceUnit", "km")
+        setEfficiencyUnit(section.optString("efficiencyUnit", EFFICIENCY_CONSUMPTION))
     }
 
     // ==================== GETTERS ====================
@@ -156,6 +164,8 @@ class TripConfig {
     fun getCurrency(): String = currencyValue
 
     fun getDistanceUnit(): String = distanceUnitValue
+
+    fun getEfficiencyUnit(): String = efficiencyUnitValue
 
     // ==================== SETTERS ====================
 
@@ -235,6 +245,11 @@ class TripConfig {
         distanceUnitValue = if (unit == "mi") "mi" else "km"
     }
 
+    /** Anything but "economy" is the default, so a typo can never hide the figures. */
+    fun setEfficiencyUnit(unit: String?) {
+        efficiencyUnitValue = if (unit == EFFICIENCY_ECONOMY) EFFICIENCY_ECONOMY else EFFICIENCY_CONSUMPTION
+    }
+
     // ==================== UTILITY ====================
 
     /** Serialize configuration to a JSONObject for API responses. */
@@ -247,6 +262,7 @@ class TripConfig {
             json.put("fuelTankCapacityL", fuelTankCapacityValue)
             json.put("currency", currencyValue)
             json.put("distanceUnit", distanceUnitValue)
+            json.put("efficiencyUnit", efficiencyUnitValue)
         } catch (e: Exception) {
             logger.error("toJson error: " + e.message)
         }
@@ -255,7 +271,9 @@ class TripConfig {
 
     override fun toString(): String = "TripConfig{enabled=$enabledFlag}"
 
-    private companion object {
+    companion object {
+        const val EFFICIENCY_CONSUMPTION = "consumption"
+        const val EFFICIENCY_ECONOMY = "economy"
         private const val TAG = "TripConfig"
         private const val SECTION = "tripAnalytics"
         private val logger = DaemonLogger.getInstance(TAG)

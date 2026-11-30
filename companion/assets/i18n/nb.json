@@ -275,6 +275,7 @@
       "rate_help": "Kostnad per kWh for beregning av reiskostnad",
       "distance_unit": "Avstandsenhet",
       "distance_unit_desc": "Visning av avstander og hastigheter i km eller miles",
+      "efficiency_unit": "Forbruksenhet",
       "unit_km": " km",
       "unit_miles": " miles",
       "storage_location": "Lagringssted",

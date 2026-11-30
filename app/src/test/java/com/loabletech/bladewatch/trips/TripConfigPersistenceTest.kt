@@ -81,7 +81,9 @@ class TripConfigPersistenceTest {
             setFuelTankCapacityL(47.5)
             setCurrency("SGD")
             setDistanceUnit("mi")
+            setEfficiencyUnit("economy")
         }
+        assertEquals("economy", after.getEfficiencyUnit())
         assertEquals(0.1234, after.getElectricityRate(), EPS)
         assertEquals(1.85, after.getFuelPricePerL(), EPS)
         assertEquals(47.5, after.getFuelTankCapacityL(), EPS)
@@ -117,7 +119,10 @@ class TripConfigPersistenceTest {
             setFuelTankCapacityL(50.0)
             setCurrency("PHP")
             setDistanceUnit("mi")
+            setEfficiencyUnit("economy")
         }.toJson()
+
+        assertEquals("economy", json.getString("efficiencyUnit"))
 
         assertEquals("PHP", json.getString("currency"))
         assertEquals(0.15, json.getDouble("electricityRate"), EPS)
@@ -148,7 +153,7 @@ class TripConfigPersistenceTest {
         val written = TripConfig().toSection().keys().asSequence().toSet()
         for (key in listOf(
             "enabled", "electricityRate", "fuelPricePerL",
-            "fuelTankCapacityL", "currency", "distanceUnit",
+            "fuelTankCapacityL", "currency", "distanceUnit", "efficiencyUnit",
         )) {
             assertTrue("save() must write '$key' or load() silently loses it",
                 key in written)
@@ -174,5 +179,15 @@ class TripConfigPersistenceTest {
         assertEquals("a missing tank size is not configured",
             0.0, cfg.getFuelTankCapacityL(), EPS)
         assertEquals("distance unit falls back to km", "km", cfg.getDistanceUnit())
+        assertEquals("the consumption unit falls back to kWh/100", "consumption", cfg.getEfficiencyUnit())
+    }
+
+    /** BladeWatch: anything but "economy" is the default, so a typo can never hide the figures. */
+    @Test
+    fun `an unknown consumption unit is the default`() {
+        val cfg = TripConfig().apply { setEfficiencyUnit("km/kWh") }
+        assertEquals("consumption", cfg.getEfficiencyUnit())
+        cfg.setEfficiencyUnit(null)
+        assertEquals("consumption", cfg.getEfficiencyUnit())
     }
 }

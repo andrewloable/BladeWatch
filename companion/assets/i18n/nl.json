@@ -275,6 +275,7 @@
       "rate_help": "Kosten per kWh voor de berekening van de reiskosten",
       "distance_unit": "Afstandseenheid",
       "distance_unit_desc": "Afstanden en snelheden in km of mijl weergeven",
+      "efficiency_unit": "Verbruikseenheid",
       "unit_km": " km",
       "unit_miles": " mijl",
       "storage_location": "Opbergingslocatie",

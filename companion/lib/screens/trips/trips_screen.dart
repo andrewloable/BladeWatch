@@ -85,11 +85,16 @@ class PeriodSummary {
 }
 
 /// The owner's distance unit from the trip config; km when it cannot be read.
-Future<String> distanceUnit(TripsServiceClient client) async {
+Future<String> distanceUnit(TripsServiceClient client) async => (await tripUnits(client)).unit;
+
+/// The owner's distance unit and consumption unit (TripConfig.efficiencyUnit) from one config read;
+/// km and the default when it cannot be read.
+Future<({String unit, String efficiency})> tripUnits(TripsServiceClient client) async {
   try {
-    return (await client.getConfig(GetConfigRequest())).config.distanceUnit;
+    final c = (await client.getConfig(GetConfigRequest())).config;
+    return (unit: c.distanceUnit, efficiency: c.efficiencyUnit);
   } catch (_) {
-    return 'km';
+    return (unit: 'km', efficiency: '');
   }
 }
 
@@ -146,10 +151,12 @@ class _TripListState extends State<_TripList> with LoadersState {
   late final _list = loader(() async {
     final days = widget.days;
     final trips = await _client.listTrips(ListTripsRequest(days: days, limit: 100));
+    final units = await tripUnits(_client);
     return (
       trips: trips,
       summary: await _client.getSummary(GetSummaryRequest(days: days)),
-      unit: await distanceUnit(_client),
+      unit: units.unit,
+      efficiency: units.efficiency,
       // Costs are a sum over the whole period (BladeWatch-mgi9, -c149) and the list is its first
       // page: page on only when that page came back full.
       costs: TripCosts.of(trips.trips.length < 100 ? trips.trips : await listTripsInPeriod(_client.listTrips, days)),
@@ -211,7 +218,15 @@ class _TripListState extends State<_TripList> with LoadersState {
                         [
                           (Fmt.distance(sum.km, unit: v.unit), tr('trips.distance'), plain),
                           ('${sum.efficiency.toStringAsFixed(0)}%', tr('trips.efficiency'), plain),
-                          ((sum.kwhPerKm * 100).toStringAsFixed(2), tr('trips.kwh_per_100km'), plain),
+                          // kWh/km over one km is the rate itself; this stat stayed per 100 km for a
+                          // miles owner until the consumption unit arrived.
+                          (
+                            Fmt.efficiency(sum.kwhPerKm, 1, unit: v.unit, mode: v.efficiency, decimals: 2) ?? '--',
+                            v.efficiency == 'economy'
+                                ? Fmt.economyLabel('kWh', unit: v.unit)
+                                : (v.unit == 'mi' ? tr('companion.trip_kwh_per_100', {'unit': 'mi'}) : tr('trips.kwh_per_100km')),
+                            plain,
+                          ),
                         ],
                         ?costRow,
                       ]),
@@ -311,11 +326,12 @@ class TripDetailScreen extends StatefulWidget {
 
 class _TripDetailScreenState extends State<TripDetailScreen> with LoadersState {
   late final _client = TripsServiceClient(context.session.rpc);
-  late final _trip = loader(() async => (
-        trip: await _client.getTrip(GetTripRequest(id: widget.id)),
-        trace: await _client.getGpsTrace(GetGpsTraceRequest(tripId: widget.id)),
-        unit: await distanceUnit(_client),
-      ));
+  late final _trip = loader(() async {
+    final trip = await _client.getTrip(GetTripRequest(id: widget.id));
+    final trace = await _client.getGpsTrace(GetGpsTraceRequest(tripId: widget.id));
+    final units = await tripUnits(_client);
+    return (trip: trip, trace: trace, unit: units.unit, efficiency: units.efficiency);
+  });
 
   Future<void> _delete() async {
     final tr = context.tr;
@@ -382,7 +398,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> with LoadersState {
           return PageList(children: [
             SizedBox(
               height: 280,
-              child: route.length > 1
+              child: route.toSet().length > 1
                   ? CarMap(center: route.first, route: route, markers: [route.first, route.last])
                   : HudPanel(color: hud.panel, borderColor: hud.panelBorder, child: Center(child: Text(tr('trips.no_route_data')))),
             ),
@@ -415,16 +431,22 @@ class _TripDetailScreenState extends State<TripDetailScreen> with LoadersState {
               Section(key: const ValueKey('trip.evSection'), title: tr('companion.trip_ev_title'), children: [
                 InfoRow(tr('trips.distance'), Fmt.distance(s.evKm, unit: v.unit)),
                 InfoRow(tr('companion.energy'), '${s.evKwh.toStringAsFixed(1)}${Fmt.nbsp}kWh'),
-                if (Fmt.per100(s.evKwh, s.evKm, unit: v.unit) case final rate?)
-                  InfoRow(tr('companion.trip_kwh_per_100', {'unit': v.unit}), rate),
+                if (Fmt.efficiency(s.evKwh, s.evKm, unit: v.unit, mode: v.efficiency) case final rate?)
+                  InfoRow(
+                    v.efficiency == 'economy' ? Fmt.economyLabel('kWh', unit: v.unit) : tr('companion.trip_kwh_per_100', {'unit': v.unit}),
+                    rate,
+                  ),
                 InfoRow(tr('trips.electric_cost'), Fmt.money(s.electricCost, s.currency)),
               ]),
             if (s.hasEnergySplit && (s.hevKm > 0 || s.hevLitres > 0))
               Section(key: const ValueKey('trip.hevSection'), title: tr('companion.trip_hev_title'), children: [
                 InfoRow(tr('trips.distance'), Fmt.distance(s.hevKm, unit: v.unit)),
                 InfoRow(tr('trips.fuel_used'), '${s.hevLitres.toStringAsFixed(1)} ${tr('trips.litres_short')}'),
-                if (Fmt.per100(s.hevLitres, s.hevKm, unit: v.unit) case final rate?)
-                  InfoRow(tr('companion.trip_l_per_100', {'unit': v.unit}), rate),
+                if (Fmt.efficiency(s.hevLitres, s.hevKm, unit: v.unit, mode: v.efficiency) case final rate?)
+                  InfoRow(
+                    v.efficiency == 'economy' ? Fmt.economyLabel('L', unit: v.unit) : tr('companion.trip_l_per_100', {'unit': v.unit}),
+                    rate,
+                  ),
                 InfoRow(tr('trips.fuel_cost'), Fmt.money(s.fuelCost, s.currency)),
               ]),
             // The in-car detail's score bars, coloured by band; the overall score stays on top.
@@ -560,6 +582,7 @@ class _TripSettingsFormState extends State<TripSettingsForm> with LoadersState {
   bool _filled = false;
   bool _fuelShown = false;
   String _unit = 'km';
+  String _efficiency = 'consumption';
 
   static bool showFuel(TripConfig c) => c.isPhev || c.fuelPricePerL > 0 || c.fuelTankCapacityL > 0;
 
@@ -604,6 +627,7 @@ class _TripSettingsFormState extends State<TripSettingsForm> with LoadersState {
         hasElectricityRate_4: rate != null,
         currency: _currencyPicked || _storedCurrency.isEmpty ? _currency : _storedCurrency,
         distanceUnit: _unit,
+        efficiencyUnit: _efficiency,
         // Sent with presence, so 0 clears a value ("not configured") instead of reading as
         // "not sent" and leaving the old one in place.
         fuelPricePerL: price ?? 0,
@@ -631,6 +655,7 @@ class _TripSettingsFormState extends State<TripSettingsForm> with LoadersState {
           _fuelPrice.text = v.config.fuelPricePerL.toStringAsFixed(2);
           _tank.text = v.config.fuelTankCapacityL.toStringAsFixed(1);
           _unit = v.config.distanceUnit == 'mi' ? 'mi' : 'km';
+          _efficiency = v.config.efficiencyUnit == 'economy' ? 'economy' : 'consumption';
         }
         _fuelShown = showFuel(v.config);
         return PageList(children: [
@@ -698,6 +723,23 @@ class _TripSettingsFormState extends State<TripSettingsForm> with LoadersState {
                   selected: _unit == unit,
                   // Saved with the rest by Apply, as the in-car app does.
                   onSelected: (_) => setState(() => _unit = unit),
+                ),
+            ]),
+            const SizedBox(height: 12),
+            Text(tr('trip.settings.efficiency_unit'), style: Theme.of(context).textTheme.titleSmall),
+            // The labels follow the distance unit above, so they read as what the trips will show, and
+            // name the fuel unit too on a car with a tank: one choice switches both.
+            Wrap(spacing: 8, children: [
+              for (final (mode, label) in [
+                ('consumption', _fuelShown ? 'kWh/100${Fmt.nbsp}$_unit · L/100${Fmt.nbsp}$_unit' : 'kWh/100${Fmt.nbsp}$_unit'),
+                ('economy', _fuelShown ? '${Fmt.economyLabel('kWh', unit: _unit)} · ${Fmt.economyLabel('L', unit: _unit)}' : Fmt.economyLabel('kWh', unit: _unit)),
+              ])
+                ChoiceChip(
+                  showCheckmark: false,
+                  key: ValueKey('trips.efficiency.$mode'),
+                  label: Text(label),
+                  selected: _efficiency == mode,
+                  onSelected: (_) => setState(() => _efficiency = mode),
                 ),
             ]),
           ]),
