@@ -70,7 +70,7 @@ void main() {
     rpc.stubJson('TripsService', 'GetTelemetry', {'success': true, 'telemetry': []});
   });
 
-  Future<void> pump(WidgetTester tester, Map<String, dynamic> r, {String unit = 'km', String efficiency = ''}) async {
+  Future<void> pump(WidgetTester tester, Map<String, dynamic> r, {String unit = 'km', String efficiency = '', String fuelEfficiency = ''}) async {
     rpc.stubJson('TripsService', 'GetTrip', r);
     tester.view.physicalSize = const Size(1400, 2400);
     tester.view.devicePixelRatio = 1.0;
@@ -86,7 +86,7 @@ void main() {
         body: TripDetailScreen(
           controller: controller,
           tripId: 1,
-          config: TripsConfig(enabled: true, electricityRate: 0.2, currency: 'USD', distanceUnit: unit, efficiencyUnit: efficiency),
+          config: TripsConfig(enabled: true, electricityRate: 0.2, currency: 'USD', distanceUnit: unit, efficiencyUnit: efficiency, fuelEfficiencyUnit: fuelEfficiency),
           onClose: () {},
         ),
       ),
@@ -181,11 +181,25 @@ void main() {
       tester,
       response(evKm: 10, evKwh: 1.5, hevKm: 20, hevLitres: 1.25, energyPerKm: 0.15, electricCost: 0.3, fuelCost: 2.16),
       efficiency: 'economy',
+      fuelEfficiency: 'economy',
     );
 
     expect(find.descendant(of: evCard, matching: find.text('6.7 km/kWh')), findsOneWidget);
     expect(find.descendant(of: hevCard, matching: find.text('16.0 km/L')), findsOneWidget);
     expect(find.textContaining('/ 100'), findsNothing);
+  });
+
+  testWidgets('the electric and fuel units are separate choices', (tester) async {
+    await pump(
+      tester,
+      response(evKm: 10, evKwh: 1.5, hevKm: 20, hevLitres: 1.25, energyPerKm: 0.15, electricCost: 0.3, fuelCost: 2.16),
+      efficiency: 'economy',
+    );
+
+    expect(find.descendant(of: evCard, matching: find.text('6.7 km/kWh')), findsOneWidget);
+    expect(find.descendant(of: hevCard, matching: find.text('L / 100 km')), findsOneWidget);
+    expect(find.descendant(of: hevCard, matching: find.text('6.3 L')), findsOneWidget);
+    expect(find.textContaining('km/L'), findsNothing);
   });
 
   testWidgets('economy in miles is miles per kWh', (tester) async {

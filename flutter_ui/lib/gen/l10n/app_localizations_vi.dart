@@ -2362,7 +2362,11 @@ class AppLocalizationsVi extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'Đơn vị khoảng cách';
 
   @override
-  String get trips_storage_efficiency_unit_label => 'Đơn vị tiêu thụ';
+  String get trips_storage_efficiency_unit_label => 'Đơn vị tiêu thụ điện';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label =>
+      'Đơn vị tiêu thụ nhiên liệu';
 
   @override
   String get trips_storage_location_label => 'Vị trí lưu trữ';

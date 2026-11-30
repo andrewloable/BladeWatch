@@ -325,9 +325,12 @@ void main() {
       rpc.stubJson('TripsService', 'SetConfig', {'success': true});
       rpc.stubJson('TripsService', 'SetStorage', {'success': true});
 
-      // On a car with a tank the consumption chips name the fuel unit too.
-      expect(find.text('km/kWh · km/L'), findsOneWidget);
-      expect(find.text('kWh/100 km · L/100 km'), findsOneWidget);
+      // On a car with a tank fuel has its own consumption-unit choice, separate from electricity.
+      expect(find.text('L/100 km'), findsOneWidget);
+      expect(find.text('km/L'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('trips.storage.fuelEfficiency.economy')));
+      await tester.tap(find.byKey(const ValueKey('trips.storage.fuelEfficiency.economy')));
+      await tester.pumpAndSettle();
 
       await tester.enterText(find.byKey(const ValueKey('trips.storage.fuelPrice')), '1.85');
       await tester.enterText(find.byKey(const ValueKey('trips.storage.tankCapacity')), '47.5');
@@ -341,6 +344,8 @@ void main() {
       // "not sent" and the daemon would keep the previous value.
       expect((setConfigCall.request as dynamic).hasFuelPricePerL_8, isTrue);
       expect((setConfigCall.request as dynamic).hasFuelTankCapacityL_10, isTrue);
+      expect((setConfigCall.request as dynamic).fuelEfficiencyUnit, 'economy');
+      expect((setConfigCall.request as dynamic).efficiencyUnit, 'consumption', reason: 'the electric choice is separate');
     });
 
     testWidgets('the consumption unit defaults to kWh/100 and km/kWh is sent on apply', (tester) async {
@@ -362,6 +367,8 @@ void main() {
 
       expect(tester.widget<BwChoiceChip>(find.byKey(const ValueKey('trips.storage.efficiency.consumption'))).selected, isTrue);
       expect(find.text('km/kWh'), findsOneWidget);
+      expect(find.byKey(const ValueKey('trips.storage.fuelEfficiency.economy')), findsNothing,
+          reason: 'no fuel unit on a car with no tank');
 
       await tester.ensureVisible(find.byKey(const ValueKey('trips.storage.efficiency.economy')));
       await tester.tap(find.byKey(const ValueKey('trips.storage.efficiency.economy')));

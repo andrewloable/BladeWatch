@@ -266,12 +266,15 @@ Trip functionality includes:
   exactly as before. Charging or refuelling during a manual trip does not cancel what
   the drive used (BladeWatch-vs7j): the kWh a charger added are taken out, so the trip costs the
   kWh driven before and after the charge.
-- **Consumption unit** (Trips settings, in the car and in the companion). Consumption shows as
-  kWh/100 km and L/100 km (the default), or as km/kWh and km/L; with miles chosen, per 100 mi or
-  mi/kWh and mi/L. It is display only: every stored figure stays kWh/km and L/km. Stored as
-  `tripAnalytics.efficiencyUnit` ("consumption" or "economy"; anything else reads as the default)
-  and carried as `TripConfig.efficiency_unit` / `SetConfigRequest.efficiency_unit`. The period
-  average on the Trips page now follows the distance unit too (it stayed per 100 km for miles). The trip detail, in the car and in the companion, shows an Electric (EV)
+- **Consumption units** (Trips settings, in the car and in the companion), one for electricity and
+  one for fuel: kWh/100 km (the default) or km/kWh, and L/100 km (the default) or km/L; with miles
+  chosen, per 100 mi or mi/kWh and mi/L. The fuel choice is offered only where the other fuel
+  settings are (a car with a tank). Display only: every stored figure stays kWh/km and L/km.
+  Stored as `tripAnalytics.efficiencyUnit` and `tripAnalytics.fuelEfficiencyUnit` ("consumption"
+  or "economy"; anything else reads as the default; a config from before the split gives fuel the
+  one combined choice) and carried as `TripConfig.efficiency_unit` / `fuel_efficiency_unit` and the
+  same two fields on `SetConfigRequest`. The period average on the Trips page follows the distance
+  unit too (it stayed per 100 km for miles). The trip detail, in the car and in the companion, shows an Electric (EV)
   driving section (distance, kWh, kWh per 100 km or mi, electricity cost) and a Hybrid (HEV)
   driving section (distance, litres, litres per 100 km or mi, fuel cost), each only when the trip
   has that kind of driving.

@@ -2352,7 +2352,11 @@ class AppLocalizationsNb extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'Distanseenhet';
 
   @override
-  String get trips_storage_efficiency_unit_label => 'Forbruksenhet';
+  String get trips_storage_efficiency_unit_label => 'Enhet for strømforbruk';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label =>
+      'Enhet for drivstofforbruk';
 
   @override
   String get trips_storage_location_label => 'Lagringsplassering';

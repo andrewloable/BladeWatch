@@ -93,6 +93,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
     final trip = c.detail!;
     final distUnit = widget.config?.distanceUnit ?? 'km';
     final effUnit = widget.config?.efficiencyUnit ?? '';
+    final fuelEffUnit = widget.config?.fuelEfficiencyUnit ?? '';
 
     return ListView(
       key: const ValueKey('tripDetail.loaded'),
@@ -124,7 +125,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> {
         ],
         if (trip.hasHevLeg) ...[
           const SizedBox(height: 12),
-          _ModeCard(key: const ValueKey('tripDetail.hevCard'), trip: trip, distanceUnit: distUnit, efficiencyUnit: effUnit, hev: true),
+          _ModeCard(key: const ValueKey('tripDetail.hevCard'), trip: trip, distanceUnit: distUnit, efficiencyUnit: fuelEffUnit, hev: true),
         ],
         const SizedBox(height: 12),
         _ScoresCard(trip: trip),
@@ -325,6 +326,8 @@ class _SummaryCard extends StatelessWidget {
 class _ModeCard extends StatelessWidget {
   final TripDetailData trip;
   final String distanceUnit;
+
+  /// This card's own unit choice: the electric one on the EV card, the fuel one on the HEV card.
   final String efficiencyUnit;
   final bool hev;
   const _ModeCard({super.key, required this.trip, required this.distanceUnit, required this.efficiencyUnit, required this.hev});

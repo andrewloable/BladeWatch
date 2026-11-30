@@ -2276,7 +2276,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_storage_distance_unit_label => '距离单位';
 
   @override
-  String get trips_storage_efficiency_unit_label => '能耗单位';
+  String get trips_storage_efficiency_unit_label => '电耗单位';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label => '油耗单位';
 
   @override
   String get trips_storage_location_label => '存储位置';
@@ -5283,7 +5286,10 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get trips_storage_distance_unit_label => '距离单位';
 
   @override
-  String get trips_storage_efficiency_unit_label => '能耗单位';
+  String get trips_storage_efficiency_unit_label => '电耗单位';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label => '油耗单位';
 
   @override
   String get trips_storage_location_label => '存储位置';
@@ -8291,7 +8297,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get trips_storage_distance_unit_label => '距離單位';
 
   @override
-  String get trips_storage_efficiency_unit_label => '能耗單位';
+  String get trips_storage_efficiency_unit_label => '電耗單位';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label => '油耗單位';
 
   @override
   String get trips_storage_location_label => '儲存位置';

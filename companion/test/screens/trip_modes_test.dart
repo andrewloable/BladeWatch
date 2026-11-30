@@ -44,10 +44,10 @@ void main() {
     },
   };
 
-  Future<void> open(WidgetTester tester, Map<String, dynamic> t, {String unit = 'km', String efficiency = ''}) async {
+  Future<void> open(WidgetTester tester, Map<String, dynamic> t, {String unit = 'km', String efficiency = '', String fuelEfficiency = ''}) async {
     final s = TestSession();
     s.rpc.stubJson('TripsService', 'GetGpsTrace', {'gps': []});
-    s.rpc.stubJson('TripsService', 'GetConfig', {'config': {'distanceUnit': unit, 'efficiencyUnit': efficiency}});
+    s.rpc.stubJson('TripsService', 'GetConfig', {'config': {'distanceUnit': unit, 'efficiencyUnit': efficiency, 'fuelEfficiencyUnit': fuelEfficiency}});
     s.rpc.stubJson('TripsService', 'GetTrip', t);
     await pumpScreen(tester, s, TripDetailScreen(id: Int64(7)), size: const Size(1200, 2000));
     await tester.pumpAndSettle();
@@ -122,7 +122,7 @@ void main() {
 
   testWidgets('economy shows km per kWh and km per litre instead of per 100 km', (tester) async {
     await open(tester, trip(evKm: 10, evKwh: 1.5, hevKm: 20, hevLitres: 1.25, energyPerKm: 0.15, electricCost: 0.3, fuelCost: 2.16),
-        efficiency: 'economy');
+        efficiency: 'economy', fuelEfficiency: 'economy');
 
     expect(find.descendant(of: ev, matching: find.text('km/kWh')), findsOneWidget);
     expect(find.descendant(of: ev, matching: find.text('6.7')), findsOneWidget);
@@ -136,5 +136,15 @@ void main() {
 
     expect(find.descendant(of: ev, matching: find.text('mi/kWh')), findsOneWidget);
     expect(find.descendant(of: ev, matching: find.text('5.0')), findsOneWidget);
+  });
+
+  testWidgets('the electric and fuel units are separate choices', (tester) async {
+    await open(tester, trip(evKm: 10, evKwh: 1.5, hevKm: 20, hevLitres: 1.25, energyPerKm: 0.15, electricCost: 0.3, fuelCost: 2.16),
+        efficiency: 'economy');
+
+    expect(find.descendant(of: ev, matching: find.text('km/kWh')), findsOneWidget);
+    expect(find.descendant(of: hev, matching: find.text(t('companion.trip_l_per_100', {'unit': 'km'}))), findsOneWidget);
+    expect(find.descendant(of: hev, matching: find.text('6.3')), findsOneWidget);
+    expect(find.textContaining('km/L'), findsNothing);
   });
 }

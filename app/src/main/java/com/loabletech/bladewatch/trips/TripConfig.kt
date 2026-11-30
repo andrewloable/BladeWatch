@@ -48,10 +48,13 @@ class TripConfig {
     private var distanceUnitValue: String = "km"
 
     /**
-     * How the apps show consumption: "consumption" (default; kWh/100 km and L/100 km) or "economy"
-     * (km/kWh and km/L, or per mile). Display only: every stored figure stays kWh/km and L/km.
+     * How the apps show ELECTRIC consumption: "consumption" (default; kWh/100 km) or "economy"
+     * (km/kWh, or per mile). Display only: every stored figure stays kWh/km.
      */
     private var efficiencyUnitValue: String = EFFICIENCY_CONSUMPTION
+
+    /** The same choice for fuel: L/100 km ("consumption", default) or km/L ("economy"). */
+    private var fuelEfficiencyUnitValue: String = EFFICIENCY_CONSUMPTION
 
     /**
      * Load configuration from UnifiedConfigManager.
@@ -128,6 +131,7 @@ class TripConfig {
         section.put("currency", currencyValue)
         section.put("distanceUnit", distanceUnitValue)
         section.put("efficiencyUnit", efficiencyUnitValue)
+        section.put("fuelEfficiencyUnit", fuelEfficiencyUnitValue)
         return section
     }
 
@@ -147,6 +151,8 @@ class TripConfig {
         currencyValue = section.optString("currency", "")
         distanceUnitValue = section.optString("distanceUnit", "km")
         setEfficiencyUnit(section.optString("efficiencyUnit", EFFICIENCY_CONSUMPTION))
+        // A section from before the split had one choice for both: fuel inherits it.
+        setFuelEfficiencyUnit(section.optString("fuelEfficiencyUnit", efficiencyUnitValue))
     }
 
     // ==================== GETTERS ====================
@@ -166,6 +172,8 @@ class TripConfig {
     fun getDistanceUnit(): String = distanceUnitValue
 
     fun getEfficiencyUnit(): String = efficiencyUnitValue
+
+    fun getFuelEfficiencyUnit(): String = fuelEfficiencyUnitValue
 
     // ==================== SETTERS ====================
 
@@ -250,6 +258,11 @@ class TripConfig {
         efficiencyUnitValue = if (unit == EFFICIENCY_ECONOMY) EFFICIENCY_ECONOMY else EFFICIENCY_CONSUMPTION
     }
 
+    /** Same rule as [setEfficiencyUnit]. */
+    fun setFuelEfficiencyUnit(unit: String?) {
+        fuelEfficiencyUnitValue = if (unit == EFFICIENCY_ECONOMY) EFFICIENCY_ECONOMY else EFFICIENCY_CONSUMPTION
+    }
+
     // ==================== UTILITY ====================
 
     /** Serialize configuration to a JSONObject for API responses. */
@@ -263,6 +276,7 @@ class TripConfig {
             json.put("currency", currencyValue)
             json.put("distanceUnit", distanceUnitValue)
             json.put("efficiencyUnit", efficiencyUnitValue)
+            json.put("fuelEfficiencyUnit", fuelEfficiencyUnitValue)
         } catch (e: Exception) {
             logger.error("toJson error: " + e.message)
         }

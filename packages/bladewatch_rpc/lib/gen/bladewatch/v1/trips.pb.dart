@@ -943,6 +943,7 @@ class TripConfig extends $pb.GeneratedMessage {
     $core.double? fuelTankCapacityL,
     $core.bool? isPhev,
     $core.String? efficiencyUnit,
+    $core.String? fuelEfficiencyUnit,
   }) {
     final result = TripConfig._();
     if (enabled != null) result.enabled = enabled;
@@ -953,6 +954,8 @@ class TripConfig extends $pb.GeneratedMessage {
     if (fuelTankCapacityL != null) result.fuelTankCapacityL = fuelTankCapacityL;
     if (isPhev != null) result.isPhev = isPhev;
     if (efficiencyUnit != null) result.efficiencyUnit = efficiencyUnit;
+    if (fuelEfficiencyUnit != null)
+      result.fuelEfficiencyUnit = fuelEfficiencyUnit;
     return result;
   }
 
@@ -977,6 +980,7 @@ class TripConfig extends $pb.GeneratedMessage {
     ..aD(6, _omitFieldNames ? '' : 'fuelTankCapacityL')
     ..aOB(7, _omitFieldNames ? '' : 'isPhev')
     ..aOS(8, _omitFieldNames ? '' : 'efficiencyUnit')
+    ..aOS(9, _omitFieldNames ? '' : 'fuelEfficiencyUnit')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1078,9 +1082,9 @@ class TripConfig extends $pb.GeneratedMessage {
   @$pb.TagNumber(7)
   void clearIsPhev() => $_clearField(7);
 
-  /// How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
-  /// value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
-  /// stored figures stay kWh/km and L/km.
+  /// How the apps show ELECTRIC consumption: "consumption" (kWh/100 km; also what an empty value
+  /// means) or "economy" (km/kWh, per mile with distance_unit "mi"). Display only: stored figures
+  /// stay kWh/km. Until 2026-11-30 it also set the fuel unit, now fuel_efficiency_unit.
   @$pb.TagNumber(8)
   $core.String get efficiencyUnit => $_getSZ(7);
   @$pb.TagNumber(8)
@@ -1089,6 +1093,16 @@ class TripConfig extends $pb.GeneratedMessage {
   $core.bool hasEfficiencyUnit() => $_has(7);
   @$pb.TagNumber(8)
   void clearEfficiencyUnit() => $_clearField(8);
+
+  /// The same choice for FUEL: "consumption" (L/100 km) or "economy" (km/L).
+  @$pb.TagNumber(9)
+  $core.String get fuelEfficiencyUnit => $_getSZ(8);
+  @$pb.TagNumber(9)
+  set fuelEfficiencyUnit($core.String value) => $_setString(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasFuelEfficiencyUnit() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearFuelEfficiencyUnit() => $_clearField(9);
 }
 
 /// TripStorageInfo reports trips storage usage and limits.
@@ -2355,6 +2369,7 @@ class SetConfigRequest extends $pb.GeneratedMessage {
     $core.double? fuelTankCapacityL,
     $core.bool? hasFuelTankCapacityL_10,
     $core.String? efficiencyUnit,
+    $core.String? fuelEfficiencyUnit,
   }) {
     final result = SetConfigRequest._();
     if (enabled != null) result.enabled = enabled;
@@ -2371,6 +2386,8 @@ class SetConfigRequest extends $pb.GeneratedMessage {
     if (hasFuelTankCapacityL_10 != null)
       result.hasFuelTankCapacityL_10 = hasFuelTankCapacityL_10;
     if (efficiencyUnit != null) result.efficiencyUnit = efficiencyUnit;
+    if (fuelEfficiencyUnit != null)
+      result.fuelEfficiencyUnit = fuelEfficiencyUnit;
     return result;
   }
 
@@ -2398,6 +2415,7 @@ class SetConfigRequest extends $pb.GeneratedMessage {
     ..aD(9, _omitFieldNames ? '' : 'fuelTankCapacityL')
     ..aOB(10, _omitFieldNames ? '' : 'hasFuelTankCapacityL')
     ..aOS(11, _omitFieldNames ? '' : 'efficiencyUnit')
+    ..aOS(12, _omitFieldNames ? '' : 'fuelEfficiencyUnit')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2519,8 +2537,8 @@ class SetConfigRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(10)
   void clearHasFuelTankCapacityL_10() => $_clearField(10);
 
-  /// "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-  /// stored choice unchanged, so no presence companion is needed.
+  /// "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+  /// (omitted) leaves the stored choice unchanged, so no presence companion is needed.
   @$pb.TagNumber(11)
   $core.String get efficiencyUnit => $_getSZ(10);
   @$pb.TagNumber(11)
@@ -2529,6 +2547,15 @@ class SetConfigRequest extends $pb.GeneratedMessage {
   $core.bool hasEfficiencyUnit() => $_has(10);
   @$pb.TagNumber(11)
   void clearEfficiencyUnit() => $_clearField(11);
+
+  @$pb.TagNumber(12)
+  $core.String get fuelEfficiencyUnit => $_getSZ(11);
+  @$pb.TagNumber(12)
+  set fuelEfficiencyUnit($core.String value) => $_setString(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasFuelEfficiencyUnit() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearFuelEfficiencyUnit() => $_clearField(12);
 }
 
 class SetConfigResponse extends $pb.GeneratedMessage {

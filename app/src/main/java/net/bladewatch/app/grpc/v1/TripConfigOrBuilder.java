@@ -91,9 +91,9 @@ public interface TripConfigOrBuilder extends
 
   /**
    * <pre>
-   * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
-   * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
-   * stored figures stay kWh/km and L/km.
+   * How the apps show ELECTRIC consumption: "consumption" (kWh/100 km; also what an empty value
+   * means) or "economy" (km/kWh, per mile with distance_unit "mi"). Display only: stored figures
+   * stay kWh/km. Until 2026-11-30 it also set the fuel unit, now fuel_efficiency_unit.
    * </pre>
    *
    * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
@@ -102,9 +102,9 @@ public interface TripConfigOrBuilder extends
   java.lang.String getEfficiencyUnit();
   /**
    * <pre>
-   * How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
-   * value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
-   * stored figures stay kWh/km and L/km.
+   * How the apps show ELECTRIC consumption: "consumption" (kWh/100 km; also what an empty value
+   * means) or "economy" (km/kWh, per mile with distance_unit "mi"). Display only: stored figures
+   * stay kWh/km. Until 2026-11-30 it also set the fuel unit, now fuel_efficiency_unit.
    * </pre>
    *
    * <code>string efficiency_unit = 8 [json_name = "efficiencyUnit"];</code>
@@ -112,4 +112,24 @@ public interface TripConfigOrBuilder extends
    */
   com.google.protobuf.ByteString
       getEfficiencyUnitBytes();
+
+  /**
+   * <pre>
+   * The same choice for FUEL: "consumption" (L/100 km) or "economy" (km/L).
+   * </pre>
+   *
+   * <code>string fuel_efficiency_unit = 9 [json_name = "fuelEfficiencyUnit"];</code>
+   * @return The fuelEfficiencyUnit.
+   */
+  java.lang.String getFuelEfficiencyUnit();
+  /**
+   * <pre>
+   * The same choice for FUEL: "consumption" (L/100 km) or "economy" (km/L).
+   * </pre>
+   *
+   * <code>string fuel_efficiency_unit = 9 [json_name = "fuelEfficiencyUnit"];</code>
+   * @return The bytes for fuelEfficiencyUnit.
+   */
+  com.google.protobuf.ByteString
+      getFuelEfficiencyUnitBytes();
 }

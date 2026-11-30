@@ -2364,7 +2364,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'Mesafe birimi';
 
   @override
-  String get trips_storage_efficiency_unit_label => 'Tüketim birimi';
+  String get trips_storage_efficiency_unit_label => 'Elektrik tüketim birimi';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label => 'Yakıt tüketim birimi';
 
   @override
   String get trips_storage_location_label => 'Depolama konumu';

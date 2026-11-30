@@ -2356,7 +2356,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'दूरी इकाई';
 
   @override
-  String get trips_storage_efficiency_unit_label => 'खपत इकाई';
+  String get trips_storage_efficiency_unit_label => 'बिजली खपत इकाई';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label => 'ईंधन खपत इकाई';
 
   @override
   String get trips_storage_location_label => 'संग्रहण स्थान';

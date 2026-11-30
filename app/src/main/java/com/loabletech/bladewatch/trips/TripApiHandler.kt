@@ -376,6 +376,9 @@ class TripApiHandler(private val manager: TripAnalyticsManager) {
                 if (bodyJson.has("efficiencyUnit")) {
                     config.setEfficiencyUnit(bodyJson.getString("efficiencyUnit"))
                 }
+                if (bodyJson.has("fuelEfficiencyUnit")) {
+                    config.setFuelEfficiencyUnit(bodyJson.getString("fuelEfficiencyUnit"))
+                }
                 if (bodyJson.has("distanceUnit")) {
                     val unit = bodyJson.getString("distanceUnit")
                     config.setDistanceUnit(unit)

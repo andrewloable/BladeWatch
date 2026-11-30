@@ -180,10 +180,12 @@ message TripConfig {
   // is warming up. See the gating rule in the web and Flutter trips settings.
   bool is_phev = 7;
 
-  // How the apps show consumption: "consumption" (kWh/100 km, L/100 km; also what an empty
-  // value means) or "economy" (km/kWh, km/L, per mile with distance_unit "mi"). Display only:
-  // stored figures stay kWh/km and L/km.
+  // How the apps show ELECTRIC consumption: "consumption" (kWh/100 km; also what an empty value
+  // means) or "economy" (km/kWh, per mile with distance_unit "mi"). Display only: stored figures
+  // stay kWh/km. Until 2026-11-30 it also set the fuel unit, now fuel_efficiency_unit.
   string efficiency_unit = 8;
+  // The same choice for FUEL: "consumption" (L/100 km) or "economy" (km/L).
+  string fuel_efficiency_unit = 9;
 }
 
 // TripStorageInfo reports trips storage usage and limits.
@@ -300,9 +302,10 @@ message SetConfigRequest {
   double fuel_tank_capacity_l = 9;
   bool has_fuel_tank_capacity_l = 10;
 
-  // "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-  // stored choice unchanged, so no presence companion is needed.
+  // "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+  // (omitted) leaves the stored choice unchanged, so no presence companion is needed.
   string efficiency_unit = 11;
+  string fuel_efficiency_unit = 12;
 }
 
 message SetConfigResponse {

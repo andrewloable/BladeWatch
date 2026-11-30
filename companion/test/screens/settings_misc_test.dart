@@ -139,6 +139,7 @@ void main() {
       // The consumption unit: kWh/100 by default, its chips follow the distance unit just picked.
       expect(tester.widget<ChoiceChip>(find.byKey(const ValueKey('trips.efficiency.consumption'))).selected, isTrue);
       expect(find.text('mi/kWh'), findsOneWidget);
+      expect(find.byKey(const ValueKey('trips.fuelEfficiency.economy')), findsNothing, reason: 'no fuel unit on a car with no tank');
       await tester.ensureVisible(find.byKey(const ValueKey('trips.efficiency.economy')));
       await tester.tap(find.byKey(const ValueKey('trips.efficiency.economy')));
       await tester.pumpAndSettle();

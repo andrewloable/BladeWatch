@@ -87,14 +87,14 @@ class PeriodSummary {
 /// The owner's distance unit from the trip config; km when it cannot be read.
 Future<String> distanceUnit(TripsServiceClient client) async => (await tripUnits(client)).unit;
 
-/// The owner's distance unit and consumption unit (TripConfig.efficiencyUnit) from one config read;
-/// km and the default when it cannot be read.
-Future<({String unit, String efficiency})> tripUnits(TripsServiceClient client) async {
+/// The owner's distance unit and the electric and fuel consumption units (TripConfig.efficiencyUnit,
+/// fuelEfficiencyUnit) from one config read; km and the defaults when it cannot be read.
+Future<({String unit, String efficiency, String fuelEfficiency})> tripUnits(TripsServiceClient client) async {
   try {
     final c = (await client.getConfig(GetConfigRequest())).config;
-    return (unit: c.distanceUnit, efficiency: c.efficiencyUnit);
+    return (unit: c.distanceUnit, efficiency: c.efficiencyUnit, fuelEfficiency: c.fuelEfficiencyUnit);
   } catch (_) {
-    return (unit: 'km', efficiency: '');
+    return (unit: 'km', efficiency: '', fuelEfficiency: '');
   }
 }
 
@@ -330,7 +330,7 @@ class _TripDetailScreenState extends State<TripDetailScreen> with LoadersState {
     final trip = await _client.getTrip(GetTripRequest(id: widget.id));
     final trace = await _client.getGpsTrace(GetGpsTraceRequest(tripId: widget.id));
     final units = await tripUnits(_client);
-    return (trip: trip, trace: trace, unit: units.unit, efficiency: units.efficiency);
+    return (trip: trip, trace: trace, unit: units.unit, efficiency: units.efficiency, fuelEfficiency: units.fuelEfficiency);
   });
 
   Future<void> _delete() async {
@@ -442,9 +442,9 @@ class _TripDetailScreenState extends State<TripDetailScreen> with LoadersState {
               Section(key: const ValueKey('trip.hevSection'), title: tr('companion.trip_hev_title'), children: [
                 InfoRow(tr('trips.distance'), Fmt.distance(s.hevKm, unit: v.unit)),
                 InfoRow(tr('trips.fuel_used'), '${s.hevLitres.toStringAsFixed(1)} ${tr('trips.litres_short')}'),
-                if (Fmt.efficiency(s.hevLitres, s.hevKm, unit: v.unit, mode: v.efficiency) case final rate?)
+                if (Fmt.efficiency(s.hevLitres, s.hevKm, unit: v.unit, mode: v.fuelEfficiency) case final rate?)
                   InfoRow(
-                    v.efficiency == 'economy' ? Fmt.economyLabel('L', unit: v.unit) : tr('companion.trip_l_per_100', {'unit': v.unit}),
+                    v.fuelEfficiency == 'economy' ? Fmt.economyLabel('L', unit: v.unit) : tr('companion.trip_l_per_100', {'unit': v.unit}),
                     rate,
                   ),
                 InfoRow(tr('trips.fuel_cost'), Fmt.money(s.fuelCost, s.currency)),
@@ -583,6 +583,7 @@ class _TripSettingsFormState extends State<TripSettingsForm> with LoadersState {
   bool _fuelShown = false;
   String _unit = 'km';
   String _efficiency = 'consumption';
+  String _fuelEfficiency = 'consumption';
 
   static bool showFuel(TripConfig c) => c.isPhev || c.fuelPricePerL > 0 || c.fuelTankCapacityL > 0;
 
@@ -614,6 +615,18 @@ class _TripSettingsFormState extends State<TripSettingsForm> with LoadersState {
     await _state.load();
   }
 
+  /// The two chips of one consumption-unit choice: per 100 [energy], or distance per [energy].
+  Widget _unitChoice(String key, String energy, String selected, ValueChanged<String> onPick) => Wrap(spacing: 8, children: [
+        for (final (mode, label) in [('consumption', '$energy/100${Fmt.nbsp}$_unit'), ('economy', Fmt.economyLabel(energy, unit: _unit))])
+          ChoiceChip(
+            showCheckmark: false,
+            key: ValueKey('trips.$key.$mode'),
+            label: Text(label),
+            selected: selected == mode,
+            onSelected: (_) => onPick(mode),
+          ),
+      ]);
+
   Future<void> _apply() async {
     final tr = context.tr;
     final rate = double.tryParse(_rate.text.trim());
@@ -628,6 +641,7 @@ class _TripSettingsFormState extends State<TripSettingsForm> with LoadersState {
         currency: _currencyPicked || _storedCurrency.isEmpty ? _currency : _storedCurrency,
         distanceUnit: _unit,
         efficiencyUnit: _efficiency,
+        fuelEfficiencyUnit: _fuelEfficiency,
         // Sent with presence, so 0 clears a value ("not configured") instead of reading as
         // "not sent" and leaving the old one in place.
         fuelPricePerL: price ?? 0,
@@ -656,6 +670,7 @@ class _TripSettingsFormState extends State<TripSettingsForm> with LoadersState {
           _tank.text = v.config.fuelTankCapacityL.toStringAsFixed(1);
           _unit = v.config.distanceUnit == 'mi' ? 'mi' : 'km';
           _efficiency = v.config.efficiencyUnit == 'economy' ? 'economy' : 'consumption';
+          _fuelEfficiency = v.config.fuelEfficiencyUnit == 'economy' ? 'economy' : 'consumption';
         }
         _fuelShown = showFuel(v.config);
         return PageList(children: [
@@ -727,21 +742,14 @@ class _TripSettingsFormState extends State<TripSettingsForm> with LoadersState {
             ]),
             const SizedBox(height: 12),
             Text(tr('trip.settings.efficiency_unit'), style: Theme.of(context).textTheme.titleSmall),
-            // The labels follow the distance unit above, so they read as what the trips will show, and
-            // name the fuel unit too on a car with a tank: one choice switches both.
-            Wrap(spacing: 8, children: [
-              for (final (mode, label) in [
-                ('consumption', _fuelShown ? 'kWh/100${Fmt.nbsp}$_unit · L/100${Fmt.nbsp}$_unit' : 'kWh/100${Fmt.nbsp}$_unit'),
-                ('economy', _fuelShown ? '${Fmt.economyLabel('kWh', unit: _unit)} · ${Fmt.economyLabel('L', unit: _unit)}' : Fmt.economyLabel('kWh', unit: _unit)),
-              ])
-                ChoiceChip(
-                  showCheckmark: false,
-                  key: ValueKey('trips.efficiency.$mode'),
-                  label: Text(label),
-                  selected: _efficiency == mode,
-                  onSelected: (_) => setState(() => _efficiency = mode),
-                ),
-            ]),
+            // The labels follow the distance unit above, so they read as what the trips will show.
+            _unitChoice('efficiency', 'kWh', _efficiency, (m) => setState(() => _efficiency = m)),
+            // Fuel has its own choice, offered where the other fuel settings are.
+            if (_fuelShown) ...[
+              const SizedBox(height: 12),
+              Text(tr('trip.settings.fuel_efficiency_unit'), style: Theme.of(context).textTheme.titleSmall),
+              _unitChoice('fuelEfficiency', 'L', _fuelEfficiency, (m) => setState(() => _fuelEfficiency = m)),
+            ],
           ]),
           Section(title: tr('trips.trip_storage'), children: [
             Text(tr('trips.storage_location'), style: Theme.of(context).textTheme.titleSmall),

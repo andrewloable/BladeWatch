@@ -2293,7 +2293,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_storage_distance_unit_label => '距離の単位';
 
   @override
-  String get trips_storage_efficiency_unit_label => '電費・燃費の単位';
+  String get trips_storage_efficiency_unit_label => '電費の単位';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label => '燃費の単位';
 
   @override
   String get trips_storage_location_label => '保存先';

@@ -2379,7 +2379,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'Unidade de distância';
 
   @override
-  String get trips_storage_efficiency_unit_label => 'Unidade de consumo';
+  String get trips_storage_efficiency_unit_label =>
+      'Unidade de consumo elétrico';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label =>
+      'Unidade de consumo de combustível';
 
   @override
   String get trips_storage_location_label => 'Localização do armazenamento';
@@ -5523,7 +5528,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get trips_storage_distance_unit_label => 'Unidade de distância';
 
   @override
-  String get trips_storage_efficiency_unit_label => 'Unidade de consumo';
+  String get trips_storage_efficiency_unit_label =>
+      'Unidade de consumo elétrico';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label =>
+      'Unidade de consumo de combustível';
 
   @override
   String get trips_storage_location_label => 'Local de armazenamento';

@@ -251,14 +251,19 @@ void main() {
       await pumpScreen(tester, s, const TripsScreen(), size: const Size(1200, 1600));
       await tester.tap(find.text(t('trips.tab_storage')));
       await tester.pumpAndSettle();
-      // On a car with a tank the consumption chips name the fuel unit too: one choice switches both.
-      expect(find.text('km/kWh · km/L'), findsOneWidget);
-      expect(find.text('kWh/100\u00A0km · L/100\u00A0km'), findsOneWidget);
+      // On a car with a tank fuel has its own consumption-unit choice, separate from electricity.
+      expect(find.text('km/L'), findsOneWidget);
+      expect(find.text('L/100\u00A0km'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('trips.fuelEfficiency.economy')));
+      await tester.tap(find.byKey(const ValueKey('trips.fuelEfficiency.economy')));
+      await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('trips.fuel_price')), '68.5');
       await tester.enterText(find.byKey(const ValueKey('trips.tank')), '52');
       await tester.tap(find.byKey(const ValueKey('trips.apply')));
       await tester.pumpAndSettle();
       var r = s.rpc.calls.lastWhere((c) => c.method == 'SetConfig').request as SetConfigRequest;
+      expect(r.fuelEfficiencyUnit, 'economy');
+      expect(r.efficiencyUnit, 'consumption', reason: 'the electric choice is separate');
       expect((r.fuelPricePerL, r.hasFuelPricePerL_8, r.fuelTankCapacityL, r.hasFuelTankCapacityL_10), (68.5, true, 52.0, true));
       await unmount(tester);
 

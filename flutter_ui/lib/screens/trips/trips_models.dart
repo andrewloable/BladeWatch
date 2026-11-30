@@ -266,8 +266,11 @@ class TripsConfig {
   final String currency;
   final String distanceUnit;
 
-  /// "consumption" (kWh/100 km, the default) or "economy" (km/kWh); see [efficiency].
+  /// Electric figures: "consumption" (kWh/100 km, the default) or "economy" (km/kWh); see [efficiency].
   final String efficiencyUnit;
+
+  /// Fuel figures, chosen separately: L/100 km ("consumption") or km/L ("economy").
+  final String fuelEfficiencyUnit;
 
   /// Whether this vehicle has a fuel system at all.
   ///
@@ -295,6 +298,7 @@ class TripsConfig {
     required this.currency,
     required this.distanceUnit,
     this.efficiencyUnit = '',
+    this.fuelEfficiencyUnit = '',
   });
 }
 

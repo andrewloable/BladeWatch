@@ -31,6 +31,7 @@ private static final long serialVersionUID = 0L;
     currency_ = "";
     distanceUnit_ = "";
     efficiencyUnit_ = "";
+    fuelEfficiencyUnit_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -232,8 +233,8 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object efficiencyUnit_ = "";
   /**
    * <pre>
-   * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-   * stored choice unchanged, so no presence companion is needed.
+   * "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+   * (omitted) leaves the stored choice unchanged, so no presence companion is needed.
    * </pre>
    *
    * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
@@ -254,8 +255,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-   * stored choice unchanged, so no presence companion is needed.
+   * "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+   * (omitted) leaves the stored choice unchanged, so no presence companion is needed.
    * </pre>
    *
    * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
@@ -270,6 +271,45 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
       efficiencyUnit_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int FUEL_EFFICIENCY_UNIT_FIELD_NUMBER = 12;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object fuelEfficiencyUnit_ = "";
+  /**
+   * <code>string fuel_efficiency_unit = 12 [json_name = "fuelEfficiencyUnit"];</code>
+   * @return The fuelEfficiencyUnit.
+   */
+  @java.lang.Override
+  public java.lang.String getFuelEfficiencyUnit() {
+    java.lang.Object ref = fuelEfficiencyUnit_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      fuelEfficiencyUnit_ = s;
+      return s;
+    }
+  }
+  /**
+   * <code>string fuel_efficiency_unit = 12 [json_name = "fuelEfficiencyUnit"];</code>
+   * @return The bytes for fuelEfficiencyUnit.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getFuelEfficiencyUnitBytes() {
+    java.lang.Object ref = fuelEfficiencyUnit_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      fuelEfficiencyUnit_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
@@ -323,6 +363,9 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(efficiencyUnit_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 11, efficiencyUnit_);
     }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(fuelEfficiencyUnit_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 12, fuelEfficiencyUnit_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -367,6 +410,9 @@ private static final long serialVersionUID = 0L;
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(efficiencyUnit_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(11, efficiencyUnit_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(fuelEfficiencyUnit_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(12, fuelEfficiencyUnit_);
     }
     return size;
   }
@@ -417,6 +463,8 @@ private static final long serialVersionUID = 0L;
         != other.getHasFuelTankCapacityL()) return false;
     if (!getEfficiencyUnit()
         .equals(other.getEfficiencyUnit())) return false;
+    if (!getFuelEfficiencyUnit()
+        .equals(other.getFuelEfficiencyUnit())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -458,6 +506,8 @@ private static final long serialVersionUID = 0L;
         getHasFuelTankCapacityL());
     hash = (37 * hash) + EFFICIENCY_UNIT_FIELD_NUMBER;
     hash = (53 * hash) + getEfficiencyUnit().hashCode();
+    hash = (37 * hash) + FUEL_EFFICIENCY_UNIT_FIELD_NUMBER;
+    hash = (53 * hash) + getFuelEfficiencyUnit().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -600,6 +650,7 @@ private static final long serialVersionUID = 0L;
       fuelTankCapacityL_ = 0D;
       hasFuelTankCapacityL_ = false;
       efficiencyUnit_ = "";
+      fuelEfficiencyUnit_ = "";
       return this;
     }
 
@@ -666,6 +717,9 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000400) != 0)) {
         result.efficiencyUnit_ = efficiencyUnit_;
       }
+      if (((from_bitField0_ & 0x00000800) != 0)) {
+        result.fuelEfficiencyUnit_ = fuelEfficiencyUnit_;
+      }
     }
 
     @java.lang.Override
@@ -717,6 +771,11 @@ private static final long serialVersionUID = 0L;
       if (!other.getEfficiencyUnit().isEmpty()) {
         efficiencyUnit_ = other.efficiencyUnit_;
         bitField0_ |= 0x00000400;
+        onChanged();
+      }
+      if (!other.getFuelEfficiencyUnit().isEmpty()) {
+        fuelEfficiencyUnit_ = other.fuelEfficiencyUnit_;
+        bitField0_ |= 0x00000800;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -800,6 +859,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000400;
               break;
             } // case 90
+            case 98: {
+              fuelEfficiencyUnit_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00000800;
+              break;
+            } // case 98
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1250,8 +1314,8 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object efficiencyUnit_ = "";
     /**
      * <pre>
-     * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-     * stored choice unchanged, so no presence companion is needed.
+     * "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+     * (omitted) leaves the stored choice unchanged, so no presence companion is needed.
      * </pre>
      *
      * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
@@ -1271,8 +1335,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-     * stored choice unchanged, so no presence companion is needed.
+     * "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+     * (omitted) leaves the stored choice unchanged, so no presence companion is needed.
      * </pre>
      *
      * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
@@ -1293,8 +1357,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-     * stored choice unchanged, so no presence companion is needed.
+     * "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+     * (omitted) leaves the stored choice unchanged, so no presence companion is needed.
      * </pre>
      *
      * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
@@ -1311,8 +1375,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-     * stored choice unchanged, so no presence companion is needed.
+     * "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+     * (omitted) leaves the stored choice unchanged, so no presence companion is needed.
      * </pre>
      *
      * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
@@ -1326,8 +1390,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-     * stored choice unchanged, so no presence companion is needed.
+     * "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+     * (omitted) leaves the stored choice unchanged, so no presence companion is needed.
      * </pre>
      *
      * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
@@ -1340,6 +1404,78 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       efficiencyUnit_ = value;
       bitField0_ |= 0x00000400;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object fuelEfficiencyUnit_ = "";
+    /**
+     * <code>string fuel_efficiency_unit = 12 [json_name = "fuelEfficiencyUnit"];</code>
+     * @return The fuelEfficiencyUnit.
+     */
+    public java.lang.String getFuelEfficiencyUnit() {
+      java.lang.Object ref = fuelEfficiencyUnit_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        fuelEfficiencyUnit_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <code>string fuel_efficiency_unit = 12 [json_name = "fuelEfficiencyUnit"];</code>
+     * @return The bytes for fuelEfficiencyUnit.
+     */
+    public com.google.protobuf.ByteString
+        getFuelEfficiencyUnitBytes() {
+      java.lang.Object ref = fuelEfficiencyUnit_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        fuelEfficiencyUnit_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <code>string fuel_efficiency_unit = 12 [json_name = "fuelEfficiencyUnit"];</code>
+     * @param value The fuelEfficiencyUnit to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFuelEfficiencyUnit(
+        java.lang.String value) {
+      if (value == null) { throw new NullPointerException(); }
+      fuelEfficiencyUnit_ = value;
+      bitField0_ |= 0x00000800;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string fuel_efficiency_unit = 12 [json_name = "fuelEfficiencyUnit"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearFuelEfficiencyUnit() {
+      fuelEfficiencyUnit_ = getDefaultInstance().getFuelEfficiencyUnit();
+      bitField0_ = (bitField0_ & ~0x00000800);
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string fuel_efficiency_unit = 12 [json_name = "fuelEfficiencyUnit"];</code>
+     * @param value The bytes for fuelEfficiencyUnit to set.
+     * @return This builder for chaining.
+     */
+    public Builder setFuelEfficiencyUnitBytes(
+        com.google.protobuf.ByteString value) {
+      if (value == null) { throw new NullPointerException(); }
+      checkByteStringIsUtf8(value);
+      fuelEfficiencyUnit_ = value;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }

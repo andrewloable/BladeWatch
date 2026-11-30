@@ -82,8 +82,10 @@ class TripConfigPersistenceTest {
             setCurrency("SGD")
             setDistanceUnit("mi")
             setEfficiencyUnit("economy")
+            setFuelEfficiencyUnit("consumption")
         }
         assertEquals("economy", after.getEfficiencyUnit())
+        assertEquals("the two units are independent", "consumption", after.getFuelEfficiencyUnit())
         assertEquals(0.1234, after.getElectricityRate(), EPS)
         assertEquals(1.85, after.getFuelPricePerL(), EPS)
         assertEquals(47.5, after.getFuelTankCapacityL(), EPS)
@@ -120,9 +122,11 @@ class TripConfigPersistenceTest {
             setCurrency("PHP")
             setDistanceUnit("mi")
             setEfficiencyUnit("economy")
+            setFuelEfficiencyUnit("economy")
         }.toJson()
 
         assertEquals("economy", json.getString("efficiencyUnit"))
+        assertEquals("economy", json.getString("fuelEfficiencyUnit"))
 
         assertEquals("PHP", json.getString("currency"))
         assertEquals(0.15, json.getDouble("electricityRate"), EPS)
@@ -153,7 +157,7 @@ class TripConfigPersistenceTest {
         val written = TripConfig().toSection().keys().asSequence().toSet()
         for (key in listOf(
             "enabled", "electricityRate", "fuelPricePerL",
-            "fuelTankCapacityL", "currency", "distanceUnit", "efficiencyUnit",
+            "fuelTankCapacityL", "currency", "distanceUnit", "efficiencyUnit", "fuelEfficiencyUnit",
         )) {
             assertTrue("save() must write '$key' or load() silently loses it",
                 key in written)
@@ -180,13 +184,25 @@ class TripConfigPersistenceTest {
             0.0, cfg.getFuelTankCapacityL(), EPS)
         assertEquals("distance unit falls back to km", "km", cfg.getDistanceUnit())
         assertEquals("the consumption unit falls back to kWh/100", "consumption", cfg.getEfficiencyUnit())
+        assertEquals("so does the fuel unit", "consumption", cfg.getFuelEfficiencyUnit())
+    }
+
+    /** A choice made with the combined setting (before the split) carries over to fuel. */
+    @Test
+    fun `a section from before the split gives fuel the combined choice`() {
+        val cfg = TripConfig().apply {
+            applySection(JSONObject().put("efficiencyUnit", "economy"))
+        }
+        assertEquals("economy", cfg.getEfficiencyUnit())
+        assertEquals("economy", cfg.getFuelEfficiencyUnit())
     }
 
     /** BladeWatch: anything but "economy" is the default, so a typo can never hide the figures. */
     @Test
     fun `an unknown consumption unit is the default`() {
-        val cfg = TripConfig().apply { setEfficiencyUnit("km/kWh") }
+        val cfg = TripConfig().apply { setEfficiencyUnit("km/kWh"); setFuelEfficiencyUnit("km/L") }
         assertEquals("consumption", cfg.getEfficiencyUnit())
+        assertEquals("consumption", cfg.getFuelEfficiencyUnit())
         cfg.setEfficiencyUnit(null)
         assertEquals("consumption", cfg.getEfficiencyUnit())
     }

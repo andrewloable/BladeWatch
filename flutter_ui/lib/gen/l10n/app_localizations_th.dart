@@ -2349,7 +2349,11 @@ class AppLocalizationsTh extends AppLocalizations {
   String get trips_storage_distance_unit_label => 'หน่วยระยะทาง';
 
   @override
-  String get trips_storage_efficiency_unit_label => 'หน่วยอัตราสิ้นเปลือง';
+  String get trips_storage_efficiency_unit_label => 'หน่วยอัตราสิ้นเปลืองไฟฟ้า';
+
+  @override
+  String get trips_storage_fuel_efficiency_unit_label =>
+      'หน่วยอัตราสิ้นเปลืองน้ำมัน';
 
   @override
   String get trips_storage_location_label => 'ตำแหน่งจัดเก็บ';

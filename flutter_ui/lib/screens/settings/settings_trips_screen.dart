@@ -60,7 +60,7 @@ class _SettingsTripsScreenState extends State<SettingsTripsScreen> {
       case TripsLoaded():
         final loaded = widget.controller.state as TripsLoaded;
         return _TripsSettingsBody(
-          key: ValueKey('settings.trips.${loaded.config?.distanceUnit}.${loaded.config?.efficiencyUnit}.${loaded.storage?.storageType}'),
+          key: ValueKey('settings.trips.${loaded.config?.distanceUnit}.${loaded.config?.efficiencyUnit}.${loaded.config?.fuelEfficiencyUnit}.${loaded.storage?.storageType}'),
           state: loaded,
           controller: widget.controller,
         );
@@ -103,6 +103,7 @@ class _TripsSettingsBodyState extends State<_TripsSettingsBody> {
   bool _currencyPicked = false;
   late String _distanceUnit;
   late String _efficiencyUnit;
+  late String _fuelEfficiencyUnit;
   late String _storageType;
 
   @override
@@ -121,6 +122,7 @@ class _TripsSettingsBodyState extends State<_TripsSettingsBody> {
         TextEditingController(text: (cfg?.fuelTankCapacityL ?? 0.0).toStringAsFixed(1));
     _distanceUnit = cfg?.distanceUnit ?? 'km';
     _efficiencyUnit = cfg?.efficiencyUnit == 'economy' ? 'economy' : 'consumption';
+    _fuelEfficiencyUnit = cfg?.fuelEfficiencyUnit == 'economy' ? 'economy' : 'consumption';
     _storageType = storage?.storageType ?? 'INTERNAL';
   }
 
@@ -162,6 +164,7 @@ class _TripsSettingsBodyState extends State<_TripsSettingsBody> {
       currency: _currencyPicked || _storedCurrency.isEmpty ? _currency : _storedCurrency,
       distanceUnit: _distanceUnit,
       efficiencyUnit: _efficiencyUnit,
+      fuelEfficiencyUnit: _fuelEfficiencyUnit,
       storageType: _storageType,
     );
     if (!mounted) return;
@@ -169,6 +172,23 @@ class _TripsSettingsBodyState extends State<_TripsSettingsBody> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.toast_failed_to_save_short)));
     }
   }
+
+  /// The two chips of one consumption-unit choice: per 100 [energy], or distance per [energy].
+  Widget _unitChoice(String key, String energy, String selected, ValueChanged<String> onPick) => Row(children: [
+        BwChoiceChip(
+          key: ValueKey('trips.storage.$key.consumption'),
+          label: Text('$energy/100 $_distanceUnit'),
+          selected: selected == 'consumption',
+          onSelected: (_) => onPick('consumption'),
+        ),
+        const SizedBox(width: 8),
+        BwChoiceChip(
+          key: ValueKey('trips.storage.$key.economy'),
+          label: Text(economyLabel(energy, _distanceUnit)),
+          selected: selected == 'economy',
+          onSelected: (_) => onPick('economy'),
+        ),
+      ]);
 
   @override
   Widget build(BuildContext context) {
@@ -279,25 +299,15 @@ class _TripsSettingsBodyState extends State<_TripsSettingsBody> {
                 const SizedBox(height: 12),
                 Text(l10n.trips_storage_efficiency_unit_label, style: theme.textTheme.labelMedium),
                 const SizedBox(height: 4),
-                // The labels follow the distance unit picked above, so they read as what the trips will show,
-                // and name the fuel unit too on a car with a tank: one choice switches both.
-                Row(children: [
-                  BwChoiceChip(
-                    key: const ValueKey('trips.storage.efficiency.consumption'),
-                    label: Text(_showFuelSettings ? 'kWh/100 $_distanceUnit · L/100 $_distanceUnit' : 'kWh/100 $_distanceUnit'),
-                    selected: _efficiencyUnit == 'consumption',
-                    onSelected: (_) => setState(() => _efficiencyUnit = 'consumption'),
-                  ),
-                  const SizedBox(width: 8),
-                  BwChoiceChip(
-                    key: const ValueKey('trips.storage.efficiency.economy'),
-                    label: Text(_showFuelSettings
-                        ? '${economyLabel('kWh', _distanceUnit)} · ${economyLabel('L', _distanceUnit)}'
-                        : economyLabel('kWh', _distanceUnit)),
-                    selected: _efficiencyUnit == 'economy',
-                    onSelected: (_) => setState(() => _efficiencyUnit = 'economy'),
-                  ),
-                ]),
+                // The labels follow the distance unit picked above, so they read as what the trips will show.
+                _unitChoice('efficiency', 'kWh', _efficiencyUnit, (v) => setState(() => _efficiencyUnit = v)),
+                // Fuel has its own choice, offered where the other fuel settings are.
+                if (_showFuelSettings) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.trips_storage_fuel_efficiency_unit_label, style: theme.textTheme.labelMedium),
+                  const SizedBox(height: 4),
+                  _unitChoice('fuelEfficiency', 'L', _fuelEfficiencyUnit, (v) => setState(() => _fuelEfficiencyUnit = v)),
+                ],
                 const SizedBox(height: 12),
                 Text(l10n.trips_storage_location_label, style: theme.textTheme.labelMedium),
                 const SizedBox(height: 4),

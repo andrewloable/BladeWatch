@@ -94,8 +94,8 @@ public interface SetConfigRequestOrBuilder extends
 
   /**
    * <pre>
-   * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-   * stored choice unchanged, so no presence companion is needed.
+   * "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+   * (omitted) leaves the stored choice unchanged, so no presence companion is needed.
    * </pre>
    *
    * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
@@ -104,8 +104,8 @@ public interface SetConfigRequestOrBuilder extends
   java.lang.String getEfficiencyUnit();
   /**
    * <pre>
-   * "consumption" or "economy", see TripConfig.efficiency_unit. Empty (omitted) leaves the
-   * stored choice unchanged, so no presence companion is needed.
+   * "consumption" or "economy", see TripConfig.efficiency_unit and fuel_efficiency_unit. Empty
+   * (omitted) leaves the stored choice unchanged, so no presence companion is needed.
    * </pre>
    *
    * <code>string efficiency_unit = 11 [json_name = "efficiencyUnit"];</code>
@@ -113,4 +113,16 @@ public interface SetConfigRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getEfficiencyUnitBytes();
+
+  /**
+   * <code>string fuel_efficiency_unit = 12 [json_name = "fuelEfficiencyUnit"];</code>
+   * @return The fuelEfficiencyUnit.
+   */
+  java.lang.String getFuelEfficiencyUnit();
+  /**
+   * <code>string fuel_efficiency_unit = 12 [json_name = "fuelEfficiencyUnit"];</code>
+   * @return The bytes for fuelEfficiencyUnit.
+   */
+  com.google.protobuf.ByteString
+      getFuelEfficiencyUnitBytes();
 }
