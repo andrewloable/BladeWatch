@@ -551,7 +551,9 @@ is retried until it lands. One link per trip: sharing again makes a new one.
 
 **Server side.** Two listeners: the public one (8080) that only `cloudflared` reaches (viewer page
 `/s/{id}`, viewer API, car API), and the admin one (8081), published only on the owner's LAN address
-and never routed by the tunnel; each listener's routes do not exist on the other. A viewer polls
+and never routed by the tunnel; each listener's routes do not exist on the other. The viewer page and API send no Referer (the link is a secret), except the OpenStreetMap tiles,
+which send only the origin (`strict-origin`): OSM answers tile requests with no Referer with a 403
+"Access blocked" image (BladeWatch-1ux8.14). A viewer polls
 every 10 s; an unknown, ended and expired share all get the same 404. The server deletes a share with
 no update for 24 hours, or older than 8 days, even if the car never says so. A link is a bearer
 secret: anyone who has it sees the car until the share ends. `tools/check_no_share_domain.sh` (run by
