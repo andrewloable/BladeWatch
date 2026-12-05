@@ -195,6 +195,38 @@ final $typed_data.Uint8List stopShareResponseDescriptor = $convert.base64Decode(
     'ChFTdG9wU2hhcmVSZXNwb25zZRIyCgZzdGF0dXMYASABKAsyGi5ibGFkZXdhdGNoLnYxLlNoYX'
     'JlU3RhdHVzUgZzdGF0dXM=');
 
+@$core.Deprecated('Use syncShareRequestDescriptor instead')
+const SyncShareRequest$json = {
+  '1': 'SyncShareRequest',
+};
+
+/// Descriptor for `SyncShareRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List syncShareRequestDescriptor =
+    $convert.base64Decode('ChBTeW5jU2hhcmVSZXF1ZXN0');
+
+@$core.Deprecated('Use syncShareResponseDescriptor instead')
+const SyncShareResponse$json = {
+  '1': 'SyncShareResponse',
+  '2': [
+    {'1': 'success', '3': 1, '4': 1, '5': 8, '10': 'success'},
+    {'1': 'error', '3': 2, '4': 1, '5': 9, '10': 'error'},
+    {
+      '1': 'status',
+      '3': 3,
+      '4': 1,
+      '5': 11,
+      '6': '.bladewatch.v1.ShareStatus',
+      '10': 'status'
+    },
+  ],
+};
+
+/// Descriptor for `SyncShareResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List syncShareResponseDescriptor = $convert.base64Decode(
+    'ChFTeW5jU2hhcmVSZXNwb25zZRIYCgdzdWNjZXNzGAEgASgIUgdzdWNjZXNzEhQKBWVycm9yGA'
+    'IgASgJUgVlcnJvchIyCgZzdGF0dXMYAyABKAsyGi5ibGFkZXdhdGNoLnYxLlNoYXJlU3RhdHVz'
+    'UgZzdGF0dXM=');
+
 const $core.Map<$core.String, $core.dynamic> ShareServiceBase$json = {
   '1': 'ShareService',
   '2': [
@@ -223,6 +255,11 @@ const $core.Map<$core.String, $core.dynamic> ShareServiceBase$json = {
       '2': '.bladewatch.v1.StopShareRequest',
       '3': '.bladewatch.v1.StopShareResponse'
     },
+    {
+      '1': 'SyncShare',
+      '2': '.bladewatch.v1.SyncShareRequest',
+      '3': '.bladewatch.v1.SyncShareResponse'
+    },
   ],
 };
 
@@ -240,6 +277,8 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
   '.bladewatch.v1.StartShareResponse': StartShareResponse$json,
   '.bladewatch.v1.StopShareRequest': StopShareRequest$json,
   '.bladewatch.v1.StopShareResponse': StopShareResponse$json,
+  '.bladewatch.v1.SyncShareRequest': SyncShareRequest$json,
+  '.bladewatch.v1.SyncShareResponse': SyncShareResponse$json,
 };
 
 /// Descriptor for `ShareService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
@@ -252,4 +291,5 @@ final $typed_data.Uint8List shareServiceDescriptor = $convert.base64Decode(
     'dhdGNoLnYxLlVucGFpclNoYXJlU2VydmVyUmVzcG9uc2USUQoKU3RhcnRTaGFyZRIgLmJsYWRl'
     'd2F0Y2gudjEuU3RhcnRTaGFyZVJlcXVlc3QaIS5ibGFkZXdhdGNoLnYxLlN0YXJ0U2hhcmVSZX'
     'Nwb25zZRJOCglTdG9wU2hhcmUSHy5ibGFkZXdhdGNoLnYxLlN0b3BTaGFyZVJlcXVlc3QaIC5i'
-    'bGFkZXdhdGNoLnYxLlN0b3BTaGFyZVJlc3BvbnNl');
+    'bGFkZXdhdGNoLnYxLlN0b3BTaGFyZVJlc3BvbnNlEk4KCVN5bmNTaGFyZRIfLmJsYWRld2F0Y2'
+    'gudjEuU3luY1NoYXJlUmVxdWVzdBogLmJsYWRld2F0Y2gudjEuU3luY1NoYXJlUmVzcG9uc2U=');

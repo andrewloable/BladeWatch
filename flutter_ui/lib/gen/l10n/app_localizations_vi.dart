@@ -3208,6 +3208,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get share_copied => 'Đã sao chép liên kết';
 
   @override
+  String get share_sync_now => 'Đồng bộ ngay';
+
+  @override
+  String get share_synced => 'Đã gửi dữ liệu vị trí';
+
+  @override
   String get trips_delete_tooltip => 'Xóa chuyến đi';
 
   @override

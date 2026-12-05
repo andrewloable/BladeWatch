@@ -50,5 +50,13 @@ void main() {
       expect(started.url, 'https://share.example.com/s/abc');
       expect(fake.calls.map((c) => c.method), ['UnpairShareServer', 'StartShare', 'StopShare']);
     });
+
+    test('syncShare calls SyncShare and decodes the result', () async {
+      fake.stubJson('ShareService', 'SyncShare', {'success': false, 'error': 'unreachable', 'status': status});
+      final r = await client.syncShare(SyncShareRequest());
+      expect(r.success, isFalse);
+      expect(r.error, 'unreachable');
+      expect(fake.calls.single.method, 'SyncShare');
+    });
   });
 }

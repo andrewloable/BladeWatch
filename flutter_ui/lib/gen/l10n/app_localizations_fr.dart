@@ -3254,6 +3254,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get share_copied => 'Lien copié';
 
   @override
+  String get share_sync_now => 'Synchroniser maintenant';
+
+  @override
+  String get share_synced => 'Données de position envoyées';
+
+  @override
   String get trips_delete_tooltip => 'Supprimer le trajet';
 
   @override

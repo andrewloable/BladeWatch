@@ -3223,6 +3223,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get share_copied => 'Link gekopieerd';
 
   @override
+  String get share_sync_now => 'Nu synchroniseren';
+
+  @override
+  String get share_synced => 'Locatiegegevens verzonden';
+
+  @override
   String get trips_delete_tooltip => 'Rit verwijderen';
 
   @override

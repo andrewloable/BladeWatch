@@ -1204,6 +1204,8 @@
   "share_stop": "Parar partilha",
   "share_copy": "Copiar ligação",
   "share_copied": "Ligação copiada",
+  "share_sync_now": "Sincronizar agora",
+  "share_synced": "Dados de localização enviados",
   "trips_delete_tooltip": "Eliminar viagem",
   "trips_delete_confirm": "Eliminar esta viagem? O percurso e as estatísticas são apagados do carro. Não é possível anular.",
   "trips_delete_failed": "Não foi possível eliminar a viagem"

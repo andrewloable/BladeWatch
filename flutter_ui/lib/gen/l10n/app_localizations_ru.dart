@@ -3249,6 +3249,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get share_copied => 'Ссылка скопирована';
 
   @override
+  String get share_sync_now => 'Синхронизировать сейчас';
+
+  @override
+  String get share_synced => 'Данные о местоположении отправлены';
+
+  @override
   String get trips_delete_tooltip => 'Удалить поездку';
 
   @override

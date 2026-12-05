@@ -3091,6 +3091,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get share_copied => '已复制链接';
 
   @override
+  String get share_sync_now => '立即同步';
+
+  @override
+  String get share_synced => '位置数据已发送';
+
+  @override
   String get trips_delete_tooltip => '删除行程';
 
   @override
@@ -6185,6 +6191,12 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get share_copied => '已复制链接';
+
+  @override
+  String get share_sync_now => '立即同步';
+
+  @override
+  String get share_synced => '位置数据已发送';
 
   @override
   String get trips_delete_tooltip => '删除行程';
@@ -9282,6 +9294,12 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get share_copied => '已複製連結';
+
+  @override
+  String get share_sync_now => '立即同步';
+
+  @override
+  String get share_synced => '位置資料已傳送';
 
   @override
   String get trips_delete_tooltip => '刪除行程';

@@ -81,6 +81,16 @@ public final class Share extends com.google.protobuf.GeneratedFile {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_bladewatch_v1_StopShareResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_bladewatch_v1_SyncShareRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_bladewatch_v1_SyncShareRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_bladewatch_v1_SyncShareResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_bladewatch_v1_SyncShareResponse_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -112,20 +122,26 @@ public final class Share extends com.google.protobuf.GeneratedFile {
       "l\030\003 \001(\tR\003url\0222\n\006status\030\004 \001(\0132\032.bladewatc" +
       "h.v1.ShareStatusR\006status\"\022\n\020StopShareReq" +
       "uest\"G\n\021StopShareResponse\0222\n\006status\030\001 \001(" +
-      "\0132\032.bladewatch.v1.ShareStatusR\006status2\332\003" +
-      "\n\014ShareService\022]\n\016GetShareStatus\022$.blade" +
-      "watch.v1.GetShareStatusRequest\032%.bladewa" +
-      "tch.v1.GetShareStatusResponse\022`\n\017PairSha" +
-      "reServer\022%.bladewatch.v1.PairShareServer" +
-      "Request\032&.bladewatch.v1.PairShareServerR" +
-      "esponse\022f\n\021UnpairShareServer\022\'.bladewatc" +
-      "h.v1.UnpairShareServerRequest\032(.bladewat" +
-      "ch.v1.UnpairShareServerResponse\022Q\n\nStart" +
-      "Share\022 .bladewatch.v1.StartShareRequest\032" +
-      "!.bladewatch.v1.StartShareResponse\022N\n\tSt" +
-      "opShare\022\037.bladewatch.v1.StopShareRequest" +
-      "\032 .bladewatch.v1.StopShareResponseB\036\n\032ne" +
-      "t.bladewatch.app.grpc.v1P\001b\006proto3"
+      "\0132\032.bladewatch.v1.ShareStatusR\006status\"\022\n" +
+      "\020SyncShareRequest\"w\n\021SyncShareResponse\022\030" +
+      "\n\007success\030\001 \001(\010R\007success\022\024\n\005error\030\002 \001(\tR" +
+      "\005error\0222\n\006status\030\003 \001(\0132\032.bladewatch.v1.S" +
+      "hareStatusR\006status2\252\004\n\014ShareService\022]\n\016G" +
+      "etShareStatus\022$.bladewatch.v1.GetShareSt" +
+      "atusRequest\032%.bladewatch.v1.GetShareStat" +
+      "usResponse\022`\n\017PairShareServer\022%.bladewat" +
+      "ch.v1.PairShareServerRequest\032&.bladewatc" +
+      "h.v1.PairShareServerResponse\022f\n\021UnpairSh" +
+      "areServer\022\'.bladewatch.v1.UnpairShareSer" +
+      "verRequest\032(.bladewatch.v1.UnpairShareSe" +
+      "rverResponse\022Q\n\nStartShare\022 .bladewatch." +
+      "v1.StartShareRequest\032!.bladewatch.v1.Sta" +
+      "rtShareResponse\022N\n\tStopShare\022\037.bladewatc" +
+      "h.v1.StopShareRequest\032 .bladewatch.v1.St" +
+      "opShareResponse\022N\n\tSyncShare\022\037.bladewatc" +
+      "h.v1.SyncShareRequest\032 .bladewatch.v1.Sy" +
+      "ncShareResponseB\036\n\032net.bladewatch.app.gr" +
+      "pc.v1P\001b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -197,6 +213,18 @@ public final class Share extends com.google.protobuf.GeneratedFile {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_bladewatch_v1_StopShareResponse_descriptor,
         new java.lang.String[] { "Status", });
+    internal_static_bladewatch_v1_SyncShareRequest_descriptor =
+      getDescriptor().getMessageType(11);
+    internal_static_bladewatch_v1_SyncShareRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_bladewatch_v1_SyncShareRequest_descriptor,
+        new java.lang.String[] { });
+    internal_static_bladewatch_v1_SyncShareResponse_descriptor =
+      getDescriptor().getMessageType(12);
+    internal_static_bladewatch_v1_SyncShareResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_bladewatch_v1_SyncShareResponse_descriptor,
+        new java.lang.String[] { "Success", "Error", "Status", });
     descriptor.resolveAllFeaturesImmutable();
   }
 

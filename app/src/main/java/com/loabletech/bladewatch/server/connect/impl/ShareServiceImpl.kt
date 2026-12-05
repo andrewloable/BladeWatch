@@ -30,6 +30,7 @@ class ShareServiceImpl(
         dispatcher.register("bladewatch.v1.ShareService", "UnpairShareServer") { _, _ -> unpair() }
         dispatcher.register("bladewatch.v1.ShareService", "StartShare") { _, _ -> start() }
         dispatcher.register("bladewatch.v1.ShareService", "StopShare") { _, _ -> stop() }
+        dispatcher.register("bladewatch.v1.ShareService", "SyncShare") { _, _ -> sync() }
     }
 
     internal fun status(): JSONObject {
@@ -76,6 +77,13 @@ class ShareServiceImpl(
     internal fun stop(): ConnectResponse {
         controller()?.stop()
         return respond(JSONObject().put("status", status()))
+    }
+
+    internal fun sync(): ConnectResponse {
+        if (!settings.isPaired) return result(false, "not_paired")
+        val c = controller() ?: return result(false, "no_share")
+        val r = c.syncNow()
+        return result(r.success, r.error.ifEmpty { null })
     }
 
     private fun result(success: Boolean, error: String?): ConnectResponse = respond(

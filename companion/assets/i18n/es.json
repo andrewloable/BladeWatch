@@ -1804,6 +1804,8 @@
     "privacy": "Quien tenga este enlace verá la posición del coche en directo hasta que dejes de compartir o termines el viaje.",
     "stop": "Dejar de compartir",
     "copy": "Copiar enlace",
-    "copied": "Enlace copiado"
+    "copied": "Enlace copiado",
+    "sync": "Sincronizar ahora",
+    "synced": "Datos de ubicación enviados"
   }
 }

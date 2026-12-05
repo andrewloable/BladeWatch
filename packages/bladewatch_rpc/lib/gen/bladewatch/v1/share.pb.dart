@@ -753,6 +753,135 @@ class StopShareResponse extends $pb.GeneratedMessage {
   ShareStatus ensureStatus() => $_ensure(0);
 }
 
+/// Sync now (BladeWatch-1ux8.17): upload every point the server has not acknowledged right away,
+/// without waiting for the 10 s interval or the retry delay.
+class SyncShareRequest extends $pb.GeneratedMessage {
+  factory SyncShareRequest() => SyncShareRequest._();
+
+  SyncShareRequest._();
+
+  factory SyncShareRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SyncShareRequest()..mergeFromBuffer(data, registry);
+  factory SyncShareRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SyncShareRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SyncShareRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'bladewatch.v1'),
+      createEmptyInstance: SyncShareRequest.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SyncShareRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SyncShareRequest copyWith(void Function(SyncShareRequest) updates) =>
+      super.copyWith((message) => updates(message as SyncShareRequest))
+          as SyncShareRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SyncShareRequest() / SyncShareRequest.new instead')
+  static SyncShareRequest create() => SyncShareRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SyncShareRequest._();
+  @$core.override
+  SyncShareRequest createEmptyInstance() => SyncShareRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SyncShareRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SyncShareRequest>(
+          SyncShareRequest.$_createMessage);
+  static SyncShareRequest? _defaultInstance;
+}
+
+/// error codes: "not_paired", "no_share" (no share is running), "unauthorized" and "not_found" (the
+/// server ended the share: it stops), "unreachable", "server_error". Nothing waiting is a success.
+class SyncShareResponse extends $pb.GeneratedMessage {
+  factory SyncShareResponse({
+    $core.bool? success,
+    $core.String? error,
+    ShareStatus? status,
+  }) {
+    final result = SyncShareResponse._();
+    if (success != null) result.success = success;
+    if (error != null) result.error = error;
+    if (status != null) result.status = status;
+    return result;
+  }
+
+  SyncShareResponse._();
+
+  factory SyncShareResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SyncShareResponse()..mergeFromBuffer(data, registry);
+  factory SyncShareResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SyncShareResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SyncShareResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'bladewatch.v1'),
+      createEmptyInstance: SyncShareResponse.$_createMessage)
+    ..aOB(1, _omitFieldNames ? '' : 'success')
+    ..aOS(2, _omitFieldNames ? '' : 'error')
+    ..aOM<ShareStatus>(3, _omitFieldNames ? '' : 'status',
+        subBuilder: ShareStatus.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SyncShareResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SyncShareResponse copyWith(void Function(SyncShareResponse) updates) =>
+      super.copyWith((message) => updates(message as SyncShareResponse))
+          as SyncShareResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SyncShareResponse() / SyncShareResponse.new instead')
+  static SyncShareResponse create() => SyncShareResponse._();
+  static $pb.GeneratedMessage $_createMessage() => SyncShareResponse._();
+  @$core.override
+  SyncShareResponse createEmptyInstance() => SyncShareResponse._();
+  @$core.pragma('dart2js:noInline')
+  static SyncShareResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SyncShareResponse>(
+          SyncShareResponse.$_createMessage);
+  static SyncShareResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get success => $_getBF(0);
+  @$pb.TagNumber(1)
+  set success($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasSuccess() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSuccess() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get error => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set error($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasError() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearError() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  ShareStatus get status => $_getN(2);
+  @$pb.TagNumber(3)
+  set status(ShareStatus value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasStatus() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearStatus() => $_clearField(3);
+  @$pb.TagNumber(3)
+  ShareStatus ensureStatus() => $_ensure(2);
+}
+
 /// ShareService: live trip location sharing through the owner's own share server
 /// (BladeWatch-1ux8). The car pairs with the server once (a code from the server's admin page),
 /// then, while a MANUAL trip is open, the owner can share it: the car uploads the trip's track and
@@ -783,6 +912,10 @@ class ShareServiceApi {
           $pb.ClientContext? ctx, StopShareRequest request) =>
       _client.invoke<StopShareResponse>(
           ctx, 'ShareService', 'StopShare', request, StopShareResponse());
+  $async.Future<SyncShareResponse> syncShare(
+          $pb.ClientContext? ctx, SyncShareRequest request) =>
+      _client.invoke<SyncShareResponse>(
+          ctx, 'ShareService', 'SyncShare', request, SyncShareResponse());
 }
 
 const $core.bool _omitFieldNames =

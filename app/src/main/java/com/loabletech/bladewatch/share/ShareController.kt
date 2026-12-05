@@ -13,6 +13,11 @@ interface ShareController {
 
     fun snapshot(): Snapshot
 
+    /** Upload everything pending now (BladeWatch-1ux8.17). Blocks the caller for the network. */
+    fun syncNow(): SyncResult
+
+    data class SyncResult(val success: Boolean, val error: String)
+
     /** [url] on success; otherwise [error], one of ShareService's StartShare codes. */
     data class StartResult(val url: String?, val error: String?)
 

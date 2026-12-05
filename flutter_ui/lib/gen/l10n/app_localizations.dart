@@ -5642,6 +5642,18 @@ abstract class AppLocalizations {
   /// **'Link copied'**
   String get share_copied;
 
+  /// No description provided for @share_sync_now.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get share_sync_now;
+
+  /// No description provided for @share_synced.
+  ///
+  /// In en, this message translates to:
+  /// **'Location data sent'**
+  String get share_synced;
+
   /// No description provided for @trips_delete_tooltip.
   ///
   /// In en, this message translates to:

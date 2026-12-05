@@ -3208,6 +3208,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get share_copied => 'लिंक कॉपी हुआ';
 
   @override
+  String get share_sync_now => 'अभी सिंक करें';
+
+  @override
+  String get share_synced => 'लोकेशन डेटा भेजा गया';
+
+  @override
   String get trips_delete_tooltip => 'यात्रा हटाएँ';
 
   @override

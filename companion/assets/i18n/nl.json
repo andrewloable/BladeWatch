@@ -1804,6 +1804,8 @@
     "privacy": "Iedereen met deze link ziet de live positie van de auto tot je stopt met delen of de rit beëindigt.",
     "stop": "Stoppen met delen",
     "copy": "Link kopiëren",
-    "copied": "Link gekopieerd"
+    "copied": "Link gekopieerd",
+    "sync": "Nu synchroniseren",
+    "synced": "Locatiegegevens verzonden"
   }
 }

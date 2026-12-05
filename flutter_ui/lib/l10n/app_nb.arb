@@ -1204,6 +1204,8 @@
   "share_stop": "Stopp deling",
   "share_copy": "Kopier lenke",
   "share_copied": "Lenke kopiert",
+  "share_sync_now": "Synkroniser nå",
+  "share_synced": "Posisjonsdata sendt",
   "trips_delete_tooltip": "Slett tur",
   "trips_delete_confirm": "Slette denne turen? Ruten og statistikken fjernes fra bilen. Dette kan ikke angres.",
   "trips_delete_failed": "Kunne ikke slette turen"

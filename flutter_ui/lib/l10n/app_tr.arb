@@ -1204,6 +1204,8 @@
   "share_stop": "Paylaşımı durdur",
   "share_copy": "Bağlantıyı kopyala",
   "share_copied": "Bağlantı kopyalandı",
+  "share_sync_now": "Şimdi eşitle",
+  "share_synced": "Konum verileri gönderildi",
   "trips_delete_tooltip": "Yolculuğu sil",
   "trips_delete_confirm": "Bu yolculuk silinsin mi? Rotası ve istatistikleri araçtan kaldırılır. Bu işlem geri alınamaz.",
   "trips_delete_failed": "Yolculuk silinemedi"

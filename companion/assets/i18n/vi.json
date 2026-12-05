@@ -1804,6 +1804,8 @@
     "privacy": "Bất kỳ ai có liên kết này đều thấy vị trí trực tiếp của xe cho đến khi bạn dừng chia sẻ hoặc kết thúc chuyến đi.",
     "stop": "Dừng chia sẻ",
     "copy": "Sao chép liên kết",
-    "copied": "Đã sao chép liên kết"
+    "copied": "Đã sao chép liên kết",
+    "sync": "Đồng bộ ngay",
+    "synced": "Đã gửi dữ liệu vị trí"
   }
 }

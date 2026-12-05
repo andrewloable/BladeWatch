@@ -95,6 +95,40 @@ void main() {
     await unmount(tester);
   });
 
+  // BladeWatch-1ux8.17: Sync now.
+  testWidgets('Sync now makes the car upload at once, re-reads the trip, and says so', (tester) async {
+    final s = TestSession();
+    s.rpc.stubJson('ShareService', 'SyncShare', {'success': true});
+    await pumpShare(tester, s, status(sharing: true));
+    await tester.tap(find.byKey(const ValueKey('dash.share.sync')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(s.rpc.calls.where((c) => c.method == 'SyncShare'), hasLength(1));
+    expect(find.text(t('share.synced')), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('Sync now says why it failed, and never throws when the car cannot be reached', (tester) async {
+    final s = TestSession();
+    s.rpc.stubJson('ShareService', 'SyncShare', {'success': false, 'error': 'unreachable'});
+    await pumpShare(tester, s, status(sharing: true));
+    await tester.tap(find.byKey(const ValueKey('dash.share.sync')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(t('share.err_unreachable')), findsOneWidget);
+    await unmount(tester);
+
+    final down = TestSession();
+    down.rpc.stubError('ShareService', 'SyncShare', const ConnectError('unavailable', 'down'));
+    await pumpShare(tester, down, status(sharing: true));
+    await tester.tap(find.byKey(const ValueKey('dash.share.sync')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text(t('share.err_unreachable')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmount(tester);
+  });
+
   testWidgets('pairing sends the address and code; unpair asks first', (tester) async {
     final s = TestSession();
     s.rpc.stubJson('ShareService', 'GetShareStatus', {'status': {'paired': false}});

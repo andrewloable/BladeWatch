@@ -1,5 +1,6 @@
 package net.bladewatch.app.share
 
+import java.util.concurrent.atomic.AtomicBoolean
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -16,8 +17,12 @@ import org.json.JSONObject
  * as soon as the car is back online. A server that answers 401 (car revoked) or 404 (share gone) ends
  * the share here too.
  *
- * Network calls happen on the caller's thread under this object's lock: the sampler thread and the
- * StartShare/StopShare RPC threads serialise, which is the point.
+ * Nothing here blocks anything else (BladeWatch-1ux8.16): no network call is made while this object's
+ * monitor is held, so [snapshot], [toJson] and the trip's own threads never wait behind a slow
+ * request. The sampler calls [tickAsync], which hands the upload to [background] (one dedicated
+ * thread in the car) and returns at once; [stop] only marks the share gone and queues the delete.
+ * [ioLock] serialises uploads and deletes, [startLock] serialises Start, and an upload that finishes
+ * after its share was stopped or replaced is discarded.
  */
 class TripShareManager(
     private val settings: ShareSettings,
@@ -28,6 +33,8 @@ class TripShareManager(
     private val now: () -> Long = System::currentTimeMillis,
     /** Called after the persisted state changed (saves the manual trip state). */
     private val persist: () -> Unit = {},
+    /** Runs network work off the caller's thread. The default runs it inline (tests). */
+    private val background: (Runnable) -> Unit = Runnable::run,
 ) : ShareController {
 
     private var shareId: String? = null
@@ -39,15 +46,29 @@ class TripShareManager(
     private var backoffMs = 0L
     private val pendingDeletes = LinkedHashSet<String>()
 
-    @Synchronized
-    override fun start(): ShareController.StartResult {
-        shareUrl?.let { return ShareController.StartResult(it, null) }
-        val tripStart = manualTripStartMs() ?: return ShareController.StartResult(null, "no_manual_trip")
-        val base = settings.serverUrl
-        val token = settings.token
-        if (base == null || token == null) return ShareController.StartResult(null, "not_paired")
-        return try {
-            val created = client.createShare(base, token, tripStart)
+    /** Held for the length of an upload or a delete round: one at a time. Never taken while holding `this`. */
+    private val ioLock = Any()
+
+    /** Held for the length of a Start, so two taps make one share. Never taken while holding `this`. */
+    private val startLock = Any()
+    private val inFlight = AtomicBoolean(false)
+
+    override fun start(): ShareController.StartResult = synchronized(startLock) {
+        val (tripStart, base, token) = synchronized(this) {
+            shareUrl?.let { return ShareController.StartResult(it, null) }
+            val ts = manualTripStartMs() ?: return ShareController.StartResult(null, "no_manual_trip")
+            val b = settings.serverUrl
+            val t = settings.token
+            if (b == null || t == null) return ShareController.StartResult(null, "not_paired")
+            Triple(ts, b, t)
+        }
+        val created = try {
+            client.createShare(base, token, tripStart) // no lock held
+        } catch (e: ShareServerException) {
+            synchronized(this) { lastError = e.code }
+            return ShareController.StartResult(null, e.code)
+        }
+        synchronized(this) {
             shareId = created.id
             shareUrl = created.url
             lastAckedSeq = 0
@@ -55,72 +76,185 @@ class TripShareManager(
             lastError = ""
             nextAttemptMs = 0
             backoffMs = 0
-            persist()
-            ShareController.StartResult(created.url, null)
-        } catch (e: ShareServerException) {
-            lastError = e.code
-            ShareController.StartResult(null, e.code)
         }
+        persist()
+        ShareController.StartResult(created.url, null)
     }
 
-    @Synchronized
+    /** Ends the share here at once; the delete on the server is queued and never waited for. */
     override fun stop() {
-        val id = shareId ?: return
-        clearShare()
-        pendingDeletes.add(id)
-        flushDeletes()
+        synchronized(this) {
+            val id = shareId ?: return
+            clearShare()
+            pendingDeletes.add(id)
+        }
         persist()
+        background {
+            synchronized(ioLock) { flushDeletes() }
+            persist()
+        }
     }
 
     @Synchronized
     override fun snapshot() = ShareController.Snapshot(shareUrl != null, shareUrl.orEmpty(), lastUploadMs, lastError)
 
     /** The manual trip ended (Stop Trip, or its 7-day auto-stop): the link ends with it. */
-    @Synchronized
     fun onTripEnded() {
         stop()
     }
 
-    /** Upload what is pending; retry deletes. Call every few seconds while a manual trip is open. */
-    @Synchronized
-    fun tick() {
-        if (pendingDeletes.isNotEmpty()) flushDeletes()
-        val id = shareId ?: return
-        val t = now()
-        if (t < nextAttemptMs) return
-        val base = settings.serverUrl
-        val token = settings.token
-        if (base == null || token == null) {
-            clearShare()
-            persist()
-            return
+    /**
+     * What the trip sampler calls every few seconds: starts one [tick] on [background] unless one is
+     * already running, and returns at once. The sampler never waits for the network.
+     */
+    fun tickAsync() {
+        if (!inFlight.compareAndSet(false, true)) return
+        background {
+            try {
+                tick()
+            } finally {
+                inFlight.set(false)
+            }
         }
+    }
+
+    /** Upload what is pending; retry deletes. Blocks the caller for the network: use [tickAsync]. */
+    fun tick() {
+        synchronized(ioLock) {
+            flushDeletes()
+            upload(force = false)
+        }
+    }
+
+    /**
+     * Sync now (BladeWatch-1ux8.17): upload everything the server has not acknowledged right away,
+     * ignoring the 10 s interval and the retry delay. Blocks only the caller (an RPC thread), and
+     * waits its turn behind an upload already in flight. Nothing waiting is a success.
+     */
+    override fun syncNow(): ShareController.SyncResult {
+        var error = ""
+        synchronized(ioLock) {
+            flushDeletes()
+            error = upload(force = true)
+        }
+        return ShareController.SyncResult(error.isEmpty(), error)
+    }
+
+    private class Upload(val id: String, val base: String, val token: String, val pending: List<TripTrack.Point>)
+
+    /**
+     * One upload round: "" when it succeeded or there was nothing due, otherwise the error code of
+     * the attempt. [force] (Sync now) skips the interval and the retry delay.
+     */
+    private fun upload(force: Boolean): String {
+        var code = ""
+        var unpaired = false
+        val u = synchronized(this) {
+            val id = shareId
+            val t = now()
+            val base = settings.serverUrl
+            val token = settings.token
+            when {
+                id == null -> {
+                    code = "no_share"
+                    null
+                }
+                !force && t < nextAttemptMs -> null
+                base == null || token == null -> {
+                    clearShare()
+                    unpaired = true
+                    code = "not_paired"
+                    null
+                }
+                else -> {
+                    val pending = track.since(lastAckedSeq)
+                    when {
+                        pending.isEmpty() -> {
+                            // Nothing new (a parked car adds no points) sends nothing: no heartbeat.
+                            // A manual sync with nothing waiting means everything is delivered.
+                            if (force) {
+                                lastError = ""
+                                backoffMs = 0
+                                nextAttemptMs = 0
+                            }
+                            null
+                        }
+                        !force && t - lastUploadMs < UPLOAD_INTERVAL_MS -> null
+                        else -> Upload(id, base, token, pending)
+                    }
+                }
+            }
+        }
+        if (unpaired) persist()
+        if (u == null) return code
+        var pending = u.pending
         try {
-            var pending = track.since(lastAckedSeq)
-            // Nothing new (a parked car adds no points) sends nothing: no heartbeat.
-            if (pending.isEmpty() || t - lastUploadMs < UPLOAD_INTERVAL_MS) return
             do {
                 val batch = pending.take(ShareServerClient.MAX_BATCH)
                 val speed = (batch.lastOrNull() ?: pending.lastOrNull())?.speedKmh ?: 0.0
-                val acked = client.postPoints(base, token, id, batch.map { SharePoint(it.seq, it.tMs, it.lat, it.lon, it.speedKmh) },
-                    track.distanceKm, speed)
-                lastAckedSeq = maxOf(lastAckedSeq, acked, batch.lastOrNull()?.seq ?: 0L)
-                lastUploadMs = now()
+                val acked = client.postPoints(u.base, u.token, u.id, batch.map { SharePoint(it.seq, it.tMs, it.lat, it.lon, it.speedKmh) },
+                    track.distanceKm, speed) // no lock held
+                val current = synchronized(this) {
+                    if (shareId != u.id) {
+                        false // stopped or replaced while the request was out: its result is void
+                    } else {
+                        lastAckedSeq = maxOf(lastAckedSeq, acked, batch.lastOrNull()?.seq ?: 0L)
+                        lastUploadMs = now()
+                        true
+                    }
+                }
+                if (!current) return "no_share"
                 pending = pending.drop(batch.size)
             } while (pending.isNotEmpty())
-            lastError = ""
-            backoffMs = 0
-            nextAttemptMs = 0
+            synchronized(this) {
+                if (shareId != u.id) return "no_share"
+                lastError = ""
+                backoffMs = 0
+                nextAttemptMs = 0
+            }
             persist()
+            return ""
         } catch (e: ShareServerException) {
-            lastError = e.code
-            if (e.code == "unauthorized" || e.code == "not_found") {
-                // Revoked, or ended on the server (the owner pressed End, or the janitor): over.
-                clearShare()
-                persist()
+            var ended = false
+            synchronized(this) {
+                if (shareId != u.id) return "no_share"
+                lastError = e.code
+                if (e.code == "unauthorized" || e.code == "not_found") {
+                    // Revoked, or ended on the server (the owner pressed End, or the janitor): over.
+                    clearShare()
+                    ended = true
+                } else {
+                    backoffMs = if (backoffMs == 0L) MIN_BACKOFF_MS else minOf(backoffMs * 2, MAX_BACKOFF_MS)
+                    nextAttemptMs = now() + backoffMs
+                }
+            }
+            if (ended) persist()
+            return e.code
+        }
+    }
+
+    /** Must run under [ioLock], never under `this`: takes the lock only to read and update the set. */
+    private fun flushDeletes() {
+        var base: String? = null
+        var token: String? = null
+        val ids = synchronized(this) {
+            base = settings.serverUrl
+            token = settings.token
+            if (base == null || token == null) {
+                pendingDeletes.clear() // unpaired: the server's janitor removes what is left
+                emptyList()
             } else {
-                backoffMs = if (backoffMs == 0L) MIN_BACKOFF_MS else minOf(backoffMs * 2, MAX_BACKOFF_MS)
-                nextAttemptMs = now() + backoffMs
+                pendingDeletes.toList()
+            }
+        }
+        val b = base ?: return
+        val t = token ?: return
+        for (id in ids) {
+            try {
+                client.deleteShare(b, t, id) // no lock held
+                synchronized(this) { pendingDeletes.remove(id) }
+            } catch (e: ShareServerException) {
+                if (e.code == "not_found" || e.code == "unauthorized") synchronized(this) { pendingDeletes.remove(id) } else return
             }
         }
     }
@@ -129,25 +263,6 @@ class TripShareManager(
         shareId = null
         shareUrl = null
         lastAckedSeq = 0
-    }
-
-    private fun flushDeletes() {
-        val base = settings.serverUrl
-        val token = settings.token
-        if (base == null || token == null) {
-            pendingDeletes.clear() // unpaired: the server's janitor removes what is left
-            return
-        }
-        val it = pendingDeletes.iterator()
-        while (it.hasNext()) {
-            val id = it.next()
-            try {
-                client.deleteShare(base, token, id)
-                it.remove()
-            } catch (e: ShareServerException) {
-                if (e.code == "not_found" || e.code == "unauthorized") it.remove() else return
-            }
-        }
     }
 
     /** The state to keep with the open manual trip (TripAnalyticsManager's extras, key "share"). */

@@ -247,7 +247,12 @@ class _ManualTripCardState extends State<_ManualTripCard> {
 
   Future<void> _showLink(String url) => showDialog<void>(
     context: context,
-    builder: (context) => _ShareLinkDialog(url: url, l10n: widget.l10n, onStop: widget.controller.stopShare),
+    builder: (context) => _ShareLinkDialog(
+      url: url,
+      l10n: widget.l10n,
+      onStop: widget.controller.stopShare,
+      onSync: widget.controller.syncShare,
+    ),
   );
 
   /// `H:MM:SS` since [startMs], never negative (the car's clock may differ from the head unit's).
@@ -356,12 +361,38 @@ class _ManualTripCardState extends State<_ManualTripCard> {
 
 /// The running share's link (BladeWatch-1ux8.8): a QR to scan with a phone, the link itself, and
 /// Stop sharing. The privacy note says who can see what.
-class _ShareLinkDialog extends StatelessWidget {
+class _ShareLinkDialog extends StatefulWidget {
   final String url;
   final AppLocalizations l10n;
   final Future<void> Function() onStop;
 
-  const _ShareLinkDialog({required this.url, required this.l10n, required this.onStop});
+  /// Sync now: null when the car uploaded everything, otherwise a ShareService error code.
+  final Future<String?> Function() onSync;
+
+  const _ShareLinkDialog({required this.url, required this.l10n, required this.onStop, required this.onSync});
+
+  @override
+  State<_ShareLinkDialog> createState() => _ShareLinkDialogState();
+}
+
+class _ShareLinkDialogState extends State<_ShareLinkDialog> {
+  bool _syncing = false;
+
+  String get url => widget.url;
+  AppLocalizations get l10n => widget.l10n;
+
+  Future<void> _sync() async {
+    setState(() => _syncing = true);
+    final error = await widget.onSync();
+    if (!mounted) return;
+    setState(() => _syncing = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        key: const ValueKey('dashboard.share.syncResult'),
+        content: Text(error == null ? l10n.share_synced : shareErrorText(l10n, error)),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -402,9 +433,14 @@ class _ShareLinkDialog extends StatelessWidget {
           child: Text(l10n.share_copy),
         ),
         TextButton(
+          key: const ValueKey('dashboard.share.sync'),
+          onPressed: _syncing ? null : _sync,
+          child: Text(l10n.share_sync_now),
+        ),
+        TextButton(
           key: const ValueKey('dashboard.share.stop'),
           onPressed: () async {
-            await onStop();
+            await widget.onStop();
             if (context.mounted) Navigator.pop(context);
           },
           child: Text(l10n.share_stop),

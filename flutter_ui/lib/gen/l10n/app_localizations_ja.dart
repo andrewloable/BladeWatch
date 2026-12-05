@@ -3115,6 +3115,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get share_copied => 'リンクをコピーしました';
 
   @override
+  String get share_sync_now => '今すぐ同期';
+
+  @override
+  String get share_synced => '位置情報を送信しました';
+
+  @override
   String get trips_delete_tooltip => '走行を削除';
 
   @override

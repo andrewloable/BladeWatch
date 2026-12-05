@@ -3195,6 +3195,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String get share_copied => 'คัดลอกลิงก์แล้ว';
 
   @override
+  String get share_sync_now => 'ซิงค์ตอนนี้';
+
+  @override
+  String get share_synced => 'ส่งข้อมูลตำแหน่งแล้ว';
+
+  @override
   String get trips_delete_tooltip => 'ลบการเดินทาง';
 
   @override

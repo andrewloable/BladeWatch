@@ -31,6 +31,8 @@ abstract class ShareServiceBase extends $pb.GeneratedService {
       $pb.ServerContext ctx, $0.StartShareRequest request);
   $async.Future<$0.StopShareResponse> stopShare(
       $pb.ServerContext ctx, $0.StopShareRequest request);
+  $async.Future<$0.SyncShareResponse> syncShare(
+      $pb.ServerContext ctx, $0.SyncShareRequest request);
 
   $pb.GeneratedMessage createRequest($core.String methodName) {
     switch (methodName) {
@@ -44,6 +46,8 @@ abstract class ShareServiceBase extends $pb.GeneratedService {
         return $0.StartShareRequest();
       case 'StopShare':
         return $0.StopShareRequest();
+      case 'SyncShare':
+        return $0.SyncShareRequest();
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }
@@ -62,6 +66,8 @@ abstract class ShareServiceBase extends $pb.GeneratedService {
         return startShare(ctx, request as $0.StartShareRequest);
       case 'StopShare':
         return stopShare(ctx, request as $0.StopShareRequest);
+      case 'SyncShare':
+        return syncShare(ctx, request as $0.SyncShareRequest);
       default:
         throw $core.ArgumentError('Unknown method: $methodName');
     }

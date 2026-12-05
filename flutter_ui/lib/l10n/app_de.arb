@@ -1205,6 +1205,8 @@
   "share_stop": "Teilen beenden",
   "share_copy": "Link kopieren",
   "share_copied": "Link kopiert",
+  "share_sync_now": "Jetzt synchronisieren",
+  "share_synced": "Standortdaten gesendet",
   "trips_delete_tooltip": "Fahrt löschen",
   "trips_delete_confirm": "Diese Fahrt löschen? Strecke und Statistik werden vom Auto entfernt. Das lässt sich nicht rückgängig machen.",
   "trips_delete_failed": "Die Fahrt konnte nicht gelöscht werden"

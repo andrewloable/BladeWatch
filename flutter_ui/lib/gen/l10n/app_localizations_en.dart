@@ -3190,6 +3190,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get share_copied => 'Link copied';
 
   @override
+  String get share_sync_now => 'Sync now';
+
+  @override
+  String get share_synced => 'Location data sent';
+
+  @override
   String get trips_delete_tooltip => 'Delete trip';
 
   @override

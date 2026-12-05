@@ -1204,6 +1204,8 @@
   "share_stop": "Dừng chia sẻ",
   "share_copy": "Sao chép liên kết",
   "share_copied": "Đã sao chép liên kết",
+  "share_sync_now": "Đồng bộ ngay",
+  "share_synced": "Đã gửi dữ liệu vị trí",
   "trips_delete_tooltip": "Xóa chuyến đi",
   "trips_delete_confirm": "Xóa chuyến đi này? Lộ trình và thống kê sẽ bị xóa khỏi xe. Không thể hoàn tác.",
   "trips_delete_failed": "Không thể xóa chuyến đi"

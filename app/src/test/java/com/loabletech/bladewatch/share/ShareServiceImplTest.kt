@@ -26,6 +26,9 @@ class ShareServiceImplTest {
     class FakeController : ShareController {
         var stops = 0
         var active = false
+        var sync = ShareController.SyncResult(true, "")
+        var syncs = 0
+        override fun syncNow() = sync.also { syncs++ }
         override fun start() = ShareController.StartResult("https://share.example.com/s/x", null).also { active = true }
         override fun stop() { stops++; active = false }
         override fun snapshot() = ShareController.Snapshot(active, if (active) "https://share.example.com/s/x" else "", 0, "")
@@ -101,5 +104,27 @@ class ShareServiceImplTest {
         settings.save("https://share.example.com", "tok")
         controller = null
         assertEquals("no_manual_trip", body(service.start()).getString("error"))
+    }
+
+    @Test
+    fun `sync needs a pairing, then reports what the engine says`() {
+        controller = FakeController()
+        assertEquals("not_paired", body(service.sync()).getString("error"))
+        settings.save(base, "tok")
+        val ok = body(service.sync())
+        assertTrue(ok.getBoolean("success"))
+        assertEquals("", ok.getString("error"))
+        controller!!.sync = ShareController.SyncResult(false, "unreachable")
+        val bad = body(service.sync())
+        assertFalse(bad.getBoolean("success"))
+        assertEquals("unreachable", bad.getString("error"))
+        assertEquals(2, controller!!.syncs)
+    }
+
+    @Test
+    fun `sync without a share engine has no share`() {
+        settings.save(base, "tok")
+        controller = null
+        assertEquals("no_share", body(service.sync()).getString("error"))
     }
 }

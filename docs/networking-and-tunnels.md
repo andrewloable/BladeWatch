@@ -545,7 +545,19 @@ Offline it backs off (5 s to 60 s) and loses nothing (the server ignores a seq i
 stays on through an outage, and the points recorded meanwhile arrive, with their own times, once the
 car is back online (at most 60 s later). Only the share server's own JSON answer ends a share (401
 `unauthorized`, 404 `not_found`); the same status from a captive portal, a proxy or an error page,
-and a 200 without `lastSeq`, are retried like an outage (BladeWatch-1ux8.13).
+and a 200 without `lastSeq`, are retried like an outage (BladeWatch-1ux8.13). The share never blocks
+the car (BladeWatch-1ux8.16): every upload and delete runs on one dedicated daemon thread
+(`share-upload`) and no network call is made while `TripShareManager`'s lock is held, so a hanging
+server (10 s timeouts) delays only the share itself, never the trip sampler, the status read, or Stop
+Share, which returns at once and queues the delete. A request that finishes after its share was
+stopped is discarded.
+
+**Sync now** (BladeWatch-1ux8.17): `ShareService.SyncShare`, a button in the in-car share dialog and in
+the companion's share controls, makes the car upload everything the server has not acknowledged at
+once, ignoring the 10 s interval and the retry delay. It answers success (nothing waiting counts) or
+the error code of that attempt (`unreachable`, `server_error`, `unauthorized`/`not_found` when the
+server ended the share, `no_share`, `not_paired`). It blocks only its own RPC call, and waits its turn
+behind an upload already in flight.
 Stop sharing, Stop Trip, the 7-day auto-stop and unpairing all delete the share; a delete that fails
 is retried until it lands. One link per trip: sharing again makes a new one.
 

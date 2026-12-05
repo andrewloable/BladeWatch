@@ -1,4 +1,4 @@
-import 'package:bladewatch_rpc/gen/bladewatch/v1/share.pb.dart' show StartShareRequest, StopShareRequest;
+import 'package:bladewatch_rpc/gen/bladewatch/v1/share.pb.dart' show StartShareRequest, StopShareRequest, SyncShareRequest;
 import 'package:bladewatch_rpc/rpc/services/share_service_client.dart';
 import 'package:flutter/foundation.dart';
 
@@ -171,6 +171,25 @@ class DashboardController extends ChangeNotifier with DisposedSafeNotifier {
       return r.success ? (url: r.url, error: null) : (url: null, error: r.error.isEmpty ? 'server_error' : r.error);
     } catch (_) {
       return (url: null, error: 'unreachable');
+    } finally {
+      _shareBusy = false;
+      notifyListeners();
+    }
+  }
+
+  /// Sync now (BladeWatch-1ux8.17): the car uploads everything pending at once. Null when it
+  /// worked (or there was nothing waiting), otherwise a ShareService error code.
+  Future<String?> syncShare() async {
+    final service = _shareService;
+    if (service == null || _shareBusy) return 'server_error';
+    _shareBusy = true;
+    notifyListeners();
+    try {
+      final r = await service.syncShare(SyncShareRequest());
+      await _refreshActiveTrip();
+      return r.success ? null : (r.error.isEmpty ? 'server_error' : r.error);
+    } catch (_) {
+      return 'unreachable';
     } finally {
       _shareBusy = false;
       notifyListeners();

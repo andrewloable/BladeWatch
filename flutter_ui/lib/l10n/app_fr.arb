@@ -1204,6 +1204,8 @@
   "share_stop": "Arrêter le partage",
   "share_copy": "Copier le lien",
   "share_copied": "Lien copié",
+  "share_sync_now": "Synchroniser maintenant",
+  "share_synced": "Données de position envoyées",
   "trips_delete_tooltip": "Supprimer le trajet",
   "trips_delete_confirm": "Supprimer ce trajet ? Son parcours et ses statistiques sont effacés de la voiture. Action irréversible.",
   "trips_delete_failed": "Impossible de supprimer le trajet"

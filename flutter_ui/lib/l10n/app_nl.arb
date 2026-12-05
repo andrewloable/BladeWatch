@@ -1204,6 +1204,8 @@
   "share_stop": "Stoppen met delen",
   "share_copy": "Link kopiëren",
   "share_copied": "Link gekopieerd",
+  "share_sync_now": "Nu synchroniseren",
+  "share_synced": "Locatiegegevens verzonden",
   "trips_delete_tooltip": "Rit verwijderen",
   "trips_delete_confirm": "Deze rit verwijderen? De route en statistieken worden van de auto gewist. Dit kan niet ongedaan worden gemaakt.",
   "trips_delete_failed": "Kan de rit niet verwijderen"

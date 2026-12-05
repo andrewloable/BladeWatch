@@ -16,6 +16,7 @@ service ShareService {
   rpc UnpairShareServer(UnpairShareServerRequest) returns (UnpairShareServerResponse);
   rpc StartShare(StartShareRequest) returns (StartShareResponse);
   rpc StopShare(StopShareRequest) returns (StopShareResponse);
+  rpc SyncShare(SyncShareRequest) returns (SyncShareResponse);
 }
 
 message ShareStatus {
@@ -73,4 +74,16 @@ message StopShareRequest {}
 
 message StopShareResponse {
   ShareStatus status = 1;
+}
+
+// Sync now (BladeWatch-1ux8.17): upload every point the server has not acknowledged right away,
+// without waiting for the 10 s interval or the retry delay.
+message SyncShareRequest {}
+
+// error codes: "not_paired", "no_share" (no share is running), "unauthorized" and "not_found" (the
+// server ended the share: it stops), "unreachable", "server_error". Nothing waiting is a success.
+message SyncShareResponse {
+  bool success = 1;
+  string error = 2;
+  ShareStatus status = 3;
 }

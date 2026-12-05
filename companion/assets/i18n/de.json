@@ -1804,6 +1804,8 @@
     "privacy": "Wer diesen Link hat, sieht die Live-Position des Autos, bis Sie das Teilen beenden oder die Fahrt beenden.",
     "stop": "Teilen beenden",
     "copy": "Link kopieren",
-    "copied": "Link kopiert"
+    "copied": "Link kopiert",
+    "sync": "Jetzt synchronisieren",
+    "synced": "Standortdaten gesendet"
   }
 }

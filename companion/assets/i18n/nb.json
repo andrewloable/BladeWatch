@@ -1804,6 +1804,8 @@
     "privacy": "Alle med denne lenken ser bilens posisjon til du stopper delingen eller avslutter turen.",
     "stop": "Stopp deling",
     "copy": "Kopier lenke",
-    "copied": "Lenke kopiert"
+    "copied": "Lenke kopiert",
+    "sync": "Synkroniser nå",
+    "synced": "Posisjonsdata sendt"
   }
 }

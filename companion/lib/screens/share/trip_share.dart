@@ -250,6 +250,22 @@ class _ManualTripShareState extends State<ManualTripShare> {
     say(messenger, tr('share.copied'));
   }
 
+  /// Sync now (BladeWatch-1ux8.17): the car uploads everything pending at once.
+  Future<void> _sync() async {
+    final tr = context.tr;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      final r = await _client.syncShare(SyncShareRequest());
+      await widget.onChanged();
+      say(messenger, r.success ? tr('share.synced') : shareErrorText(tr, r.error));
+    } catch (_) {
+      say(messenger, shareErrorText(tr, 'unreachable'));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _stop() async {
     setState(() => _busy = true);
     try {
@@ -277,6 +293,8 @@ class _ManualTripShareState extends State<ManualTripShare> {
       if (sharing) ...[
         const SizedBox(height: 6),
         Text(tr('share.privacy'), key: const ValueKey('dash.share.privacy')),
+        const SizedBox(height: 6),
+        OutlinedButton(key: const ValueKey('dash.share.sync'), onPressed: _busy ? null : _sync, child: Text(tr('share.sync'))),
         const SizedBox(height: 6),
         Row(children: [
           Expanded(child: OutlinedButton(key: const ValueKey('dash.share.copy'), onPressed: _copy, child: Text(tr('share.copy')))),

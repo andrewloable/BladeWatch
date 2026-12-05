@@ -2,6 +2,9 @@ package net.bladewatch.app.share
 
 import java.io.File
 import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import net.bladewatch.app.config.SecretConfigStore
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -18,7 +21,7 @@ class TripShareManagerTest {
     private var now = t0
 
     /** A fake share server holding what it was sent. */
-    class FakeServer : ShareServerClient() {
+    open class FakeServer : ShareServerClient() {
         val stored = sortedMapOf<Long, SharePoint>()
         var failNext = 0
         var code = "unreachable"
@@ -41,6 +44,28 @@ class TripShareManagerTest {
             return stored.lastKey() ?: 0L
         }
         override fun deleteShare(serverUrl: String, token: String, id: String) { maybeFail(); deleted.add(id) }
+    }
+
+    /** A server whose calls hang until [release] opens, to prove nothing else waits for them. */
+    class BlockingServer : FakeServer() {
+        val postEntered = CountDownLatch(1)
+        val createEntered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        var blockCreate = false
+        var blockPost = false
+        var blockDelete = false
+        override fun createShare(serverUrl: String, token: String, tripStartedAt: Long): Created {
+            if (blockCreate) { createEntered.countDown(); release.await(10, TimeUnit.SECONDS) }
+            return super.createShare(serverUrl, token, tripStartedAt)
+        }
+        override fun postPoints(serverUrl: String, token: String, id: String, points: List<SharePoint>, distanceKm: Double, speedKmh: Double): Long {
+            if (blockPost) { postEntered.countDown(); release.await(10, TimeUnit.SECONDS) }
+            return super.postPoints(serverUrl, token, id, points, distanceKm, speedKmh)
+        }
+        override fun deleteShare(serverUrl: String, token: String, id: String) {
+            if (blockDelete) release.await(10, TimeUnit.SECONDS)
+            super.deleteShare(serverUrl, token, id)
+        }
     }
 
     private lateinit var settings: ShareSettings
@@ -231,5 +256,169 @@ class TripShareManagerTest {
         assertFalse(m.snapshot().active)
         m.restore(JSONObject().put("id", JSONObject.NULL))
         assertNull(m.snapshot().url.takeIf { it.isNotEmpty() })
+    }
+
+    // ---- BladeWatch-1ux8.16: the network never blocks anything else ----
+
+    private fun within(seconds: Long, block: () -> Unit): Boolean {
+        val done = CountDownLatch(1)
+        Thread { block(); done.countDown() }.start()
+        return done.await(seconds, TimeUnit.SECONDS)
+    }
+
+    @Test
+    fun `status reads do not wait for an upload in flight`() {
+        val slow = BlockingServer().also { it.blockPost = true }
+        val mm = TripShareManager(settings, slow, track, { tripStart }, { now }, {})
+        mm.start()
+        drive(2)
+        val uploader = Thread { mm.tick() }.also { it.start() }
+        assertTrue("the upload is stuck in the network", slow.postEntered.await(5, TimeUnit.SECONDS))
+        assertTrue("snapshot/toJson waited for the network", within(2) { mm.snapshot(); mm.toJson() })
+        slow.release.countDown()
+        uploader.join(5_000)
+        assertEquals(2L, mm.toJson().getLong("ackedSeq"))
+    }
+
+    @Test
+    fun `the sampler's tickAsync returns at once while the network hangs`() {
+        val slow = BlockingServer().also { it.blockPost = true }
+        val ex = Executors.newSingleThreadExecutor()
+        val mm = TripShareManager(settings, slow, track, { tripStart }, { now }, {}, ex::execute)
+        mm.start()
+        drive(2)
+        assertTrue("tickAsync waited for the network", within(2) { mm.tickAsync() })
+        assertTrue("the upload really is in flight", slow.postEntered.await(5, TimeUnit.SECONDS))
+        assertTrue("a second tickAsync waited", within(2) { mm.tickAsync() })
+        slow.release.countDown()
+        ex.shutdown()
+        assertTrue(ex.awaitTermination(5, TimeUnit.SECONDS))
+        assertEquals(listOf(1L, 2L), slow.stored.keys.toList())
+    }
+
+    @Test
+    fun `stop returns at once and the delete happens in the background`() {
+        val slow = BlockingServer().also { it.blockDelete = true }
+        val ex = Executors.newSingleThreadExecutor()
+        val mm = TripShareManager(settings, slow, track, { tripStart }, { now }, {}, ex::execute)
+        mm.start()
+        assertTrue("stop waited for the delete", within(2) { mm.stop() })
+        assertFalse(mm.snapshot().active)
+        assertTrue("not deleted yet: the server is still hanging", slow.deleted.isEmpty())
+        slow.release.countDown()
+        ex.shutdown()
+        assertTrue(ex.awaitTermination(5, TimeUnit.SECONDS))
+        assertEquals(listOf("id1"), slow.deleted)
+    }
+
+    @Test
+    fun `a stop during an upload voids its result`() {
+        val slow = BlockingServer().also { it.blockPost = true }
+        val ex = Executors.newSingleThreadExecutor()
+        val mm = TripShareManager(settings, slow, track, { tripStart }, { now }, {}, ex::execute)
+        mm.start()
+        drive(2)
+        val uploader = Thread { mm.tick() }.also { it.start() }
+        assertTrue(slow.postEntered.await(5, TimeUnit.SECONDS))
+        assertTrue("stop waited for the upload", within(2) { mm.stop() })
+        slow.release.countDown()
+        uploader.join(5_000)
+        ex.shutdown()
+        assertTrue(ex.awaitTermination(5, TimeUnit.SECONDS))
+        assertFalse("the finished upload must not revive the share", mm.snapshot().active)
+        assertEquals(0L, mm.toJson().getLong("ackedSeq"))
+        assertEquals(0L, mm.snapshot().lastUploadMs)
+        assertEquals("the share is still deleted on the server", listOf("id1"), slow.deleted)
+    }
+
+    @Test
+    fun `two starts at once make one share, and status is free while Start waits for the server`() {
+        val slow = BlockingServer().also { it.blockCreate = true }
+        val mm = TripShareManager(settings, slow, track, { tripStart }, { now }, {})
+        val urls = java.util.Collections.synchronizedList(ArrayList<String?>())
+        val a = Thread { urls.add(mm.start().url) }.also { it.start() }
+        assertTrue(slow.createEntered.await(5, TimeUnit.SECONDS))
+        val b = Thread { urls.add(mm.start().url) }.also { it.start() }
+        assertTrue("snapshot waited for Start's network call", within(2) { mm.snapshot() })
+        slow.release.countDown()
+        a.join(5_000); b.join(5_000)
+        assertEquals(1, slow.created)
+        assertEquals(2, urls.size)
+        assertEquals(urls[0], urls[1])
+    }
+
+    // ---- BladeWatch-1ux8.17: Sync now ----
+
+    @Test
+    fun `sync now uploads at once, ignoring the 10 s interval`() {
+        m.start()
+        drive(1)
+        m.tick()
+        drive(1, from = 1)
+        now += 1_000 // far inside the 10 s interval: tick() would wait
+        m.tick()
+        assertEquals(1L, server.stored.lastKey())
+        val r = m.syncNow()
+        assertTrue(r.success)
+        assertEquals(2L, server.stored.lastKey())
+    }
+
+    @Test
+    fun `sync now ignores the retry delay`() {
+        m.start()
+        drive(3)
+        server.failNext = 1
+        m.tick()
+        assertEquals("unreachable", m.snapshot().lastError)
+        now += 1_000 // inside the 5 s backoff
+        val r = m.syncNow()
+        assertTrue(r.success)
+        assertEquals((1L..3L).toList(), server.stored.keys.toList())
+        assertEquals("", m.snapshot().lastError)
+    }
+
+    @Test
+    fun `sync now with nothing waiting is a success and makes no request`() {
+        m.start()
+        drive(2)
+        m.tick()
+        val calls = server.calls
+        val r = m.syncNow()
+        assertTrue(r.success)
+        assertEquals(calls, server.calls)
+    }
+
+    @Test
+    fun `sync now says why it failed and keeps the share`() {
+        assertEquals("no_share", m.syncNow().error)
+        m.start()
+        drive(2)
+        server.failNext = 1
+        val r = m.syncNow()
+        assertFalse(r.success)
+        assertEquals("unreachable", r.error)
+        assertTrue(m.snapshot().active)
+        assertTrue(m.syncNow().success)
+        assertEquals(listOf(1L, 2L), server.stored.keys.toList())
+    }
+
+    @Test
+    fun `sync now on a share the server ended stops it and reports not_found`() {
+        m.start()
+        drive(2)
+        server.failNext = 1
+        server.code = "not_found"
+        val r = m.syncNow()
+        assertEquals("not_found", r.error)
+        assertFalse(m.snapshot().active)
+    }
+
+    @Test
+    fun `sync now on an unpaired car ends the share and reports not_paired`() {
+        m.start()
+        drive(1)
+        settings.clear()
+        assertEquals("not_paired", m.syncNow().error)
+        assertFalse(m.snapshot().active)
     }
 }

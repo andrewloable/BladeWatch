@@ -3118,6 +3118,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get share_copied => '링크를 복사했습니다';
 
   @override
+  String get share_sync_now => '지금 동기화';
+
+  @override
+  String get share_synced => '위치 데이터를 전송했습니다';
+
+  @override
   String get trips_delete_tooltip => '주행 삭제';
 
   @override

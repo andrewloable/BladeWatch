@@ -3212,6 +3212,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get share_copied => 'Bağlantı kopyalandı';
 
   @override
+  String get share_sync_now => 'Şimdi eşitle';
+
+  @override
+  String get share_synced => 'Konum verileri gönderildi';
+
+  @override
   String get trips_delete_tooltip => 'Yolculuğu sil';
 
   @override

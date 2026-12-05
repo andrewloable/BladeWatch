@@ -1804,6 +1804,8 @@
     "privacy": "Toute personne ayant ce lien voit la position de la voiture en direct jusqu’à l’arrêt du partage ou la fin du trajet.",
     "stop": "Arrêter le partage",
     "copy": "Copier le lien",
-    "copied": "Lien copié"
+    "copied": "Lien copié",
+    "sync": "Synchroniser maintenant",
+    "synced": "Données de position envoyées"
   }
 }

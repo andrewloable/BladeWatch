@@ -3200,6 +3200,12 @@ class AppLocalizationsNb extends AppLocalizations {
   String get share_copied => 'Lenke kopiert';
 
   @override
+  String get share_sync_now => 'Synkroniser nå';
+
+  @override
+  String get share_synced => 'Posisjonsdata sendt';
+
+  @override
   String get trips_delete_tooltip => 'Slett tur';
 
   @override

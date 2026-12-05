@@ -1204,6 +1204,8 @@
   "share_stop": "停止分享",
   "share_copy": "複製連結",
   "share_copied": "已複製連結",
+  "share_sync_now": "立即同步",
+  "share_synced": "位置資料已傳送",
   "trips_delete_tooltip": "刪除行程",
   "trips_delete_confirm": "刪除此行程？其路線和統計資料將從車輛中刪除，且無法復原。",
   "trips_delete_failed": "無法刪除行程"

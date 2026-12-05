@@ -1804,6 +1804,8 @@
     "privacy": "Bu bağlantıya sahip olan herkes, paylaşımı durdurana veya yolculuğu bitirene kadar aracın canlı konumunu görür.",
     "stop": "Paylaşımı durdur",
     "copy": "Bağlantıyı kopyala",
-    "copied": "Bağlantı kopyalandı"
+    "copied": "Bağlantı kopyalandı",
+    "sync": "Şimdi eşitle",
+    "synced": "Konum verileri gönderildi"
   }
 }

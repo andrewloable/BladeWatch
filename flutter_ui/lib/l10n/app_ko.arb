@@ -1204,6 +1204,8 @@
   "share_stop": "공유 중지",
   "share_copy": "링크 복사",
   "share_copied": "링크를 복사했습니다",
+  "share_sync_now": "지금 동기화",
+  "share_synced": "위치 데이터를 전송했습니다",
   "trips_delete_tooltip": "주행 삭제",
   "trips_delete_confirm": "이 주행을 삭제할까요? 경로와 통계가 차량에서 삭제됩니다. 되돌릴 수 없습니다.",
   "trips_delete_failed": "주행을 삭제할 수 없습니다"

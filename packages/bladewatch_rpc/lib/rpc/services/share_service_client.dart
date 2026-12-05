@@ -43,4 +43,11 @@ class ShareServiceClient {
         request,
         (json) => StopShareResponse()..mergeFromProto3Json(json ?? const {}, ignoreUnknownFields: true),
       );
+
+  Future<SyncShareResponse> syncShare(SyncShareRequest request) => _transport.call(
+        'ShareService',
+        'SyncShare',
+        request,
+        (json) => SyncShareResponse()..mergeFromProto3Json(json ?? const {}, ignoreUnknownFields: true),
+      );
 }

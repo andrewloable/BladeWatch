@@ -1204,6 +1204,8 @@
   "share_stop": "共有を停止",
   "share_copy": "リンクをコピー",
   "share_copied": "リンクをコピーしました",
+  "share_sync_now": "今すぐ同期",
+  "share_synced": "位置情報を送信しました",
   "trips_delete_tooltip": "走行を削除",
   "trips_delete_confirm": "この走行を削除しますか？ルートと統計が車から削除されます。元に戻せません。",
   "trips_delete_failed": "走行を削除できませんでした"

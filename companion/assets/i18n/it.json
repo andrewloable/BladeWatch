@@ -1804,6 +1804,8 @@
     "privacy": "Chiunque abbia questo link vede la posizione dell'auto finché non interrompi la condivisione o termini il viaggio.",
     "stop": "Interrompi condivisione",
     "copy": "Copia link",
-    "copied": "Link copiato"
+    "copied": "Link copiato",
+    "sync": "Sincronizza ora",
+    "synced": "Dati di posizione inviati"
   }
 }

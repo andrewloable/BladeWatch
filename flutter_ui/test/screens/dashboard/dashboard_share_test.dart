@@ -120,4 +120,53 @@ void main() {
     expect(rpc.calls.where((c) => c.method == 'StopShare'), hasLength(1));
     expect(find.byKey(const ValueKey('dashboard.share.dialog')), findsNothing);
   });
+
+  // BladeWatch-1ux8.17: Sync now, in the running share's dialog.
+  Future<void> openRunningShare(WidgetTester tester) async {
+    rpc.stubJson('TripsService', 'GetActiveTrip', status(sharing: true));
+    await pump(tester, build());
+    await tester.tap(share);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapSync(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey('dashboard.share.sync')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('Sync now makes the car upload at once and says so', (tester) async {
+    rpc.stubJson('ShareService', 'SyncShare', {'success': true});
+    await openRunningShare(tester);
+    await tapSync(tester);
+    expect(rpc.calls.where((c) => c.method == 'SyncShare'), hasLength(1));
+    expect(find.text('Location data sent'), findsOneWidget);
+    expect(find.byKey(const ValueKey('dashboard.share.dialog')), findsOneWidget, reason: 'the dialog stays open');
+  });
+
+  testWidgets('Sync now says why it failed: the car\'s code, or "refused" when it gives none', (tester) async {
+    rpc.stubJson('ShareService', 'SyncShare', {'success': false, 'error': 'unreachable'});
+    await openRunningShare(tester);
+    await tapSync(tester);
+    expect(find.text('The server could not be reached.'), findsOneWidget);
+  });
+
+  testWidgets('Sync now: a failure without a code reads as the server refusing', (tester) async {
+    rpc.stubJson('ShareService', 'SyncShare', {'success': false});
+    await openRunningShare(tester);
+    await tapSync(tester);
+    expect(find.text('The server refused the request.'), findsOneWidget);
+  });
+
+  testWidgets('Sync now: the car itself being unreachable reads as unreachable', (tester) async {
+    rpc.stubError('ShareService', 'SyncShare', const ConnectError('unavailable', 'down'));
+    await openRunningShare(tester);
+    await tapSync(tester);
+    expect(find.text('The server could not be reached.'), findsOneWidget);
+  });
+
+  testWidgets('Sync now without the share client reports an error instead of crashing', (tester) async {
+    final c = build(withShare: false);
+    expect(await c.syncShare(), 'server_error');
+  });
 }

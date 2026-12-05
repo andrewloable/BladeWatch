@@ -3237,6 +3237,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get share_copied => 'Ligação copiada';
 
   @override
+  String get share_sync_now => 'Sincronizar agora';
+
+  @override
+  String get share_synced => 'Dados de localização enviados';
+
+  @override
   String get trips_delete_tooltip => 'Eliminar viagem';
 
   @override
@@ -6478,6 +6484,12 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get share_copied => 'Link copiado';
+
+  @override
+  String get share_sync_now => 'Sincronizar agora';
+
+  @override
+  String get share_synced => 'Dados de localização enviados';
 
   @override
   String get trips_delete_tooltip => 'Excluir viagem';

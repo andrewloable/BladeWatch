@@ -62,6 +62,14 @@ class TripAnalyticsManager {
     /** BladeWatch-1ux8.7: the open manual trip's downsampled path, for sharing it. */
     private val track = net.bladewatch.app.share.TripTrack(File(TRACK_PATH))
 
+    /**
+     * BladeWatch-1ux8.16: every share network call (upload, delete) runs on this one thread, so the
+     * 5 s sampler, the trip threads and the RPC handlers never wait for the owner's server.
+     */
+    private val shareIo = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "share-upload").apply { isDaemon = true }
+    }
+
     /** BladeWatch-1ux8.7: the share of the open manual trip on the owner's server, if any. */
     val shareManager = net.bladewatch.app.share.TripShareManager(
         net.bladewatch.app.share.ShareSettings(net.bladewatch.app.config.SecretConfigStore()),
@@ -73,6 +81,7 @@ class TripAnalyticsManager {
             if (enabled && t != null && t.isManual && d.isTripActive()) t.startTime else null
         },
         persist = { saveManualState() },
+        background = shareIo::execute,
     )
 
     /** When to remind the driver to stop an open manual trip. See [ManualTripReminder]. */
@@ -687,7 +696,7 @@ class TripAnalyticsManager {
                 track.onFix(gps.lastUpdate, gps.latitude, gps.longitude, gps.speed * 3.6, System.currentTimeMillis())
             }
         }
-        shareManager.tick()
+        shareManager.tickAsync()
     }
 
     /** Close the split and copy the per-mode figures onto [trip]. */

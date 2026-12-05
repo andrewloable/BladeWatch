@@ -1804,6 +1804,8 @@
     "privacy": "Anyone with this link sees the car's live position until you stop sharing or end the trip.",
     "stop": "Stop sharing",
     "copy": "Copy link",
-    "copied": "Link copied"
+    "copied": "Link copied",
+    "sync": "Sync now",
+    "synced": "Location data sent"
   }
 }
