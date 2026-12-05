@@ -23,7 +23,16 @@ They share one Android UID, which is what lets the UI talk to the daemons over l
 
 A third app, the **companion** (`net.bladewatch.companionapp`), goes on your phone or computer, never on the car. It is optional, and it is how you reach the car remotely: see [Install the companion app](#install-the-companion-app).
 
-## What's new in v1.5.0.0
+## What's new in v1.5.0.1
+
+- **Sync now.** While you share a trip, **Sync now** (in the car's share dialog and in the companion)
+  makes the car upload every location point the server does not have yet, right away, and says
+  whether it worked.
+- **Sharing never holds the car up.** Uploads and deletes run on their own thread, so a slow or
+  unreachable share server no longer delays the trip status, Stop sharing or the other trip work.
+- **One version everywhere:** 1.5.0.1.
+
+### v1.5.0.0
 
 - **Share where the car is, live.** During a manual trip, **Share location** gives a link anyone can
   open in a browser to see the car's position and its route since Start Trip, with speed, distance and
