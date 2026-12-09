@@ -732,7 +732,9 @@ jobs:
             echo "::error::share archive holds files it must not"
             exit 1
           fi
-          tar -tzf dist/*.tar.gz | head -40
+          # sed, not head: head stops reading after 40 lines, tar then fails writing the rest, and
+          # pipefail turned that into a failed job (every release from v1.5.0.1 to v1.5.0.4).
+          tar -tzf dist/*.tar.gz | sed -n '1,40p'
 
       - uses: actions/upload-artifact@v6
         with:
