@@ -255,16 +255,6 @@
 
 
 
-        <!-- Internal blocker screen only; not exported because no external app should launch it. -->
-        <activity
-            android:name="net.bladewatch.app.BlockerActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"
-            android:excludeFromRecents="true"
-            android:launchMode="singleInstance"
-            android:screenOrientation="unspecified"
-            android:configChanges="orientation|screenSize|keyboardHidden" />
-
         <!-- Internal location bootstrap helper; only the app/daemon should start it explicitly. -->
         <activity
             android:name="net.bladewatch.app.ui.LocationStarterActivity"

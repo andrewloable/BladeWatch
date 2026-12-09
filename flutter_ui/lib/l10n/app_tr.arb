@@ -273,6 +273,14 @@
   "cd_settings_subrail": "Ayarlar yan çubuğu",
   "settings_privacy_title": "Gizlilik & Veriler",
   "settings_privacy_body": "Sıfırlama; kayıt indeksini, önbelleğe alınan kimlik bilgilerini, servis durumunu ve cihazdaki tercihleri temizler. Bu işlem geri alınamaz.",
+  "settings_privacy_restore_head_unit": "Ana ünite ayarlarını geri yükle",
+  "settings_privacy_restore_head_unit_desc": "BladeWatch'ı kaldırmadan önce kullanın. Ekranı açık tutma, Wi-Fi uykusu, Doze ve erişilebilirlik ayarlarını geri getirir. BladeWatch bir sonraki başlatılışında bunları yeniden uygular.",
+  "settings_privacy_restore_head_unit_unknown": "Özgün değer bilinmiyor, olduğu gibi bırakıldı: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "BladeWatch hakkında",
   "settings_about_version_label": "Versiyon",
   "settings_about_package_label": "İnşaat",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "Yakıt",
   "dashboard_week_fuel_range": "Yakıt menzili",
   "dashboard_trips_no_data": "Bu hafta kaydedilmiş yolculuk yok",
-  "dashboard_trips_unavailable": "İstatistikleri görmek için sürmeye başlayın",
   "dashboard_trips_loading": "Yükleniyor…",
   "dashboard_trips_view_all": "Tüm yolculukları gör",
   "dashboard_action_live": "Canlı görüntü",

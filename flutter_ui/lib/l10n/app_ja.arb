@@ -273,6 +273,14 @@
   "cd_settings_subrail": "設定サイドバー",
   "settings_privacy_title": "プライバシーとデータ",
   "settings_privacy_body": "リセットすると、録画インデックス、キャッシュされた認証情報、サービスの状態、およびデバイス上の設定がクリアされます。この操作は元に戻せません。",
+  "settings_privacy_restore_head_unit": "ヘッドユニットの設定を元に戻す",
+  "settings_privacy_restore_head_unit_desc": "BladeWatch をアンインストールする前に使います。スリープしない設定、Wi-Fi スリープ、Doze、ユーザー補助の設定を元に戻します。BladeWatch は次回の起動時にこれらを再び適用します。",
+  "settings_privacy_restore_head_unit_unknown": "元の値が不明なため、そのままにしました: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "BladeWatchについて",
   "settings_about_version_label": "バージョン",
   "settings_about_package_label": "建設する",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "燃料",
   "dashboard_week_fuel_range": "燃料航続距離",
   "dashboard_trips_no_data": "今週の走行記録はありません",
-  "dashboard_trips_unavailable": "運転を開始すると統計が表示されます",
   "dashboard_trips_loading": "読み込み中…",
   "dashboard_trips_view_all": "すべての走行を表示",
   "dashboard_action_live": "ライブビュー",

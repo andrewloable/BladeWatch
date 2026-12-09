@@ -24,11 +24,21 @@ interface RecordingMuxer {
     companion object {
         /**
          * The muxer for a new clip at [path]: fragmented MP4 when `recording.fragmentedMp4` is on,
-         * else MediaMuxer. The flag defaults to OFF until every player has been checked on the
-         * owner's devices (BladeWatch-rdtj.29 steps 3-4).
+         * else MediaMuxer.
          */
         fun open(path: String, fragmented: Boolean): RecordingMuxer =
             if (fragmented) FragmentedMp4Muxer(File(path)) else MediaMuxerRecording(path)
+
+        /**
+         * On unless the config says otherwise (BladeWatch-xr14.10): with MediaMuxer a kill -9 or
+         * a power cut loses the whole clip being written -- measured 2026-12-08, six kills lost
+         * 580 MB -- while a fragmented clip keeps all but its last ~2 s. An explicit
+         * `"fragmentedMp4": false` in the config still switches it off.
+         */
+        const val FRAGMENTED_MP4_DEFAULT = true
+
+        /** [configured] is `recording.fragmentedMp4`, or null when the key is absent. */
+        fun fragmentedOrDefault(configured: Boolean?): Boolean = configured ?: FRAGMENTED_MP4_DEFAULT
     }
 }
 

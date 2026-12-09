@@ -6,9 +6,8 @@ import 'package:bladewatch_rpc/trips/trip_costs.dart';
 class TripStatsState {
   final bool loading;
 
-  /// False when the RPC call itself failed (native: `dataAvailable == false`,
-  /// shows `dashboard_trips_unavailable`) — distinct from "loaded, zero trips"
-  /// (native: `dashboard_trips_no_data`).
+  /// True once the week's trips have loaded. A failed load stays [loading] (BladeWatch-xr14.9),
+  /// so false here means "not loaded yet", never "no trips" (that is `dashboard_trips_no_data`).
   final bool available;
   final int tripCount;
   final double totalDistanceKm;
@@ -28,14 +27,6 @@ class TripStatsState {
 
   const TripStatsState.loading()
       : loading = true,
-        available = false,
-        tripCount = 0,
-        totalDistanceKm = 0,
-        totalDurationSeconds = 0,
-        costs = const TripCosts();
-
-  const TripStatsState.unavailable()
-      : loading = false,
         available = false,
         tripCount = 0,
         totalDistanceKm = 0,

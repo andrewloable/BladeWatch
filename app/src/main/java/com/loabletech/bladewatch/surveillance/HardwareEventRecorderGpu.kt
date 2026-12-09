@@ -110,8 +110,9 @@ class HardwareEventRecorderGpu @JvmOverloads constructor(
     private val muxerLock = Any()
     @Volatile private var muxer: RecordingMuxer? = null
 
-    // BladeWatch-rdtj.29: write this recording as fragmented MP4 (recording.fragmentedMp4, off by
-    // default). Read once per recording, so every rotated segment of it is written the same way.
+    // BladeWatch-rdtj.29: write this recording as fragmented MP4 (recording.fragmentedMp4, on unless
+    // the config says false: BladeWatch-xr14.10). Read once per recording, so every rotated segment
+    // of it is written the same way.
     private var fragmentedMp4 = false
     @Volatile private var trackIndex = -1
     @Volatile private var muxerStarted = false
@@ -1656,7 +1657,8 @@ class HardwareEventRecorderGpu @JvmOverloads constructor(
      * an unexpected value, so a bad config can never disable rotation entirely.
      */
     private fun loadFragmentedMp4(): Boolean = try {
-        UnifiedConfigManager.getRecording().optBoolean("fragmentedMp4", false)
+        val rec = UnifiedConfigManager.getRecording()
+        RecordingMuxer.fragmentedOrDefault(if (rec.has("fragmentedMp4")) rec.optBoolean("fragmentedMp4") else null)
     } catch (e: Exception) {
         logger.warn("Could not read recording.fragmentedMp4, writing MP4 as before: " + e.message)
         false

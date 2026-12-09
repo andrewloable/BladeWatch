@@ -31,12 +31,17 @@ class DaemonLauncher(
          * the car with no dashcam, sentry or remote access (BladeWatch-rdtj.65).
          *
          * MAX_RETRIES counts a crash loop, not a lifetime: a run of a minute or more starts it over.
+         * Exit 0 is a clean restart only after such a run (BladeWatch-di3g.2): the daemon's GL
+         * watchdog and a failed encoder re-init also end with System.exit(0), so a code 0 in under a
+         * minute is a failed start. It used to restart every 10 s for ever, each time re-opening the
+         * camera the car's own reverse view shares.
          * Needs STARTED, EXIT_CODE, RETRY_COUNT, MAX_RETRIES, LOG_FILE and LOCK_FILE; runs inside the
          * `while true` loop (`break` gives up).
          */
         internal val WATCHDOG_EXIT_LINES = listOf(
-            "  if [ \$((\$(date +%s) - STARTED)) -ge 60 ]; then RETRY_COUNT=0; fi",
-            "  if [ \$EXIT_CODE -eq 0 ]; then",
+            "  RAN=\$((\$(date +%s) - STARTED))",
+            "  if [ \$RAN -ge 60 ]; then RETRY_COUNT=0; fi",
+            "  if [ \$EXIT_CODE -eq 0 ] && [ \$RAN -ge 60 ]; then",
             "    echo \"[\$(date)] Daemon exited cleanly (code 0), restarting in 10s...\" >> \"\$LOG_FILE\"",
             "    RETRY_COUNT=0",
             "    sleep 10",
@@ -47,6 +52,8 @@ class DaemonLauncher(
             "      break",
             "    fi",
             "    DELAY=\$((RETRY_COUNT * 3))",
+            "    # A quick exit 0 never restarts faster than the 10 s a clean one waits.",
+            "    if [ \$EXIT_CODE -eq 0 ]; then DELAY=\$((RETRY_COUNT * 10)); fi",
             "    echo \"[\$(date)] Daemon exited with code \$EXIT_CODE (attempt \$RETRY_COUNT/\$MAX_RETRIES), retrying in \${DELAY}s...\" >> \"\$LOG_FILE\"",
             "    # Killed by a signal: its lock file is stale.",
             "    if [ \$EXIT_CODE -gt 128 ]; then",
@@ -54,6 +61,24 @@ class DaemonLauncher(
             "    fi",
             "    sleep \$DELAY",
             "  fi",
+        )
+
+        /**
+         * What the ACC sentry watchdog does when its daemon exits (BladeWatch-di3g.3). It never gives
+         * up -- this daemon is what notices ACC ON/OFF -- but the pause doubles from 2 s to a 300 s
+         * cap while the daemon keeps dying within a minute of starting. It used to be a fixed 2 s:
+         * a daemon that could not start cost the head unit a VM start every few seconds for ever.
+         * Needs STARTED, EXIT_CODE, FAILS and LOG_FILE; runs inside the `while true` loop.
+         */
+        internal val ACC_SENTRY_RESPAWN_LINES = listOf(
+            "  if [ \$((\$(date +%s) - STARTED)) -ge 60 ]; then FAILS=0; fi",
+            "  FAILS=\$((FAILS + 1))",
+            "  DELAY=2",
+            "  i=1",
+            "  while [ \$i -lt \$FAILS ] && [ \$DELAY -lt 300 ]; do DELAY=\$((DELAY * 2)); i=\$((i + 1)); done",
+            "  if [ \$DELAY -gt 300 ]; then DELAY=300; fi",
+            "  echo \"[\$(date)] Daemon DIED (Code: \$EXIT_CODE). Respawning in \${DELAY}s...\" >> \"\$LOG_FILE\"",
+            "  sleep \$DELAY",
         )
 
         private const val TAG = "DaemonLauncher"
@@ -87,6 +112,98 @@ class DaemonLauncher(
         @Volatile var cameraLaunchStartMs = 0L
         @Volatile var sentryLaunchStartMs = 0L
         @Volatile var accSentryLaunchStartMs = 0L
+
+        /**
+         * How long a camera daemon may run without answering on 19876 before it counts as stale
+         * (BladeWatch-xr14.1). The port opens only at the END of startup, after surveillance and
+         * TFLite init. On 2026-12-07 the 30 s health check killed every run before that point --
+         * ~100 relaunches in an hour -- and on the reboot that ended it permission granting
+         * alone took 109 s (17-18 s normally). 180 s covers that with headroom; a daemon older
+         * than this that still does not answer is wedged and is killed as before.
+         */
+        internal const val CAMERA_STARTUP_GRACE_MS = 180_000L
+
+        /** Health-check relaunches in a row allowed before [healthRelaunchGapMs] spaces them out. */
+        internal const val HEALTH_RELAUNCH_FREE_ATTEMPTS = 3
+
+        /** The longest a backed-off health check waits between camera relaunches. */
+        internal const val HEALTH_RELAUNCH_MAX_GAP_MS = 15 * 60_000L
+
+        enum class StaleAction { WAIT, KILL_AND_RELAUNCH }
+
+        /**
+         * One health-check decision, in the form debug_app.log keeps (BladeWatch-xr14.7), e.g.
+         * `[HEALTH] camera: not responsive (age 12s) -> wait`.
+         */
+        internal fun healthLine(daemon: String, responsive: Boolean, ageMs: Long?, action: String): String =
+            "[HEALTH] $daemon: " +
+                (if (responsive) "responsive" else "not responsive (age ${ageMs?.let { "${it / 1000}s" } ?: "unknown"})") +
+                " -> $action"
+
+        /** cam_daemon.log is appended forever by the watchdog; past this it keeps its tail. */
+        internal const val CAMERA_LOG_CAP_BYTES = 2L * 1024 * 1024
+        internal const val CAMERA_LOG_KEEP_BYTES = 1L * 1024 * 1024
+
+        /**
+         * Watchdog line that trims the daemon log to its last [keepBytes] once it passes
+         * [maxBytes] (BladeWatch-xr14.7). Runs before each launch, while no daemon holds the
+         * file open. toybox `wc -c` and `tail -c` checked on the head unit 2026-12-07.
+         */
+        internal fun logCapLine(maxBytes: Long, keepBytes: Long): String =
+            "  if [ \$(wc -c < \"\$LOG_FILE\" 2>/dev/null || echo 0) -gt $maxBytes ]; then " +
+                "tail -c $keepBytes \"\$LOG_FILE\" > \"\$LOG_FILE.tmp\" 2>/dev/null && mv -f \"\$LOG_FILE.tmp\" \"\$LOG_FILE\"; fi"
+
+        /**
+         * What to do with a camera daemon that is in `ps` but not answering. [processAgeMs] null
+         * (age unreadable) kills, as before: an unknown age must never wedge recovery.
+         */
+        internal fun unresponsiveCameraAction(processAgeMs: Long?, graceMs: Long): StaleAction =
+            if (processAgeMs != null && processAgeMs < graceMs) StaleAction.WAIT
+            else StaleAction.KILL_AND_RELAUNCH
+
+        /** toybox `ps -o ETIME`: `MM:SS`, `HH:MM:SS` or `D-HH:MM:SS`. Null on anything else. */
+        internal fun parseEtimeMs(etime: String): Long? {
+            val s = etime.trim()
+            val days = if ('-' in s) s.substringBefore('-').toLongOrNull() ?: return null else 0L
+            val parts = s.substringAfter('-').split(':')
+            if (parts.size !in 2..3 || parts.any { it.isEmpty() }) return null
+            val nums = parts.map { it.toLongOrNull() ?: return null }
+            val (h, m, sec) = if (nums.size == 3) nums else listOf(0L) + nums
+            return (((days * 24 + h) * 60 + m) * 60 + sec) * 1000
+        }
+
+        /**
+         * Age of the youngest `byd_cam_daemon` in `ps -A -o ETIME,ARGS` output, matched on the
+         * process name exactly (the grep that produced the output, and the watchdog script, do
+         * not count). Null when there is none.
+         */
+        internal fun parseCameraDaemonAgeMs(psOutput: String): Long? =
+            psOutput.lineSequence()
+                .map { it.trim().split(Regex("\\s+")) }
+                .filter { it.size >= 2 && it[1] == CAMERA_DAEMON_PROCESS }
+                .mapNotNull { parseEtimeMs(it[0]) }
+                .minOrNull()
+
+        /**
+         * Minimum gap before the next health-check relaunch after [consecutive] relaunches that
+         * never produced a responsive daemon: none for the first three, then 1, 2, 4, 8 min,
+         * capped at [HEALTH_RELAUNCH_MAX_GAP_MS]. A restart loop that cannot succeed must not
+         * keep hammering the head unit (each relaunch grants permissions, loads TFLite and
+         * opens the camera HAL).
+         */
+        internal fun healthRelaunchGapMs(consecutive: Int): Long {
+            if (consecutive < HEALTH_RELAUNCH_FREE_ATTEMPTS) return 0L
+            val doublings = minOf(consecutive - HEALTH_RELAUNCH_FREE_ATTEMPTS, 4)
+            return minOf(60_000L shl doublings, HEALTH_RELAUNCH_MAX_GAP_MS)
+        }
+
+        internal fun healthRelaunchAllowed(consecutive: Int, lastRelaunchMs: Long, nowMs: Long): Boolean =
+            nowMs - lastRelaunchMs >= healthRelaunchGapMs(consecutive)
+
+        // Process-wide, not per launcher: several health checks can share one daemon.
+        // Times are SystemClock.elapsedRealtime(), which a GPS wall-clock jump cannot move.
+        @Volatile private var healthRelaunches = 0
+        @Volatile private var lastHealthRelaunchMs = 0L
     }
 
     private fun cameraElapsed() = System.currentTimeMillis() - cameraLaunchStartMs
@@ -149,7 +266,12 @@ class DaemonLauncher(
      * Launch the CameraDaemon via ADB shell.
      * The daemon will run independently of this app as shell user (UID 2000).
      */
-    fun launchCameraDaemon(outputDir: String, nativeLibDir: String, callback: LaunchCallback) {
+    fun launchCameraDaemon(
+        outputDir: String,
+        nativeLibDir: String,
+        callback: LaunchCallback,
+        fromHealthCheck: Boolean = false,
+    ) {
         // Prevent concurrent launch attempts
         if (cameraLaunchInProgress) {
             logManager.info(TAG, "CameraDaemon launch already in progress, skipping")
@@ -165,6 +287,24 @@ class DaemonLauncher(
         logManager.info(TAG, "Launching CameraDaemon...")
         callback.onLog("Launching CameraDaemon...")
 
+        // A health check that keeps relaunching without ever getting a responsive daemon backs
+        // off (BladeWatch-xr14.1). Owner-initiated starts are never held back.
+        fun backingOff(): Boolean {
+            if (!fromHealthCheck) return false
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (healthRelaunchAllowed(healthRelaunches, lastHealthRelaunchMs, now)) {
+                healthRelaunches++
+                lastHealthRelaunchMs = now
+                return false
+            }
+            val waitS = (healthRelaunchGapMs(healthRelaunches) - (now - lastHealthRelaunchMs)) / 1000
+            logManager.warn(TAG, "[HEALTH] camera: $healthRelaunches relaunches in a row never answered -> skipped (backoff, next try in ${waitS}s)")
+            callback.onLog("Backing off before the next relaunch")
+            cameraLaunchInProgress = false
+            callback.onLaunched()
+            return true
+        }
+
         // Check if already running using isDaemonRunning (handles zombies properly)
         isDaemonRunning(CAMERA_DAEMON_PROCESS) { isRunning ->
             logTiming("[LAUNCH CameraDaemon +${cameraElapsed()}ms] isDaemonRunning=$isRunning")
@@ -174,12 +314,22 @@ class DaemonLauncher(
                 isCameraDaemonResponsive { responsive ->
                     logTiming("[LAUNCH CameraDaemon +${cameraElapsed()}ms] isResponsive=$responsive")
                     if (responsive) {
+                        healthRelaunches = 0
                         logManager.info(TAG, "CameraDaemon already running and responsive")
                         callback.onLog("CameraDaemon already running")
                         callback.onLaunched()
                         cameraLaunchInProgress = false
-                    } else {
-                        logManager.warn(TAG, "CameraDaemon in ps but not responsive — killing stale process and relaunching")
+                    } else readCameraDaemonAgeMs { ageMs ->
+                        if (unresponsiveCameraAction(ageMs, CAMERA_STARTUP_GRACE_MS) == StaleAction.WAIT) {
+                            // Still starting: the port opens only at the end of startup.
+                            logManager.warn(TAG, healthLine("camera", false, ageMs, "wait (still starting, grace ${CAMERA_STARTUP_GRACE_MS / 1000}s)"))
+                            callback.onLog("CameraDaemon still starting")
+                            cameraLaunchInProgress = false
+                            callback.onLaunched()
+                            return@readCameraDaemonAgeMs
+                        }
+                        if (backingOff()) return@readCameraDaemonAgeMs
+                        logManager.warn(TAG, healthLine("camera", false, ageMs, "kill+relaunch"))
                         callback.onLog("Stale CameraDaemon detected, relaunching...")
                         killStaleCameraDaemon {
                             logTiming("[LAUNCH CameraDaemon +${cameraElapsed()}ms] stale kill done, launching internal")
@@ -200,6 +350,8 @@ class DaemonLauncher(
                     }
                 }
             } else {
+                if (backingOff()) return@isDaemonRunning
+                if (fromHealthCheck) logManager.warn(TAG, "[HEALTH] camera: not running -> launch")
                 launchCameraDaemonInternal(outputDir, nativeLibDir, object : LaunchCallback {
                     override fun onLog(message: String) = callback.onLog(message)
                     override fun onLaunched() {
@@ -238,6 +390,8 @@ class DaemonLauncher(
             append(killPidsByPattern("start_cam_daemon") + "; ")
             append("rm -f $scriptPath /data/local/tmp/cam_watchdog.pid 2>/dev/null; ")
             append("sleep 1; ")
+            // BladeWatch-xr14.5: TERM first, so the old daemon closes the shared camera.
+            append(DaemonKillCommands.termWaitKill(CAMERA_DAEMON_PROCESS) + "; ")
             append(killPidsByPattern(CAMERA_DAEMON_PROCESS) + "; ")
             append("rm -f /data/local/tmp/camera_daemon.lock 2>/dev/null; ")
             append("sleep 1; echo done")
@@ -349,6 +503,7 @@ class DaemonLauncher(
             "    fi",
             "    echo \"[\$(date)] Stale lock file (PID \$LOCKED_PID not alive), continuing...\" >> \"\$LOG_FILE\"",
             "  fi",
+            logCapLine(CAMERA_LOG_CAP_BYTES, CAMERA_LOG_KEEP_BYTES),
             "  echo \"[\$(date)] Starting CameraDaemon...\" >> \"\$LOG_FILE\"",
             "  STARTED=\$(date +%s)",
             "",
@@ -847,6 +1002,7 @@ class DaemonLauncher(
             "sleep 5",
             "",
             "# Infinite respawn loop",
+            "FAILS=0",
             "while true; do",
             *apkResolutionLines(apkPath).toTypedArray(),
             "  # Log rotation: truncate if > 2MB",
@@ -863,12 +1019,12 @@ class DaemonLauncher(
             "  echo \"[\$(date)] Starting Daemon...\" >> \"\$LOG_FILE\"",
             "",
             "  # Launch daemon (blocking call)",
+            "  STARTED=\$(date +%s)",
             "  CLASSPATH=\"\$APK_PATH\" app_process \$PROXY_ARGS /system/bin --nice-name=\"\$PROCESS_NAME\" \"\$CLS\" >> \"\$LOG_FILE\" 2>&1",
             "",
             "  # Daemon exited - log and respawn",
             "  EXIT_CODE=\$?",
-            "  echo \"[\$(date)] Daemon DIED (Code: \$EXIT_CODE). Respawning in 2s...\" >> \"\$LOG_FILE\"",
-            "  sleep 2",
+            *ACC_SENTRY_RESPAWN_LINES.toTypedArray(),
             "done"
         )
         
@@ -1263,12 +1419,30 @@ class DaemonLauncher(
     }
 
     /**
+     * How long the running `byd_cam_daemon` has been up, or null if that cannot be read
+     * (BladeWatch-xr14.1). toybox `ps -o ETIME` was checked on the head unit on 2026-12-07:
+     * `08:56:15 byd_cam_daemon`. The parser matches the name exactly, so this grep's own line
+     * is ignored.
+     */
+    private fun readCameraDaemonAgeMs(callback: (Long?) -> Unit) {
+        adbShellExecutor.execute(
+            command = "ps -A -o ETIME,ARGS 2>/dev/null | grep $CAMERA_DAEMON_PROCESS",
+            callback = object : AdbShellExecutor.ShellCallback {
+                override fun onSuccess(output: String) = callback(parseCameraDaemonAgeMs(output))
+                override fun onError(error: String) = callback(null)
+            }
+        )
+    }
+
+    /**
      * Kill a stale CameraDaemon process and clean up its lock/sentinel files.
      */
     private fun killStaleCameraDaemon(onDone: () -> Unit) {
         val cmd = killPidsByPattern("start_cam_daemon") + " 2>/dev/null; " +
             "rm -f /data/local/tmp/start_cam_daemon.sh /data/local/tmp/cam_watchdog.pid 2>/dev/null; " +
             "sleep 1; " +
+            // BladeWatch-xr14.5: TERM first, so the stale daemon closes the shared camera.
+            DaemonKillCommands.termWaitKill(CAMERA_DAEMON_PROCESS) + "; " +
             killPidsByPattern(CAMERA_DAEMON_PROCESS) + " 2>/dev/null; " +
             "rm -f /data/local/tmp/camera_daemon.lock /data/local/tmp/camera_daemon.disabled 2>/dev/null; " +
             "sleep 1; echo done"

@@ -273,6 +273,14 @@
   "cd_settings_subrail": "Боковая панель настроек",
   "settings_privacy_title": "Конфиденциальность и данные",
   "settings_privacy_body": "Сброс очищает индекс записей, кешированные учётные данные, состояние служб и настройки на устройстве. Действие невозможно отменить.",
+  "settings_privacy_restore_head_unit": "Восстановить настройки головного устройства",
+  "settings_privacy_restore_head_unit_desc": "Используйте перед удалением BladeWatch. Возвращает настройки «не выключать экран», сна Wi-Fi, Doze и специальных возможностей. BladeWatch применит их снова при следующем запуске.",
+  "settings_privacy_restore_head_unit_unknown": "Исходное значение неизвестно, оставлено как есть: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "О BladeWatch",
   "settings_about_version_label": "Версия",
   "settings_about_package_label": "Построение",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "Топливо",
   "dashboard_week_fuel_range": "Запас хода на топливе",
   "dashboard_trips_no_data": "За эту неделю поездок нет",
-  "dashboard_trips_unavailable": "Начните движение, чтобы увидеть статистику",
   "dashboard_trips_loading": "Загрузка…",
   "dashboard_trips_view_all": "Все поездки",
   "dashboard_action_live": "Прямой эфир",

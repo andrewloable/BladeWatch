@@ -273,6 +273,14 @@
   "cd_settings_subrail": "Innstillinger-sidelinje",
   "settings_privacy_title": "Personvern og data",
   "settings_privacy_body": "Tilbakestilling tømmer opptaksindeksen, hurtigbufrede opplysninger, tjenestetilstanden og innstillinger på enheten. Handlingen kan ikke angres.",
+  "settings_privacy_restore_head_unit": "Gjenopprett innstillingene på hovedenheten",
+  "settings_privacy_restore_head_unit_desc": "Brukes før du avinstallerer BladeWatch. Setter tilbake innstillingene for å holde skjermen våken, Wi-Fi-hvile, Doze og tilgjengelighet. BladeWatch bruker dem igjen neste gang den starter.",
+  "settings_privacy_restore_head_unit_unknown": "Opprinnelig verdi er ukjent, latt være som den er: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "Om BladeWatch",
   "settings_about_version_label": "Versjon",
   "settings_about_package_label": "Bygg",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "Drivstoff",
   "dashboard_week_fuel_range": "Drivstoffrekkevidde",
   "dashboard_trips_no_data": "Ingen turer registrert denne uken",
-  "dashboard_trips_unavailable": "Begynn å kjøre for å se statistikk",
   "dashboard_trips_loading": "Laster…",
   "dashboard_trips_view_all": "Vis alle turer",
   "dashboard_action_live": "Direktevisning",

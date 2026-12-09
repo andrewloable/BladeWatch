@@ -77,6 +77,28 @@ class CameraWatchdogExitTest {
         assertEquals(5, r.starts)
     }
 
+    // BladeWatch-di3g.2: the GL watchdog exits with 0, so a quick exit 0 is a failed start.
+    @Test
+    fun aQuickCleanExitLoopGivesUp() {
+        val r = watch(List(5) { 0 })
+        assertTrue("five exits with code 0 in under a minute each are a crash loop", r.gaveUp)
+        assertEquals(5, r.starts)
+    }
+
+    @Test
+    fun aCleanExitAfterALongRunRestartsForever() {
+        val r = watch(List(8) { 0 }, ranSeconds = 3600)
+        assertFalse(r.gaveUp)
+        assertEquals(9, r.starts)
+    }
+
+    @Test
+    fun aQuickCleanExitKeepsTheLock() {
+        val r = watch(listOf(0))
+        assertEquals(2, r.starts)
+        assertFalse("exit 0 is not a signal death: the lock is not stale", r.lockRemoved)
+    }
+
     @Test
     fun deathsFarApartNeverAddUpToGivingUp() {
         val r = watch(List(8) { 130 }, ranSeconds = 3600)

@@ -15,6 +15,16 @@ This file catalogs the main capabilities implemented in the repository.
 - Proximity recording triggered by the BYD parking radar (see Proximity Recording below).
 - Thumbnail and video serving through the embedded HTTP server.
 - Storage selection and cleanup.
+- Free-space protection for the head unit: BladeWatch keeps at least 1 GB of the internal disk
+  free. Below that it deletes its own oldest unmarked clips, and if that is not enough it does not
+  start a new recording there until space is back (BladeWatch-di3g.4). SD cards are not affected.
+- Restore head unit settings (BladeWatch-di3g.8): Settings, Privacy has a button that puts back
+  the Android settings BladeWatch changed on the head unit (stay awake, Wi-Fi sleep, Doze,
+  accessibility), for use before uninstalling. Originals that are not known are left alone and
+  listed. BladeWatch applies its settings again the next time it starts.
+- Crash-safe clips (BladeWatch-xr14.10): clips are written as fragmented MP4 unless the config
+  switches it off, so a crashed or killed camera daemon, or a power cut, loses about the last
+  2 seconds instead of the whole clip. The cut-off clip is finished and listed at the next start.
 - External storage detection and configuration.
 - One-tap bookmark on the recording currently being written (`MarkRecording`,
   BladeWatch-nmao.4) — a Live View button that flags "something happened here"
@@ -56,6 +66,10 @@ Default camera-related values found in code:
 - Honest in-app warnings: a persistent note that arming Sentry mode draws extra
   12V battery power while armed, and a conditional note (shown only while another
   app actually holds the camera) that camera access has been yielded to it.
+- 12 V battery protection: sentry recharges a low 12 V battery through the car's DC-DC converter,
+  and if it stays low (under 11.5 V, or 30 minutes of recharging without recovering) it stops for
+  that parking session and lets the head unit sleep (BladeWatch-di3g.5). It starts again the next
+  time the car is switched off.
 - The in-car Surveillance screen's Status row reads Running only while sentry is armed
   (BladeWatch-nrwh). It is not Running just because the preference is on (for example while
   the door-lock gate is still pending after ACC OFF) or because the camera pipeline is running
@@ -155,6 +169,15 @@ v1.4.1.0 — see [UI/UX Design Language](ui-ux-design-language.md)):
 The service host APK (`net.bladewatch.app`) draws only the status overlay and the
 setup-guide dialog. It has no launcher entry.
 
+The status overlay is a small pill drawn over every app. It is hidden while the car is off and
+while it is in reverse (BladeWatch-ot4d.4), so it never sits on the reverse-camera image; it polls
+the gear every 3 s, so it disappears within about that long of shifting to R. While the camera
+daemon restarts the pill keeps its last state for a few polls (so it does not flicker) and follows
+the car again within one poll of the daemon answering: its status call is limited to 4 s in total
+(2 s to connect, 2 s to read, and a hard limit around the token step, which OkHttp's timeouts do
+not cover) and keeps its cached token across a restart (BladeWatch-ot4d.6). Measured on the car:
+longest gap between updates 2.4 s through a daemon kill, where it was 43 s before.
+
 ## BYD Local Telemetry
 
 The app reads local BYD framework data through reflection and listener registration.
@@ -235,7 +258,9 @@ Trip functionality includes:
   slow. Pressing it while an automatically detected trip is open ends that trip through the
   normal rules (it may be discarded) and starts a fresh manual one. Left open for seven days it
   is ended automatically. With the car off, telemetry sampling pauses and resumes at ACC ON, so
-  the file stays free of parked-GPS drift. If the button is never pressed, trips are detected
+  the file stays free of parked-GPS drift. If that ACC ON is missed (on 2026-12-07 a camera
+  daemon restart lost it, and trip 1857 recorded no route for six hours), the 30 s ACC hardware
+  re-check resumes a paused manual trip as soon as the car reads ON (BladeWatch-xr14.8). If the button is never pressed, trips are detected
   exactly as before. The companion shows that a manual trip is recording (when it started, how
   long it has run) and marks manual trips with a Manual badge in its trip list; it has no start
   or stop control, and the in-car list marks them too.
@@ -400,6 +425,12 @@ renders even when the electric estimate is still empty.
 Performance features include:
 
 - Real-time performance status.
+- GPU usage comes from the GPU's busy counters when the shell user can read them, and otherwise is
+  estimated as current GPU clock / maximum GPU clock, as Overdrive does. On the BYD DiLink v3 test
+  unit (Adreno 610) none of the counters nor the maximum clock is readable (measured 2026-12-08), so
+  the figure there is always the estimate against an assumed 650 MHz maximum: it follows the GPU
+  clock, not GPU load. A short removal of the estimate in BladeWatch-di3g.9 was undone at the
+  owner's request on 2026-12-09.
 - Historical performance views.
 - Connection and heartbeat APIs.
 - Battery and SOC data.

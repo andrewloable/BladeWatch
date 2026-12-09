@@ -1014,6 +1014,18 @@ class AppLocalizationsKo extends AppLocalizations {
       '초기화하면 녹화 인덱스, 캐시된 인증 정보, 서비스 상태 및 기기 내 설정이 삭제됩니다. 이 작업은 취소할 수 없습니다.';
 
   @override
+  String get settings_privacy_restore_head_unit => '헤드 유닛 설정 복원';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'BladeWatch를 제거하기 전에 사용하세요. 화면 켜짐 유지, Wi-Fi 절전, Doze, 접근성 설정을 되돌립니다. BladeWatch는 다음에 시작할 때 이 설정을 다시 적용합니다.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return '원래 값을 알 수 없어 그대로 두었습니다: $keys';
+  }
+
+  @override
   String get settings_about_title => 'BladeWatch에 대해';
 
   @override
@@ -1677,9 +1689,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => '이번 주 기록된 주행이 없습니다';
-
-  @override
-  String get dashboard_trips_unavailable => '주행을 시작하면 통계가 표시됩니다';
 
   @override
   String get dashboard_trips_loading => '불러오는 중…';

@@ -1037,6 +1037,19 @@ class AppLocalizationsTr extends AppLocalizations {
       'Sıfırlama; kayıt indeksini, önbelleğe alınan kimlik bilgilerini, servis durumunu ve cihazdaki tercihleri temizler. Bu işlem geri alınamaz.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Ana ünite ayarlarını geri yükle';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'BladeWatch\'ı kaldırmadan önce kullanın. Ekranı açık tutma, Wi-Fi uykusu, Doze ve erişilebilirlik ayarlarını geri getirir. BladeWatch bir sonraki başlatılışında bunları yeniden uygular.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Özgün değer bilinmiyor, olduğu gibi bırakıldı: $keys';
+  }
+
+  @override
   String get settings_about_title => 'BladeWatch hakkında';
 
   @override
@@ -1729,10 +1742,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'Bu hafta kaydedilmiş yolculuk yok';
-
-  @override
-  String get dashboard_trips_unavailable =>
-      'İstatistikleri görmek için sürmeye başlayın';
 
   @override
   String get dashboard_trips_loading => 'Yükleniyor…';

@@ -38,4 +38,12 @@ class SdCardSignalTest {
         assertFalse(SdCardSignal.start { released++ })
         assertEquals(0, released)
     }
+
+    /** BladeWatch-xr14.5. Mutation that must fail it: map SIGTERM to RELEASE_CARD. */
+    @Test
+    fun sigtermTerminatesSigintReleasesTheCardAndAClosedPipeStopsTheThread() {
+        assertEquals(SdCardSignal.Action.TERMINATE, SdCardSignal.actionFor(15))
+        assertEquals(SdCardSignal.Action.RELEASE_CARD, SdCardSignal.actionFor(2))
+        assertEquals(SdCardSignal.Action.STOP_WAITING, SdCardSignal.actionFor(0))
+    }
 }

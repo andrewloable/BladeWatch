@@ -1045,6 +1045,19 @@ class AppLocalizationsRu extends AppLocalizations {
       'Сброс очищает индекс записей, кешированные учётные данные, состояние служб и настройки на устройстве. Действие невозможно отменить.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Восстановить настройки головного устройства';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'Используйте перед удалением BladeWatch. Возвращает настройки «не выключать экран», сна Wi-Fi, Doze и специальных возможностей. BladeWatch применит их снова при следующем запуске.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Исходное значение неизвестно, оставлено как есть: $keys';
+  }
+
+  @override
   String get settings_about_title => 'О BladeWatch';
 
   @override
@@ -1748,10 +1761,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'За эту неделю поездок нет';
-
-  @override
-  String get dashboard_trips_unavailable =>
-      'Начните движение, чтобы увидеть статистику';
 
   @override
   String get dashboard_trips_loading => 'Загрузка…';

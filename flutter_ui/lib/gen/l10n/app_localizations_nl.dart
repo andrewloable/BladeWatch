@@ -1041,6 +1041,19 @@ class AppLocalizationsNl extends AppLocalizations {
       'Reset wist de opname-index, gecachte inloggegevens, servicestatus en voorkeuren op het apparaat. Deze actie kan niet ongedaan worden gemaakt.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Instellingen van het hoofdscherm herstellen';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'Gebruik dit voordat je BladeWatch verwijdert. Zet de instellingen voor wakker blijven, wifi-slaapstand, Doze en toegankelijkheid terug. BladeWatch past ze opnieuw toe bij de volgende start.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Oorspronkelijke waarde onbekend, ongewijzigd gelaten: $keys';
+  }
+
+  @override
   String get settings_about_title => 'Over BladeWatch';
 
   @override
@@ -1733,9 +1746,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'Deze week geen ritten geregistreerd';
-
-  @override
-  String get dashboard_trips_unavailable => 'Ga rijden om statistieken te zien';
 
   @override
   String get dashboard_trips_loading => 'Laden…';

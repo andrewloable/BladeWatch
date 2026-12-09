@@ -495,6 +495,97 @@ Running this on the head unit and recording what it finds is deliberately **not*
 feature — see the ADAS rows in `docs/evaluations/` for what becomes decidable once someone
 does.
 
+## Sharing the panoramic camera with BYD's apps
+
+The panoramic (AVM) camera BladeWatch records from is the one BYD's own reverse view, 360 view and
+built-in dashcam use. `PanoramicCameraGpu` opens it through `android.hardware.AVMCamera` by
+reflection, as one more consumer; `BydCameraCoordinator` never registers with BYD's
+`bydcameramanager` arbitration (`registerUser` is disabled on purpose) and only asks it who the
+current camera user is. Anything BladeWatch does to this camera can reach the driver's reverse
+image, so the rules below err on the side of leaving it alone.
+
+### Yielding to BYD's viewer and taking the camera back (BladeWatch-ot4d.1)
+
+A frame stall means one of two things: the camera itself is unhealthy, or one of BYD's apps is
+using it and BladeWatch is the one being starved. The GL watchdog tells them apart by asking
+`bydcameramanager` who the current camera user is (`BydCameraCoordinator.checkNativeAppActive`)
+**at the moment frames are 3 s late**, and `PanoramicCameraGpu.stallAction` decides:
+
+| BYD app holds the camera now | Stalls in a row | Action |
+|---|---|---|
+| no | any | restart the camera (with the backoff below) |
+| yes | 1 | wait: one stall can be a load spike |
+| yes | 2 | yield: close the camera and stop recording |
+
+It used to read a flag that is refreshed only at ACC ON (`reopenCamera`). Read stale, a stall
+caused by BYD's viewer made BladeWatch close and re-open the camera under it instead of yielding.
+
+While yielded, the watchdog asks the same question once per second; when the BYD app is gone the
+coordinator reopens the camera 200 ms later (`scheduleReacquire`) and recording resumes. Before,
+nothing asked, and a yield lasted until the next ACC ON.
+
+**Not yet measured on the car** (2026-12-08): which package `getCurrentCameraUser` reports in each
+state. If BYD's built-in dashcam is reported for the whole drive, a yield lasts until the car is
+switched off, and the rule for which packages to yield to needs the owner's decision.
+
+### Restarting the camera backs off (BladeWatch-ot4d.2)
+
+When no frame arrives for 4 s and no BYD app is using the camera, the daemon closes and re-opens
+it (`restartCameraAfterError`). That used to repeat every few seconds for as long as the camera
+stayed unhealthy, hammering a HAL that BYD's viewer also needs. Every restart request now goes
+through `requestCameraRestart`:
+
+- After the n-th restart in a row that brought no steady frames, the camera is left alone for
+  `cameraRestartDelayMs(n)`: 5 s, 10 s, 20 s ... capped at 5 minutes
+  (`CAMERA_RESTART_FIRST_DELAY_MS`, `CAMERA_RESTART_MAX_DELAY_MS`; calibration values).
+- The count resets only when frames still arrive 30 s after the last open. A single frame does not
+  count: a half-open HAL delivers exactly one and freezes.
+- The re-open runs on a `CameraReopen` thread with a 2 s wait. If the BYD call blocks past that,
+  no second thread is started while the first is alive, and the blocked thread finishes the restart
+  itself (encoder drainer, event callback, recording) when the call returns.
+
+### Keeping BYD's camera app warm, only while parked (BladeWatch-ot4d.3)
+
+Before it opens the camera, the daemon starts BYD's camera app once (`AvcHalWarmup.warmupAndWait`:
+`am start com.byd.avc/.MainActivity`, then 4 s), so the HAL comes up in multi-consumer mode. While
+the pipeline runs it repeats that launch every 60 s, because during a long ACC OFF session BYD's
+system reaps `com.byd.avc` and the camera then delivers black frames.
+
+The 60 s launch now happens **only while the car is off** (`AvcHalWarmup.shouldPoke`). While the
+car is on it would start a BYD activity once a minute, possibly under the driver's reverse or 360
+view, and BYD's own apps keep the camera alive then anyway. The one-shot warmup is unchanged.
+
+**Measured on the car, 2026-12-08, build QKQ1.210910.001 (BladeWatch-ot4d.3, BladeWatch-ot4d.5):**
+that activity does not exist. `com.byd.avc` has only `AutoVideoActivity` (the reverse/360 view
+itself), `AutoVideoReceiver` and `AutoVideoService`; the launch prints `Error type 3 ... Activity
+class {com.byd.avc/com.byd.avc.MainActivity} does not exist` and **still exits 0**. So on this
+firmware the launch has always been a no-op: nothing is warmed, and nothing shows on the home
+screen, over an app, or on the reverse view (held in R through four such launches, the reverse
+activity got no pause).
+
+What the code does about it: `AvcHalWarmup` reads `am`'s output (`launchFailed`), and on that
+error sets `componentMissing`, writes one incident line per daemon process
+(`com.byd.avc/.MainActivity does not exist on this firmware: HAL warmup launch is a no-op`) and
+never launches again, neither at the next warmup nor from the 60 s keep-alive. Firmware that does
+have the activity behaves as before.
+
+**The 4 s wait is skipped when the component is missing** (`SKIP_WAIT_WHEN_MISSING = true`).
+Measured on the car on 2026-12-08 with BYD's own dashcam app open on the screen: five camera
+daemon starts with the car on and no wait. BladeWatch was recording again 14 to 26 s after each
+stop, no "GL thread blocked" line was added, all four camera images were bright, and the owner
+saw BYD's dashcam app keep its picture throughout. An ACC OFF/ON cycle with sentry armed does not
+reach this code at all: the cameras stay open while the car is off, so there is no cold start.
+On firmware where the launch succeeds the 4 s wait still applies.
+
+**Never point this launch at `AutoVideoActivity` or `AutoVideoService`**: that would put BYD's
+camera view in front of the driver.
+
+### Stopping the camera daemon: SIGTERM first (BladeWatch-xr14.5)
+
+A relaunch no longer force-kills a daemon that holds this camera: the launcher sends SIGTERM,
+the daemon closes the camera and exits within 2.5 s, and `kill -9` follows only for what is left.
+Details and limits: `daemons-and-processes.md`, "SIGTERM closes the camera before the daemon exits".
+
 ## GPS / Location
 
 GPS is not read from the BYD SDK. A separate `LocationSidecarService` runs under the app UID, obtains fixes from Android location providers, and pushes updates to the daemon over the surveillance IPC channel (port 19877). `GpsMonitor` (daemon side) receives `updateFromIpc(...)`, caches the last fix to `/data/local/tmp/gps_cache.json`, and feeds `SafeLocationManager` for geofence checks. It rejects `(0,0)` fixes and loads the cached fix on startup for immediate availability.

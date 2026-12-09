@@ -273,6 +273,14 @@
   "cd_settings_subrail": "Instellingen-subbalk",
   "settings_privacy_title": "Privacy & gegevens",
   "settings_privacy_body": "Reset wist de opname-index, gecachte inloggegevens, servicestatus en voorkeuren op het apparaat. Deze actie kan niet ongedaan worden gemaakt.",
+  "settings_privacy_restore_head_unit": "Instellingen van het hoofdscherm herstellen",
+  "settings_privacy_restore_head_unit_desc": "Gebruik dit voordat je BladeWatch verwijdert. Zet de instellingen voor wakker blijven, wifi-slaapstand, Doze en toegankelijkheid terug. BladeWatch past ze opnieuw toe bij de volgende start.",
+  "settings_privacy_restore_head_unit_unknown": "Oorspronkelijke waarde onbekend, ongewijzigd gelaten: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "Over BladeWatch",
   "settings_about_version_label": "Versie",
   "settings_about_package_label": "Bouwen",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "Brandstof",
   "dashboard_week_fuel_range": "Brandstofbereik",
   "dashboard_trips_no_data": "Deze week geen ritten geregistreerd",
-  "dashboard_trips_unavailable": "Ga rijden om statistieken te zien",
   "dashboard_trips_loading": "Laden…",
   "dashboard_trips_view_all": "Alle ritten bekijken",
   "dashboard_action_live": "Livebeeld",

@@ -42,6 +42,7 @@ import java.io.InputStreamReader
 import java.net.Socket
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 import kotlin.math.abs
 
@@ -65,6 +66,11 @@ class StatusOverlayService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private val executor = Executors.newSingleThreadExecutor()
     private val running = AtomicBoolean(false)
+
+    // BladeWatch-ot4d.7: one poll chain at a time. A re-entry starts a new chain and bumps this;
+    // a status call of the old chain that is still in flight then does not reschedule itself.
+    // Before, each such re-entry added a loop (three seen on the car, 2026-12-08).
+    private val pollGeneration = AtomicInteger(0)
 
     // Views
     private var recContainer: LinearLayout? = null
@@ -148,7 +154,7 @@ class StatusOverlayService : Service() {
             // immediately so a stale "ACC=off, slow poll" loop doesn't keep
             // us hidden for up to POLL_INTERVAL_ACC_OFF_MS.
             handler.removeCallbacksAndMessages(null)
-            pollStatus()
+            pollStatus(pollGeneration.incrementAndGet())
         }
 
         return START_STICKY
@@ -224,7 +230,7 @@ class StatusOverlayService : Service() {
         }
         removeOverlay()
         handler.removeCallbacksAndMessages(null)
-        pollStatus()
+        pollStatus(pollGeneration.incrementAndGet())
     }
 
     /** Save the pill's current x/y so it survives recreation, restarts and reboots. */
@@ -435,11 +441,11 @@ class StatusOverlayService : Service() {
 
     private fun startPolling() {
         running.set(true)
-        pollStatus()
+        pollStatus(pollGeneration.incrementAndGet())
     }
 
-    private fun pollStatus() {
-        if (!running.get()) return
+    private fun pollStatus(generation: Int = pollGeneration.get()) {
+        if (!running.get() || generation != pollGeneration.get()) return
 
         executor.execute {
             try {
@@ -464,7 +470,7 @@ class StatusOverlayService : Service() {
                 handler.post { updateUI() }
             }
 
-            if (running.get()) {
+            if (mayReschedule(generation, pollGeneration.get(), running.get())) {
                 // Always reschedule. Detect ACC by VALUE on each poll, not by
                 // edge — single-shot SCREEN_ON suspension was racy because
                 // the ACC-on signal propagation (AccSentryDaemon → IPC →
@@ -472,13 +478,13 @@ class StatusOverlayService : Service() {
                 // after wake saw accOn=false and stranded us. Slow-poll
                 // loopback to the in-process daemon HTTP is negligible.
                 val interval = if (accOn) POLL_INTERVAL_MS else POLL_INTERVAL_ACC_OFF_MS
-                handler.postDelayed({ pollStatus() }, interval)
+                handler.postDelayed({ pollStatus(generation) }, interval)
             }
         }
     }
 
     private fun fetchStatus(): GetStatusResponse? = try {
-        ConnectClientProvider.fetchStatusSync()
+        ConnectClientProvider.fetchStatusQuickSync()
     } catch (e: Exception) {
         Log.w(TAG, "fetchStatus failed: " + e.message)
         null
@@ -570,7 +576,9 @@ class StatusOverlayService : Service() {
 
         // Hide overlay when ACC is off — car is parked, no need to show status.
         // We keep polling (at a slower rate) so we can show it again when ACC turns on.
-        if (!accOn) {
+        // Also hidden in reverse (BladeWatch-ot4d.4): the pill is drawn over every app, the car's
+        // reverse-camera view included.
+        if (hiddenForCarState(accOn, currentGear)) {
             overlayView?.visibility = View.GONE
             return
         }
@@ -855,6 +863,14 @@ class StatusOverlayService : Service() {
         private const val DRAG_THRESHOLD = 10
 
         const val ACTION_REFRESH_THEME = "net.bladewatch.app.overlay.REFRESH_THEME"
+
+        /** The pill is not shown while the car is off, nor while it is in reverse. */
+        @JvmStatic
+        internal fun hiddenForCarState(accOn: Boolean, gear: String): Boolean = !accOn || gear == "R"
+
+        /** Whether a finished poll may schedule the next one: only the newest chain does (ot4d.7). */
+        internal fun mayReschedule(chainGeneration: Int, currentGeneration: Int, running: Boolean): Boolean =
+            running && chainGeneration == currentGeneration
 
         /**
          * Check if gear is a driving gear (D, R, S, M, N — not P).

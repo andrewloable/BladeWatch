@@ -1030,6 +1030,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reset clears recordings index, cached credentials, service state, and on-device preferences. The action cannot be undone.';
 
   @override
+  String get settings_privacy_restore_head_unit => 'Restore head unit settings';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'Use before uninstalling BladeWatch. Puts back stay-awake, Wi-Fi sleep, Doze and accessibility settings. BladeWatch applies them again the next time it starts.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Original value not known, left as it is: $keys';
+  }
+
+  @override
   String get settings_about_title => 'About BladeWatch';
 
   @override
@@ -1717,9 +1729,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'No trips recorded this week';
-
-  @override
-  String get dashboard_trips_unavailable => 'Start driving to see stats';
 
   @override
   String get dashboard_trips_loading => 'Loading…';

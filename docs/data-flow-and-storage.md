@@ -31,8 +31,15 @@ cut abruptly, at most about a minute may be lost" (segment length capped to 1 mi
 regardless of `segmentMinutes`). New installs default to Reliability; an existing config
 migrates once to Performance, preserving its pre-existing (uncapped) behaviour.
 
-**Fragmented MP4, off by default (BladeWatch-rdtj.29).** With `recording.fragmentedMp4` on,
-`HardwareEventRecorderGpu` writes each segment through `FragmentedMp4Writer`
+**Fragmented MP4, on by default (BladeWatch-rdtj.29, default changed in BladeWatch-xr14.10).**
+A config without the `recording.fragmentedMp4` key writes fragmented MP4
+(`RecordingMuxer.FRAGMENTED_MP4_DEFAULT`); an explicit `"fragmentedMp4": false` keeps
+MediaMuxer, and so does a config that cannot be read. There is no settings screen for it: the
+key is edited in the config file with every BladeWatch process stopped. Why the default
+changed: with MediaMuxer, six `kill -9` of the camera daemon on 2026-12-08 lost six clips
+(580 MB, about 13 minutes), each deleted later as an orphan. **Not yet re-checked with this
+default** (2026-12-08): the companion on a real Android phone and on Android TV. With the key
+on, `HardwareEventRecorderGpu` writes each segment through `FragmentedMp4Writer`
 (`app/src/main/java/com/loabletech/bladewatch/recording/`) instead of MediaMuxer: `ftyp` and
 a sample-less `moov` first, then one `moof`+`mdat` fragment per group of pictures (a keyframe
 and what follows, about 2 s). A clean stop adds the length (`mehd`), a segment index (`sidx`,
@@ -521,6 +528,17 @@ Common subdirectories:
 
 `StorageSetup` prepares the app-owned external storage directory and requests or grants storage permissions. `StorageManager` also detects external SD-card-style paths and can manage separate storage choices for recordings, surveillance, and trips.
 
+Every saved clip is handed to Android's media index with two shell commands, `am broadcast -a
+android.intent.action.MEDIA_SCANNER_SCAN_FILE` and `content insert` into
+`content://media/external/video/media` (`StorageManager.broadcastFile`). At camera-daemon start the
+same is done for every clip saved since the previous start (marker file
+`/data/local/tmp/bladewatch_last_mediascan`). These commands run **one at a time** on a single
+queue (`SerialShellQueue`), each given up to 90 s. Never start them in parallel: each `am
+broadcast` holds a system_server binder thread until the media process has scanned the file. On
+2026-12-09 a daemon start after a reinstall fired a night's backlog at once (42 broadcasts, about
+15 inserts), the media process could no longer reach system_server, and Android's watchdog
+restarted the whole system, which the driver saw as a black screen.
+
 Two more subdirectories, siblings of `recordings` (both under `recordingsDir.parentFile` in
 `RecordingsApiHandler`), hold server-generated caches rather than recorded media -- neither is
 counted against a storage limit or swept by the retention cleanup above, and both are safe to
@@ -585,6 +603,16 @@ Storage cleanup behavior includes:
 - Minimum supported limit `100 MB`.
 - Maximum limit is dynamic: the effective ceiling is the selected drive's physical free space when known. The static fallback ceiling is `2 TB` (`MAX_LIMIT_MB_INTERNAL` / `MAX_LIMIT_MB_SD_CARD`, both `2_000_000` MB). The proto exposes a separate `max_limit_mb_sd_card` field so the UI can clamp SD-card limits independently from internal.
 - Periodic cleanup checks every `30 seconds`.
+- **Free-space floor on the internal disk** (BladeWatch-di3g.4): the internal disk is
+  Android's own `/data`, so the category limits alone do not decide. When it has less than
+  `StorageManager.MIN_INTERNAL_FREE_BYTES` (1 GB, a calibration constant) free, `ensureSpace`
+  shrinks the category by the shortfall (`targetWithFreeFloor`), the periodic cleanup runs all
+  four categories whatever their fill level, and a new drive recording, sentry event or
+  proximity clip is **not started** on the internal disk (`internalBelowFreeFloor`, logged at
+  ERROR). SD card paths are not floored. A failed free-space read counts as "plenty", so a
+  read error never deletes footage. Known ceiling: a recording already running keeps rotating
+  segments; the 30-second cleanup deletes older footage to make up for it, but cannot if
+  everything left is marked.
 - Avoiding storage-directory switches while recording or surveillance is active.
 - **Marked recordings are never deleted by cleanup** (`MarkedRecordingsStore`,
   BladeWatch-nmao.4). `ensureSpace`'s oldest-first deletion loop skips any file whose
@@ -668,6 +696,22 @@ GPU kernel cache:
 ```
 
 `YoloDetector` enables TFLite GPU kernel serialization (`GpuDelegateFactory.Options.setSerializationParams`) into this directory. The Adreno OpenCL backend otherwise recompiles all GPU kernels on every daemon start (~3–5s); serialization persists the compiled kernels so only the first-ever boot pays that cost. The cache key (`modelToken`) is a SHA-256 content hash of `yolo11n.tflite` plus the TFLite version, so a re-exported model or a runtime bump invalidates stale kernels automatically. The cache is OpenCL-only and silently no-ops on the OpenGL ES backend; a failure to create or write the directory falls back to a bare delegate without disabling GPU.
+
+Permission-grant stamp:
+
+```text
+/data/local/tmp/bladewatch_permissions.stamp
+```
+
+`PermissionGranter` writes the key of the install a full `pm grant` pass completed for: the service host APK's path, size and mtime, read from the daemon's class path (BladeWatch-xr14.4). Later camera-daemon starts on the same install skip the ~142 grants, which each cost a binder call into system_server. Any install changes the key, so the next start grants again. A pass that was interrupted or had a denial writes no stamp. Deleting the file forces a fresh pass, for example after revoking a permission by hand in Settings.
+
+Head-unit settings as they were before BladeWatch:
+
+```text
+/data/local/tmp/bladewatch_stock_settings
+```
+
+Three `key=value` lines (`stay_on_while_plugged_in`, `wifi_sleep_policy`, `accessibility_enabled`), mode 644, no secret. Written once, before BladeWatch first changes those settings, and never overwritten; a value that already equals BladeWatch's own is stored as `unknown`. Read by the "Restore head unit settings" button (BladeWatch-di3g.8; see "System settings BladeWatch changes" in `daemons-and-processes.md`). Deleting it loses the originals for good on a car where BladeWatch has already run.
 
 ## Remote-Access Runtime Files
 

@@ -47,6 +47,17 @@ Note: when daemons are running detached and logging only to files, the logcat ta
 
 - **Daemon logs** (`DaemonLogger`, [DaemonLogger.java:46-47](app/src/main/java/com/loabletech/bladewatch/logging/DaemonLogger.java#L46-L47), rotation at [DaemonLogger.java:332-386](app/src/main/java/com/loabletech/bladewatch/logging/DaemonLogger.java#L332-L386)): rotate by size (`maxFileSizeMB` = 10 by default) to `<name>.log.1`, `.log.2`, `.log.3`; `rotationCount` = 3 by default. Oldest beyond the count is deleted.
 - **Debug app log** ([DebugAppLogger.kt:27-28](app/src/main/java/com/loabletech/bladewatch/logging/DebugAppLogger.kt#L27-L28), rotation at [DebugAppLogger.kt:110-132](app/src/main/java/com/loabletech/bladewatch/logging/DebugAppLogger.kt#L110-L132)): 5 MB/file (`MAX_SIZE_BYTES`), 3 rotations (`MAX_ROTATIONS`).
+- **`cam_daemon.log`** (the watchdog's stdout file): before each launch the watchdog trims it to its last 1 MB once it passes 2 MB (`logCapLine`, BladeWatch-xr14.7). The trim runs while no daemon holds the file open.
+
+### What always survives (BladeWatch-xr14.7)
+
+Logcat holds only minutes on the head unit. On 2026-12-07 the morning's camera restart loop, its ACC events and the health check's kill decisions were all gone by the afternoon. These now always reach a file:
+
+- **Service host, `debug_app.log`:** every `LogManager` WARN and ERROR, whatever the developer-logs toggle says (`DebugAppLogger.incident`; app UID only, so shell-UID daemons never write under the service host's banner). That covers the camera health decisions, written as `[HEALTH] camera: not responsive (age 42s) -> wait (still starting, grace 180s)`, `... -> kill+relaunch` and `... -> skipped (backoff, ...)`; dead sentry, ACC-sentry and Pear relaunches; health-check failures (`Health check failed: ...`); and a replaced startup schedule.
+- **Camera daemon, `cam_daemon.log`:** `DaemonLogger.incident`, which is WARN plus a stdout line. It records the startup milestones (`[STARTUP +Nms] ...`, up to `server threads started` and `=== CAMERA DAEMON READY ===`), the startup ACC probe, every ACC change applied, ACC reconcile corrections, and manual-trip recording pause, resume and missed-ON resume.
+
+Keep `incident` for state changes and failures. A per-frame or per-tick line there would fill the capped file.
+
 ### Session banners — find the current run
 
 Size-based rotation alone does not tell you **which build** wrote a line. A low-volume log

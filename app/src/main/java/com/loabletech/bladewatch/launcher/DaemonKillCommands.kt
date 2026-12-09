@@ -92,6 +92,22 @@ object DaemonKillCommands {
      * `pidof`, never `pgrep`: pgrep consults comm only, which is "main" for every
      * app_process daemon here, so it would report every one of them as dead.
      */
+    /** How long [termWaitKill] gives a daemon to exit after SIGTERM (BladeWatch-xr14.5). */
+    const val TERM_WAIT_SECONDS = 3
+
+    /**
+     * Stops a daemon politely first: SIGTERM, up to [waitSeconds] for it to exit, then SIGKILL
+     * for whatever is left (BladeWatch-xr14.5). The camera daemon closes the shared BYD camera
+     * on SIGTERM; a kill -9 cannot, and repeated kill -9 while it was opening the camera is the
+     * suspected cause of the car's reverse view failing on 2026-12-07 (unverified premise).
+     * killall and pidof match the name, never this shell (see [killByName]).
+     */
+    @JvmStatic
+    fun termWaitKill(name: String, waitSeconds: Int = TERM_WAIT_SECONDS): String =
+        "killall $name 2>/dev/null; " +
+            "i=0; while [ \$i -lt $waitSeconds ] && pidof $name > /dev/null; do sleep 1; i=\$((i+1)); done; " +
+            killByName(name)
+
     @JvmStatic
     fun isRunningByName(name: String): String =
         "pidof $name > /dev/null && echo yes || echo no"

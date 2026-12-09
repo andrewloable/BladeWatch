@@ -1047,6 +1047,19 @@ class AppLocalizationsIt extends AppLocalizations {
       'Il ripristino elimina l\'indice di registrazione, le credenziali in cache, lo stato del servizio e le preferenze sul dispositivo. L\'operazione non può essere annullata.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Ripristina le impostazioni dell\'unità';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'Da usare prima di disinstallare BladeWatch. Ripristina le impostazioni di schermo attivo, sospensione Wi-Fi, Doze e accessibilità. BladeWatch le applica di nuovo al prossimo avvio.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Valore originale sconosciuto, lasciato com\'è: $keys';
+  }
+
+  @override
   String get settings_about_title => 'A proposito di BladeWatch';
 
   @override
@@ -1746,10 +1759,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get dashboard_trips_no_data =>
       'Nessun viaggio registrato questa settimana';
-
-  @override
-  String get dashboard_trips_unavailable =>
-      'Inizia a guidare per vedere le statistiche';
 
   @override
   String get dashboard_trips_loading => 'Caricamento…';

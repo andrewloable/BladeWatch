@@ -147,7 +147,7 @@ void main() {
       expect(c.tripStats.tripCount, 0);
     });
 
-    test('an RPC failure leaves trip stats unavailable rather than crashing refresh()', () async {
+    test('an RPC failure keeps trip stats loading rather than crashing refresh()', () async {
       rpc.stubError('TripsService', 'ListTrips', const ConnectError('unavailable', 'daemon down'));
       rpc.stubJson('RecordingsService', 'ListRecordings', {'recordings': [], 'total': 0});
       rpc.stubJson('SystemService', 'GetStatus', {'deviceId': 'd', 'recording': []});
@@ -161,8 +161,30 @@ void main() {
 
       await c.refresh();
 
+      // BladeWatch-xr14.9: a failed load is not "no trips"; the card keeps its spinner.
       expect(c.tripStats.available, isFalse);
-      expect(c.tripStats.loading, isFalse);
+      expect(c.tripStats.loading, isTrue);
+    });
+
+    test('a failed reload keeps the figures already shown', () async {
+      rpc.stubJson('TripsService', 'ListTrips', {
+        'trips': [
+          {'id': '1', 'distanceKm': 9.0, 'durationSeconds': 780},
+        ],
+      });
+      rpc.stubJson('RecordingsService', 'ListRecordings', {'recordings': [], 'total': 0});
+      rpc.stubJson('SystemService', 'GetStatus', {'deviceId': 'd', 'recording': []});
+      rpc.stubJson('SystemService', 'GetSohNominal', {});
+      rpc.stubJson('SystemService', 'GetSelectedModel', {});
+      channel.stub('daemon', 'processStatus', {'status': 'ok', 'daemons': {}});
+      final c = buildController();
+      await c.refresh();
+      rpc.stubError('TripsService', 'ListTrips', const ConnectError('unavailable', 'daemon restarting'));
+
+      await c.refreshTrips();
+
+      expect(c.tripStats.available, isTrue);
+      expect(c.tripStats.tripCount, 1);
     });
   });
 

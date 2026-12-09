@@ -273,6 +273,14 @@
   "cd_settings_subrail": "सेटिंग उप-रेल",
   "settings_privacy_title": "गोपनीयता और डेटा",
   "settings_privacy_body": "रीसेट रिकॉर्डिंग सूचकांक, कैश किए गए क्रेडेंशियल, सेवा स्थिति, और डिवाइस पर वरीयताओं को साफ करता है। कार्रवाई को रद्द नहीं किया जा सकता है।",
+  "settings_privacy_restore_head_unit": "हेड यूनिट की सेटिंग्स वापस लाएँ",
+  "settings_privacy_restore_head_unit_desc": "BladeWatch को अनइंस्टॉल करने से पहले इस्तेमाल करें। स्क्रीन चालू रखने, वाई-फ़ाई स्लीप, Doze और एक्सेसिबिलिटी की सेटिंग्स वापस लाता है। BladeWatch अगली बार शुरू होने पर इन्हें फिर से लागू करता है।",
+  "settings_privacy_restore_head_unit_unknown": "मूल मान पता नहीं, जैसा है वैसा छोड़ा गया: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "BladeWatch के बारे में",
   "settings_about_version_label": "संस्करण",
   "settings_about_package_label": "निर्माण",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "ईंधन",
   "dashboard_week_fuel_range": "ईंधन रेंज",
   "dashboard_trips_no_data": "इस सप्ताह कोई यात्रा दर्ज नहीं",
-  "dashboard_trips_unavailable": "आँकड़े देखने के लिए ड्राइव करें",
   "dashboard_trips_loading": "लोड हो रहा है…",
   "dashboard_trips_view_all": "सभी यात्राएँ देखें",
   "dashboard_action_live": "लाइव दृश्य",

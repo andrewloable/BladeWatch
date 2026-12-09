@@ -273,6 +273,14 @@
   "cd_settings_subrail": "เมนูตั้งค่าย่อย",
   "settings_privacy_title": "ความเป็นส่วนตัวและข้อมูล",
   "settings_privacy_body": "รีเซ็ตจะล้างข้อมูลการบันทึกวิดีโอ ข้อมูลการเข้าสู่ระบบที่เก็บไว้ สถานะบริการ และการตั้งค่าบนเครื่อง ทำแล้วกู้คืนไม่ได้นะ",
+  "settings_privacy_restore_head_unit": "คืนค่าการตั้งค่าของหน้าจอกลาง",
+  "settings_privacy_restore_head_unit_desc": "ใช้ก่อนถอนการติดตั้ง BladeWatch คืนค่าการตั้งค่าเปิดหน้าจอค้าง โหมดพัก Wi-Fi, Doze และการช่วยเหลือพิเศษ BladeWatch จะใช้ค่าเหล่านี้อีกครั้งเมื่อเริ่มทำงานครั้งถัดไป",
+  "settings_privacy_restore_head_unit_unknown": "ไม่ทราบค่าเดิม จึงปล่อยไว้ตามเดิม: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "เกี่ยวกับ BladeWatch",
   "settings_about_version_label": "เวอร์ชัน",
   "settings_about_package_label": "บิลด์",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "น้ำมัน",
   "dashboard_week_fuel_range": "ระยะทางน้ำมัน",
   "dashboard_trips_no_data": "ยังไม่มีทริปในสัปดาห์นี้",
-  "dashboard_trips_unavailable": "เริ่มขับเพื่อดูสถิติ",
   "dashboard_trips_loading": "กำลังโหลด…",
   "dashboard_trips_view_all": "ดูทริปทั้งหมด",
   "dashboard_action_live": "ภาพสด",

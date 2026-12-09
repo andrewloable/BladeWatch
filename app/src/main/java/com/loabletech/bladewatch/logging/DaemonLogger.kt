@@ -90,6 +90,20 @@ class DaemonLogger private constructor(
 
     fun warn(message: String?) = log(Level.WARN, message)
 
+    /**
+     * A rare event that must stay traceable after the fact (BladeWatch-xr14.7): logged as WARN, and
+     * ALSO written to stdout, which the watchdog appends to the daemon's /data/local/tmp log. Logcat
+     * holds only minutes on the head unit, so on 2026-12-07 the morning's ACC and restart events
+     * were gone by the afternoon. Keep it to state changes and failures, never per-frame or
+     * per-tick lines: the stdout file is size-capped, not rotated.
+     */
+    fun incident(message: String?) {
+        log(Level.WARN, message)
+        if (globalConfig.enableStdoutLog) {
+            println("$tag: [" + timestampFormat.format(Date()) + "] " + (SecretRedactor.redactMessage(message) ?: "null"))
+        }
+    }
+
     fun error(message: String?) = log(Level.ERROR, message)
 
     /** Log an error and append the stack trace to the file. */

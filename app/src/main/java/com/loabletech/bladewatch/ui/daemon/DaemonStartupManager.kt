@@ -54,6 +54,24 @@ class DaemonStartupManager(
         }
 
         /**
+         * One health-check tick: [run] the check, then ALWAYS [reschedule] (BladeWatch-xr14.2).
+         * The two used to run in sequence on the main Handler, so anything [run] threw -- on
+         * 2026-12-07 a DeadSystemException once system_server had died -- crashed the service host
+         * and, had it survived, would have skipped the reschedule and ended health checks for good.
+         * Errors are left alone: only an Exception is a failed check.
+         */
+        @JvmStatic
+        internal fun healthTick(run: () -> Unit, reschedule: () -> Unit, onError: (Exception) -> Unit) {
+            try {
+                run()
+            } catch (e: Exception) {
+                onError(e)
+            } finally {
+                reschedule()
+            }
+        }
+
+        /**
          * Whether a health check that found [type] not running should start it again.
          *
          * An optional daemon's switch is read again NOW, not trusted from the top of the health
@@ -63,6 +81,39 @@ class DaemonStartupManager(
         @JvmStatic
         internal fun shouldRelaunch(type: DaemonType, isRunning: Boolean, enabledNow: () -> Boolean): Boolean =
             !isRunning && (type !in OPTIONAL_DAEMONS || enabledNow())
+
+        /**
+         * The one manager whose startup work and health-check loop may run (BladeWatch-xr14.3).
+         *
+         * Every MainActivity.onCreate builds its own manager, and startOnBoot another, each with
+         * its own Handler. initializeOnAppLaunch only cancels work ITS instance queued, and
+         * MainActivity deliberately never cancels in onDestroy, so every launch added a loop that
+         * ran for the life of the process: measured on the head unit 2026-12-07, three launches
+         * 5 s apart left three "Daemon health check started" lines under one PID. Each loop
+         * relaunched daemons on its own 30 s timer (relaunches 18-23 s apart that morning) and
+         * Pear was started twice ("another PearDaemon instance holds the singleton lock").
+         *
+         * A manager that starts its schedule claims this slot, which cancels the previous holder's
+         * pending work and loop. Replacing, not refusing, keeps BladeWatch-3lbz: the newest call is
+         * the one that must run.
+         */
+        internal class SingleActive<T : Any>(private val cancel: (T) -> Unit) {
+            private var current: T? = null
+
+            /** Make [next] the active one; returns the holder it replaced, if any. */
+            @Synchronized
+            fun claim(next: T): T? {
+                val previous = current
+                current = next
+                if (previous != null && previous !== next) {
+                    cancel(previous)
+                    return previous
+                }
+                return null
+            }
+        }
+
+        private val activeManager = SingleActive<DaemonStartupManager> { it.stopScheduledWork() }
 
         // Keep strong reference to prevent GC during delayed startup
         @Volatile
@@ -106,6 +157,7 @@ class DaemonStartupManager(
         // the loop we just cancelled.
         handler.removeCallbacksAndMessages(null)
         healthCheckRunning = false
+        claimActive("app launch")
 
         initStartTime = System.currentTimeMillis()
         log.info(TAG, "=== Initializing daemon startup on app launch ===")
@@ -169,6 +221,7 @@ class DaemonStartupManager(
     }*/
 
     private fun initializeOnBoot() {
+        claimActive("boot")
         initStartTime = System.currentTimeMillis()
         log.info(TAG, "=== Initializing daemon startup on boot ===")
         log.info(TAG, "Waiting 45 seconds before starting daemons (system stabilization)...")
@@ -249,7 +302,7 @@ class DaemonStartupManager(
             if (!running) {
                 log.info(TAG, "Boot: Starting Camera Daemon...")
                 val nativeLibDir = context.applicationInfo.nativeLibraryDir
-                val outputDir = context.getExternalFilesDir(null)?.absolutePath ?: context.filesDir.absolutePath
+                val outputDir = cameraOutputDir()
                 logT("launchDaemon(CameraDaemon) begin")
                 adbLauncher.launchDaemon(outputDir, nativeLibDir, createTimedLogCallback("CameraDaemon"))
             } else {
@@ -434,8 +487,11 @@ class DaemonStartupManager(
     private fun scheduleNextHealthCheck() {
         handler.postDelayed({
             if (healthCheckRunning) {
-                runHealthCheck()
-                scheduleNextHealthCheck()
+                healthTick(
+                    run = ::runHealthCheck,
+                    reschedule = ::scheduleNextHealthCheck,
+                    onError = { e -> log.error(TAG, "Health check failed: ${e.message}", e) },
+                )
             }
         }, HEALTH_CHECK_INTERVAL_MS)
     }
@@ -460,8 +516,12 @@ class DaemonStartupManager(
         // existence (ps) AND port responsiveness (nc -z). The launch method
         // handles three cases:
         //   1. Running + responsive → no-op (reports "already running")
-        //   2. Running but stale (port dead) → kills stale and relaunches
+        //   2. Running but stale (port dead) → kills stale and relaunches -- but only once the
+        //      process is older than DaemonLauncher.CAMERA_STARTUP_GRACE_MS: the port opens at
+        //      the END of startup, and killing young daemons was the 2026-12-07 restart loop
+        //      (BladeWatch-xr14.1)
         //   3. Not running → launches fresh
+        // Health-check relaunches that never yield a responsive daemon back off after three.
         // This prevents false-positive relaunches from transient ADB blips
         // (isDaemonRunning returns false momentarily) and catches stale
         // processes that ps shows but won't accept connections.
@@ -489,8 +549,10 @@ class DaemonStartupManager(
             when (type) {
                 DaemonType.CAMERA_DAEMON -> {
                     val nativeLibDir = context.applicationInfo.nativeLibraryDir
-                    val outputDir = context.getExternalFilesDir(null)?.absolutePath ?: context.filesDir.absolutePath
-                    adbLauncher.launchDaemon(outputDir, nativeLibDir, createLogCallback("HealthCheck-Camera"))
+                    val outputDir = cameraOutputDir()
+                    adbLauncher.launchDaemon(
+                        outputDir, nativeLibDir, createLogCallback("HealthCheck-Camera"), fromHealthCheck = true
+                    )
                 }
                 DaemonType.SENTRY_DAEMON -> {
                     adbLauncher.launchSentryDaemon(createLogCallback("HealthCheck-Sentry"))
@@ -507,6 +569,32 @@ class DaemonStartupManager(
                 }
             }
         }
+    }
+
+    /**
+     * The camera daemon's output dir. The external-files lookup is a binder call into system_server; when
+     * system_server has died it throws DeadSystemException wrapped in a RuntimeException, which
+     * crashed the service host from inside the health check on 2026-12-07 (BladeWatch-xr14.2).
+     */
+    private fun cameraOutputDir(): String =
+        try {
+            context.getExternalFilesDir(null)?.absolutePath
+        } catch (e: RuntimeException) {
+            log.warn(TAG, "External files dir lookup failed (${e.message}); using filesDir")
+            null
+        } ?: context.filesDir.absolutePath
+
+    /** Take the process's single startup/health-check slot, stopping whoever held it. */
+    private fun claimActive(path: String) {
+        if (activeManager.claim(this) != null) {
+            log.warn(TAG, "Startup ($path) replaced an earlier manager's schedule and health-check loop")
+        }
+    }
+
+    /** Cancel queued startup work and the health-check loop. Leaves the ADB connection open. */
+    private fun stopScheduledWork() {
+        healthCheckRunning = false
+        handler.removeCallbacksAndMessages(null)
     }
 
     fun cleanup() {

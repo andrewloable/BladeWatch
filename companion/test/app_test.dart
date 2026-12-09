@@ -489,7 +489,14 @@ void main() {
       await settle(tester);
       expect(find.byType(SettingsScreen), findsOneWidget);
 
+      // Paused, then back: a paused app draws no frame, so what the owner sees is checked on
+      // return. (This used to pass while still paused only because the title bar's pulse, then a
+      // per-frame animation, already had a frame queued -- BladeWatch-di3g.9.)
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await settle(tester);
+      for (final back in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(back);
+      }
       await settle(tester);
 
       expect(find.byType(DashboardScreen), findsOneWidget);

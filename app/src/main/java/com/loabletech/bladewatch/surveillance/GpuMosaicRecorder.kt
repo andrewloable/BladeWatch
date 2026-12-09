@@ -79,6 +79,10 @@ class GpuMosaicRecorder {
     @Volatile
     private var recording = false
 
+    /** Whether the "below the free-space floor" refusal was already logged (BladeWatch-di3g.4). */
+    @Volatile
+    private var belowFloorLogged = false
+
     private val recordingLock = Any()
 
     /** APA mode: passthrough instead of mosaic split */
@@ -605,6 +609,18 @@ class GpuMosaicRecorder {
 
             // Reserve ~100MB for new recording
             storageManager.ensureRecordingsSpace(100L * 1024 * 1024)
+
+            // BladeWatch-di3g.4: last line of defence. Cleanup cannot always get the disk
+            // back above the floor (marked clips are never deleted, other apps use the
+            // disk too), and filling Android's /data breaks the head unit.
+            if (storageManager.internalBelowFreeFloor(targetDir)) {
+                if (!belowFloorLogged) {
+                    belowFloorLogged = true
+                    logger.error("internal storage below the free-space floor — not recording")
+                }
+                return
+            }
+            belowFloorLogged = false
 
             // Generate filename with timestamp
             startRecording(File(targetDir, prefix + "_" + timestamp() + ".mp4").absolutePath)

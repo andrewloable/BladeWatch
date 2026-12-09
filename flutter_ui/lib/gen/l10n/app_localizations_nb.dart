@@ -1031,6 +1031,19 @@ class AppLocalizationsNb extends AppLocalizations {
       'Tilbakestilling tømmer opptaksindeksen, hurtigbufrede opplysninger, tjenestetilstanden og innstillinger på enheten. Handlingen kan ikke angres.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Gjenopprett innstillingene på hovedenheten';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'Brukes før du avinstallerer BladeWatch. Setter tilbake innstillingene for å holde skjermen våken, Wi-Fi-hvile, Doze og tilgjengelighet. BladeWatch bruker dem igjen neste gang den starter.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Opprinnelig verdi er ukjent, latt være som den er: $keys';
+  }
+
+  @override
   String get settings_about_title => 'Om BladeWatch';
 
   @override
@@ -1721,10 +1734,6 @@ class AppLocalizationsNb extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'Ingen turer registrert denne uken';
-
-  @override
-  String get dashboard_trips_unavailable =>
-      'Begynn å kjøre for å se statistikk';
 
   @override
   String get dashboard_trips_loading => 'Laster…';

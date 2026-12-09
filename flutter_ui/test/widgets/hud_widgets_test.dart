@@ -45,9 +45,9 @@ void main() {
   });
 
   group('HudPulse', () {
-    // MaterialApp's page route has FadeTransitions of its own: look only inside the pulse.
-    final fade = find.descendant(of: find.byType(HudPulse), matching: find.byType(FadeTransition));
-    double opacityAt(WidgetTester tester) => tester.widget<FadeTransition>(fade).opacity.value;
+    // Look only inside the pulse: the page route has opacity widgets of its own.
+    final fade = find.descendant(of: find.byType(HudPulse), matching: find.byType(Opacity));
+    double opacityAt(WidgetTester tester) => tester.widget<Opacity>(fade).opacity;
 
     testWidgets('pulses 1 -> 0.5 -> 1 over two seconds', (tester) async {
       await tester.pumpWidget(_app(const HudPulse(child: SizedBox(width: 8, height: 8))));
@@ -58,6 +58,19 @@ void main() {
       expect(opacityAt(tester), closeTo(1.0, 0.001));
       await tester.pump(const Duration(milliseconds: 500));
       expect(opacityAt(tester), lessThan(1.0), reason: 'it repeats');
+    });
+
+    // BladeWatch-di3g.9: on a Ticker this asked for 60 frames a second, and the whole screen was
+    // re-rastered for each: half a CPU core on the head unit for an 8 px square.
+    testWidgets('asks for a frame only once per step, not on every vsync', (tester) async {
+      await tester.pumpWidget(_app(const HudPulse(child: SizedBox(width: 8, height: 8))));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.binding.hasScheduledFrame, isFalse, reason: 'between two steps nothing is drawn');
+      expect(opacityAt(tester), closeTo(1.0, 0.001));
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
+      expect(opacityAt(tester), lessThan(1.0), reason: 'the first step, at 200 ms');
+      expect(HudPulse.step, greaterThanOrEqualTo(const Duration(milliseconds: 100)));
     });
 
     testWidgets('is a plain child and schedules no frames when animations are disabled', (tester) async {

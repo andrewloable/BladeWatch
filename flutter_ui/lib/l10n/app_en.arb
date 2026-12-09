@@ -768,6 +768,14 @@
   "@settings_privacy_title": {},
   "settings_privacy_body": "Reset clears recordings index, cached credentials, service state, and on-device preferences. The action cannot be undone.",
   "@settings_privacy_body": {},
+  "settings_privacy_restore_head_unit": "Restore head unit settings",
+  "settings_privacy_restore_head_unit_desc": "Use before uninstalling BladeWatch. Puts back stay-awake, Wi-Fi sleep, Doze and accessibility settings. BladeWatch applies them again the next time it starts.",
+  "settings_privacy_restore_head_unit_unknown": "Original value not known, left as it is: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "About BladeWatch",
   "@settings_about_title": {},
   "settings_about_version_label": "Version",
@@ -1255,8 +1263,6 @@
   "@dashboard_week_fuel_range": {},
   "dashboard_trips_no_data": "No trips recorded this week",
   "@dashboard_trips_no_data": {},
-  "dashboard_trips_unavailable": "Start driving to see stats",
-  "@dashboard_trips_unavailable": {},
   "dashboard_trips_loading": "Loading…",
   "@dashboard_trips_loading": {},
   "dashboard_trips_view_all": "View all trips",

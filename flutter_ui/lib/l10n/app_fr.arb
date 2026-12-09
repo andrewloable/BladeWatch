@@ -273,6 +273,14 @@
   "cd_settings_subrail": "Barre latérale des paramètres",
   "settings_privacy_title": "Confidentialité et données",
   "settings_privacy_body": "La réinitialisation efface l'index d'enregistrement, les identifiants en cache, l'état des services et les préférences sur l'appareil. Cette action est irréversible.",
+  "settings_privacy_restore_head_unit": "Restaurer les réglages de l'écran central",
+  "settings_privacy_restore_head_unit_desc": "À utiliser avant de désinstaller BladeWatch. Rétablit les réglages de maintien en éveil, de veille Wi-Fi, de Doze et d'accessibilité. BladeWatch les applique de nouveau à son prochain démarrage.",
+  "settings_privacy_restore_head_unit_unknown": "Valeur d'origine inconnue, laissée telle quelle : {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "À propos de BladeWatch",
   "settings_about_version_label": "La version",
   "settings_about_package_label": "Construire",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "Carburant",
   "dashboard_week_fuel_range": "Autonomie carburant",
   "dashboard_trips_no_data": "Aucun trajet enregistré cette semaine",
-  "dashboard_trips_unavailable": "Commencez à conduire pour voir les stats",
   "dashboard_trips_loading": "Chargement…",
   "dashboard_trips_view_all": "Voir tous les trajets",
   "dashboard_action_live": "Vue en direct",

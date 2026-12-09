@@ -273,6 +273,14 @@
   "cd_settings_subrail": "设置侧栏",
   "settings_privacy_title": "隐私与数据",
   "settings_privacy_body": "重置将清除录像索引、缓存凭证、服务状态及设备端偏好设置。此操作不可撤销。",
+  "settings_privacy_restore_head_unit": "恢复车机设置",
+  "settings_privacy_restore_head_unit_desc": "请在卸载 BladeWatch 之前使用。恢复保持唤醒、Wi-Fi 休眠、Doze 和无障碍设置。BladeWatch 下次启动时会再次应用这些设置。",
+  "settings_privacy_restore_head_unit_unknown": "原始值未知，保持不变：{keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "关于BladeWatch",
   "settings_about_version_label": "版本",
   "settings_about_package_label": "建设",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "燃油",
   "dashboard_week_fuel_range": "燃油续航",
   "dashboard_trips_no_data": "本周暂无行程记录",
-  "dashboard_trips_unavailable": "开始驾驶以查看统计",
   "dashboard_trips_loading": "加载中…",
   "dashboard_trips_view_all": "查看所有行程",
   "dashboard_action_live": "现场视频",

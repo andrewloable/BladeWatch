@@ -45,6 +45,19 @@ class AccReconciler(private val required: Int = 2) {
         const val POWER_LEVEL_OFF = 0
         const val POWER_LEVEL_ON = 2
 
+        /**
+         * Whether the hardware shows the car mid-way between states relative to what the daemon
+         * believes (BladeWatch-xr14.6): the ACC level (1) either way, or a definite ON/OFF the daemon
+         * has not applied. A failed read (null) is no evidence of a transition.
+         */
+        @JvmStatic
+        fun transitionUnderway(believedOn: Boolean, hardwareLevel: Int?): Boolean = when {
+            hardwareLevel == null -> false
+            hardwareLevel >= POWER_LEVEL_ON -> !believedOn
+            hardwareLevel == POWER_LEVEL_OFF -> believedOn
+            else -> true
+        }
+
         /** How often the caller reads the hardware. Two readings: a missed ACC is fixed within ~60 s. */
         const val INTERVAL_SECONDS = 30L
     }

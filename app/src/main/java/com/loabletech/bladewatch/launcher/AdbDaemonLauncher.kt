@@ -68,13 +68,20 @@ class AdbDaemonLauncher(private val context: Context) {
     // ==================== DAEMON LAUNCHING ====================
     
     /**
-     * Launch the CameraDaemon via ADB loopback.
+     * Launch the CameraDaemon via ADB loopback. [fromHealthCheck] lets repeated automatic
+     * relaunches back off (BladeWatch-xr14.1); an owner's start never does.
      */
-    fun launchDaemon(outputDir: String, nativeLibDir: String, callback: LaunchCallback) {
+    fun launchDaemon(
+        outputDir: String,
+        nativeLibDir: String,
+        callback: LaunchCallback,
+        fromHealthCheck: Boolean = false,
+    ) {
         daemonLauncher.launchCameraDaemon(
             outputDir = outputDir,
             nativeLibDir = nativeLibDir,
-            callback = callback.toDaemonCallback()
+            callback = callback.toDaemonCallback(),
+            fromHealthCheck = fromHealthCheck,
         )
     }
     
@@ -176,19 +183,6 @@ class AdbDaemonLauncher(private val context: Context) {
         })
     }
     
-    /**
-     * Send wake-up broadcasts to keep system active.
-     */
-    fun pokeMcuViaShell(callback: LaunchCallback? = null) {
-        serviceLauncher.sendWakeUpBroadcasts(callback?.toServiceCallback())
-    }
-    
-    /**
-     * Turn screen off to reduce power consumption.
-     */
-    fun turnScreenOff(callback: LaunchCallback? = null) {
-        serviceLauncher.turnScreenOff(callback?.toServiceCallback())
-    }
     
     // ==================== ACC/WIFI MANAGEMENT ====================
     

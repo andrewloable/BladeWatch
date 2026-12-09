@@ -267,7 +267,9 @@ class DashboardController extends ChangeNotifier with DisposedSafeNotifier {
         costs: TripCosts.of(trips),
       );
     } catch (_) {
-      _tripStats = const TripStatsState.unavailable();
+      // A failed load (the daemon restarting, say) is not an empty week: keep the last figures,
+      // or keep loading until the screen's 15 s tick retries (BladeWatch-xr14.9).
+      if (!_tripStats.available) _tripStats = const TripStatsState.loading();
     }
   }
 

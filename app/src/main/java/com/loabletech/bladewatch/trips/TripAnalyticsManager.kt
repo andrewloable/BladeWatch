@@ -190,6 +190,26 @@ class TripAnalyticsManager {
     }
 
     /**
+     * Resume a manual trip that is still paused while the hardware reads the car ON
+     * (BladeWatch-xr14.8). Called with every AccReconciler reading.
+     *
+     * A manual trip pauses at ACC OFF and resumes only on [onAccOn]. If that ON is lost -- on
+     * 2026-12-07 the camera daemon was restarted just as the car came back on -- nothing resumed
+     * it: the restarted daemon's startup probe sets ACC ON in memory without calling [onAccOn], so
+     * the reconciler then saw no disagreement either. Trip 1857 lost six hours of route and was
+     * drawn as one 157 km straight line.
+     */
+    fun reconcileAccFromHardware(powerLevel: Int?) {
+        if (!enabled) return
+        val r = recorder ?: return
+        if (!shouldResumeOnHardwareAcc(detector?.isManualTripActive() == true, r.isPaused, powerLevel)) return
+        logger.incident("Manual trip recording resumed: hardware ACC ON but the trip was paused (missed ACC ON)")
+        r.resume()
+        reminder.onAcc(true)
+        persistReminder()
+    }
+
+    /**
      * Called when ACC comes ON (car powering up). Probes the current gear and auto-starts a
      * trip if already in a driving gear. This covers the case where the gear changed to D
      * before the GearMonitor listener was re-registered, or the gear event was lost during the
@@ -1005,6 +1025,16 @@ class TripAnalyticsManager {
 
     companion object {
         private val logger = DaemonLogger.getInstance("TripAnalyticsManager")
+
+        /**
+         * Whether a paused manual trip should start recording again because the hardware says the
+         * car is on (BladeWatch-xr14.8). Only a definite ON (power level 2 ON or 3 OK) counts: a
+         * failed read, OFF or the in-between ACC level never resumes, since recording while parked
+         * writes GPS drift into the trip.
+         */
+        @JvmStatic
+        internal fun shouldResumeOnHardwareAcc(manualActive: Boolean, paused: Boolean, powerLevel: Int?): Boolean =
+            manualActive && paused && powerLevel != null && powerLevel >= 2
 
         /**
          * Where the open manual trip is saved: next to the trip database, which already lives on

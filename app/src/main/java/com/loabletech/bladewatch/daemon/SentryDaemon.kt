@@ -682,7 +682,8 @@ object SentryDaemon {
         // Whitelist from battery optimization
         execShell("dumpsys deviceidle whitelist +$pkg")
 
-        // Apply power settings
+        // Apply power settings (BladeWatch-di3g.8: the originals are recorded first, once)
+        execShell(net.bladewatch.app.launcher.HeadUnitSettings.captureCommand())
         execShell("settings put global wifi_sleep_policy 2")
         execShell("settings put global stay_on_while_plugged_in 7")
 

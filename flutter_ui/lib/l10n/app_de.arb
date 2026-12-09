@@ -274,6 +274,14 @@
   "cd_settings_subrail": "Einstellungen-Unterleiste",
   "settings_privacy_title": "Datenschutz und Daten",
   "settings_privacy_body": "Zurücksetzen löscht den Aufnahmeindex, gespeicherte Anmeldedaten, den Dienststatus und die gerätebezogenen Einstellungen. Diese Aktion kann nicht rückgängig gemacht werden.",
+  "settings_privacy_restore_head_unit": "Einstellungen des Displays wiederherstellen",
+  "settings_privacy_restore_head_unit_desc": "Vor dem Deinstallieren von BladeWatch verwenden. Stellt die Einstellungen für Wachbleiben, WLAN-Ruhezustand, Doze und Bedienungshilfen wieder her. BladeWatch wendet sie beim nächsten Start erneut an.",
+  "settings_privacy_restore_head_unit_unknown": "Ursprünglicher Wert unbekannt, unverändert gelassen: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "Über BladeWatch",
   "settings_about_version_label": "Version",
   "settings_about_package_label": "Bauen Sie",
@@ -496,7 +504,6 @@
   "dashboard_week_fuel": "Kraftstoff",
   "dashboard_week_fuel_range": "Kraftstoffreichweite",
   "dashboard_trips_no_data": "Diese Woche keine Fahrten aufgezeichnet",
-  "dashboard_trips_unavailable": "Losfahren, um Statistiken zu sehen",
   "dashboard_trips_loading": "Wird geladen…",
   "dashboard_trips_view_all": "Alle Fahrten anzeigen",
   "dashboard_action_live": "Live-Ansicht",

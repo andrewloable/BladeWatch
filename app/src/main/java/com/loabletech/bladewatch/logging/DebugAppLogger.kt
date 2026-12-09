@@ -92,6 +92,15 @@ object DebugAppLogger {
     fun error(tag: String, message: String) = log(tag, message, "ERROR")
 
     /**
+     * A warning or error from the service host (BladeWatch-xr14.7). Unconditional, like [logCrash]:
+     * health-check decisions and failures must be traceable later whatever the developer toggle
+     * says -- on 2026-12-07 the restart loop's kills lived only in logcat, which keeps minutes.
+     */
+    fun incident(tag: String, message: String, level: String) {
+        writeLine("[${timestampFmt.format(Date())}] [$level] [$tag] $message")
+    }
+
+    /**
      * Log a lifecycle event: e.g. logLifecycle("MainActivity", "onCreate").
      * Convenience wrapper that bundles class name + method into one line.
      */

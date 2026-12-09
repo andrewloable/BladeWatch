@@ -1011,6 +1011,18 @@ class AppLocalizationsJa extends AppLocalizations {
       'リセットすると、録画インデックス、キャッシュされた認証情報、サービスの状態、およびデバイス上の設定がクリアされます。この操作は元に戻せません。';
 
   @override
+  String get settings_privacy_restore_head_unit => 'ヘッドユニットの設定を元に戻す';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'BladeWatch をアンインストールする前に使います。スリープしない設定、Wi-Fi スリープ、Doze、ユーザー補助の設定を元に戻します。BladeWatch は次回の起動時にこれらを再び適用します。';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return '元の値が不明なため、そのままにしました: $keys';
+  }
+
+  @override
   String get settings_about_title => 'BladeWatchについて';
 
   @override
@@ -1674,9 +1686,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => '今週の走行記録はありません';
-
-  @override
-  String get dashboard_trips_unavailable => '運転を開始すると統計が表示されます';
 
   @override
   String get dashboard_trips_loading => '読み込み中…';

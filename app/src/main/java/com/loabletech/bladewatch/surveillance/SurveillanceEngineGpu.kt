@@ -2531,6 +2531,13 @@ class SurveillanceEngineGpu {
             storageManager = null
         }
         val smRef = storageManager
+        // BladeWatch-di3g.4: never start an event file on an internal disk that is below
+        // the free-space floor. The cleanup below still runs, so a later event can record.
+        val belowFloor = try {
+            smRef != null && smRef.internalBelowFreeFloor(eventOutputDir)
+        } catch (e: Exception) {
+            false
+        }
         if (smRef != null) {
             aiExecutor.execute {
                 try {
@@ -2539,6 +2546,11 @@ class SurveillanceEngineGpu {
                     logger.warn("Async storage cleanup failed: " + e.message)
                 }
             }
+        }
+
+        if (belowFloor) {
+            logger.error("internal storage below the free-space floor — not recording this event")
+            return
         }
 
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())

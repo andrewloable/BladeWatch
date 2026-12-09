@@ -46,7 +46,7 @@ int snapStorageMb(int mb, int minMb, int maxMb) {
 ///
 /// Native's `infoRow()` right-aligns the path and lets the TextView ellipsise
 /// when it does not fit — verified on the head unit, where the full
-/// `/storage/E3B7-10F2/BladeWatch/recordings` does fit. A bare [Text] in a
+/// `/storage/XXXX-XXXX/BladeWatch/recordings` does fit. A bare [Text] in a
 /// [ListTile.trailing] gets loose constraints and would overflow instead of
 /// ellipsising, so the width is capped here.
 ///

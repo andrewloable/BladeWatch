@@ -97,9 +97,10 @@ class ServiceLauncher(
         logManager.info(TAG, "Enabling AccessibilityService keep-alive...")
         callback.onLog("Enabling AccessibilityService keep-alive...")
 
-        val serviceName = "$PACKAGE_NAME/$PACKAGE_NAME.services.KeepAliveAccessibilityService"
+        val serviceName = HeadUnitSettings.KEEP_ALIVE_SERVICE
 
         val commands = listOf(
+            HeadUnitSettings.captureCommand(), // BladeWatch-di3g.8: originals first, once
             // Get current enabled services and append ours (don't overwrite existing ones)
             "current=\$(settings get secure enabled_accessibility_services 2>/dev/null); " +
                 "if echo \"\$current\" | grep -q '$serviceName'; then " +
@@ -128,6 +129,7 @@ class ServiceLauncher(
         callback.onLog("Applying power settings...")
         
         val commands = listOf(
+            HeadUnitSettings.captureCommand(), // BladeWatch-di3g.8: originals first, once
             // Force Wi-Fi to NEVER sleep
             "settings put global wifi_sleep_policy 2",
             // Force "Stay Awake" on AC/USB/Wireless (7)
@@ -140,49 +142,6 @@ class ServiceLauncher(
             logManager.info(TAG, "Power settings applied")
             callback.onLog("Power settings applied")
             callback.onLaunched()
-        }
-    }
-    
-    /**
-     * Send wake-up broadcasts to keep system active.
-     */
-    fun sendWakeUpBroadcasts(callback: LaunchCallback? = null) {
-        logManager.debug(TAG, "Sending wake-up broadcasts...")
-        
-        val commands = listOf(
-            "am broadcast -a com.byd.action.KEEP_ALIVE 2>/dev/null",
-            "input keyevent 224 2>/dev/null" // KEYCODE_WAKEUP
-        )
-        
-        executeCommandSequence(commands, 0, callback ?: object : LaunchCallback {
-            override fun onLog(message: String) {}
-            override fun onLaunched() {}
-            override fun onError(error: String) {}
-        }) {
-            callback?.onLaunched()
-        }
-    }
-    
-    /**
-     * Turn screen off to reduce power consumption.
-     */
-    fun turnScreenOff(callback: LaunchCallback? = null) {
-        logManager.info(TAG, "Turning screen off...")
-        callback?.onLog("Turning screen off to save power...")
-        
-        val commands = listOf(
-            "input keyevent 26", // KEYCODE_POWER
-            "settings put system screen_off_timeout 1000",
-            "svc power stayon false 2>/dev/null"
-        )
-        
-        executeCommandSequence(commands, 0, callback ?: object : LaunchCallback {
-            override fun onLog(message: String) {}
-            override fun onLaunched() {}
-            override fun onError(error: String) {}
-        }) {
-            logManager.info(TAG, "Screen off commands sent")
-            callback?.onLaunched()
         }
     }
     
@@ -227,6 +186,7 @@ class ServiceLauncher(
         callback.onLog("Ensuring WiFi stays enabled...")
         
         val commands = listOf(
+            HeadUnitSettings.captureCommand(), // BladeWatch-di3g.8: originals first, once
             "svc wifi enable",
             "settings put global wifi_sleep_policy 2",
             "settings put global wifi_scan_throttle_enabled 0",

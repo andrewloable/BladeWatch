@@ -1003,6 +1003,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_privacy_body => '重置将清除录像索引、缓存凭证、服务状态及设备端偏好设置。此操作不可撤销。';
 
   @override
+  String get settings_privacy_restore_head_unit => '恢复车机设置';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      '请在卸载 BladeWatch 之前使用。恢复保持唤醒、Wi-Fi 休眠、Doze 和无障碍设置。BladeWatch 下次启动时会再次应用这些设置。';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return '原始值未知，保持不变：$keys';
+  }
+
+  @override
   String get settings_about_title => '关于BladeWatch';
 
   @override
@@ -1659,9 +1671,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => '本周暂无行程记录';
-
-  @override
-  String get dashboard_trips_unavailable => '开始驾驶以查看统计';
 
   @override
   String get dashboard_trips_loading => '加载中…';
@@ -4105,6 +4114,18 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
   String get settings_privacy_body => '重置将清除录像索引、缓存凭证、服务状态及设备端偏好设置。此操作不可撤销。';
 
   @override
+  String get settings_privacy_restore_head_unit => '恢复车机设置';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      '请在卸载 BladeWatch 之前使用。恢复保持唤醒、Wi-Fi 休眠、Doze 和无障碍设置。BladeWatch 下次启动时会再次应用这些设置。';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return '原始值未知，保持不变：$keys';
+  }
+
+  @override
   String get settings_about_title => '关于BladeWatch';
 
   @override
@@ -4761,9 +4782,6 @@ class AppLocalizationsZhCn extends AppLocalizationsZh {
 
   @override
   String get dashboard_trips_no_data => '本周暂无行程记录';
-
-  @override
-  String get dashboard_trips_unavailable => '开始驾驶以查看统计';
 
   @override
   String get dashboard_trips_loading => '加载中…';
@@ -7209,6 +7227,18 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get settings_privacy_body => '重置將清除錄影索引、已快取的憑證、服務狀態及裝置上的偏好設定，此操作無法復原。';
 
   @override
+  String get settings_privacy_restore_head_unit => '還原車機設定';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      '請在解除安裝 BladeWatch 之前使用。還原保持喚醒、Wi-Fi 休眠、Doze 和無障礙設定。BladeWatch 下次啟動時會再次套用這些設定。';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return '原始值不明，保持不變：$keys';
+  }
+
+  @override
   String get settings_about_title => '關於BladeWatch';
 
   @override
@@ -7864,9 +7894,6 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get dashboard_trips_no_data => '本週尚無行程紀錄';
-
-  @override
-  String get dashboard_trips_unavailable => '開始行駛以查看統計';
 
   @override
   String get dashboard_trips_loading => '載入中…';

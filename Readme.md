@@ -10,7 +10,7 @@ BladeWatch targets BYD DiLink v3 head units (`arm64-v8a`, Android 10+) and insta
 
 **Read the full guide on loable.tech:** [BladeWatch — free BYD dashcam & sentry mode app](https://loable.tech/bladewatch-byd-dashcam-sentry/), a step-by-step install walkthrough with screenshots of the car and companion apps.
 
-**Contents:** [What's new](#whats-new-in-v1416) · [Install on the car](#quick-start-use-pre-built-apk) · [Install with an AI agent](#install-with-an-ai-agent) · [Features](#features) · [Remote access](#remote-access-pear) · [Install the companion app](#install-the-companion-app) · [Building from source](#building-from-source) · [Privacy](#privacy)
+**Contents:** [What's new](#whats-new-in-v1504) · [Install on the car](#quick-start-use-pre-built-apk) · [Install with an AI agent](#install-with-an-ai-agent) · [Features](#features) · [Remote access](#remote-access-pear) · [Install the companion app](#install-the-companion-app) · [Building from source](#building-from-source) · [Privacy](#privacy)
 
 On the car it runs as **two APKs that must both be installed**:
 
@@ -23,7 +23,82 @@ They share one Android UID, which is what lets the UI talk to the daemons over l
 
 A third app, the **companion** (`net.bladewatch.companionapp`), goes on your phone or computer, never on the car. It is optional, and it is how you reach the car remotely: see [Install the companion app](#install-the-companion-app).
 
-## What's new in v1.5.0.1
+## What's new in v1.5.0.4
+
+- **A crash no longer costs the whole clip.** Clips are now saved in a crash-safe format
+  (fragmented MP4) by default. If the dashcam is killed or the head unit loses power in the middle
+  of a clip, about the last 2 seconds are lost instead of the entire clip. A car whose config
+  already sets `recording.fragmentedMp4` keeps its choice.
+- **The status overlay no longer freezes while the dashcam restarts.** It now gets an answer or
+  gives up within 4 seconds, so it keeps hiding in reverse even when the dashcam is starting up.
+- **No more blind wait on BYD's camera app.** On firmware where the screen BladeWatch used to open
+  to wake the cameras does not exist, BladeWatch notices once, says so in its log, stops trying to
+  open it, and no longer waits 4 seconds for it at every dashcam start.
+- **The status overlay asks once per interval.** After the app was reopened it could end up asking
+  the dashcam for its status several times per interval.
+- **Restore head unit settings.** Settings → Privacy has a new button that puts back the Android
+  settings BladeWatch changed on the head unit (stay awake, Wi-Fi sleep, Doze, accessibility). Use
+  it before uninstalling. Values whose original is not known are left alone and listed.
+- **The in-car app rests when nothing changes.** The small pulsing square in every page title kept
+  the whole app redrawing 60 times a second. It now moves in steps, and the app's processor use
+  with a page open drops from about half a core to almost nothing.
+- **No black screen after a restart with many new clips.** When the dashcam restarted, it asked
+  Android to index every clip saved since its last start all at once. With a night of sentry clips
+  that jammed Android, which then restarted itself with a black screen. The clips are now indexed
+  one at a time.
+- **One version everywhere:** 1.5.0.4.
+
+### v1.5.0.3
+
+This release is about the head unit itself: BladeWatch must never be the reason the screen goes
+dark, the car's own cameras stop working, or the head unit runs out of space or battery.
+
+- **The screen cannot be blacked out while the car is on.** While parked in sentry mode, BladeWatch
+  keeps the screen off. It now checks the car's real power state every 10 seconds first, so a
+  missed "car turned on" signal can no longer keep switching the screen off while you drive.
+- **Sentry gives up before it drains the 12 V battery.** If the 12 V battery stays low (under
+  11.5 V, or 30 minutes of recharging without recovering), sentry stops for that parking session
+  and lets the head unit sleep. It starts again the next time you switch the car off.
+- **Room is always left on the head unit.** BladeWatch keeps at least 1 GB of the internal disk
+  free. Below that it deletes its own oldest unmarked clips, and if that is not enough it stops
+  starting new recordings there until space is back. SD cards are not affected.
+- **The car's own cameras come first.** When BYD's reverse or 360 view takes the camera,
+  BladeWatch lets go and waits instead of restarting the camera. A camera that will not reopen
+  is retried less and less often (up to every 5 minutes) instead of every 5 seconds, and
+  BladeWatch no longer wakes BYD's camera app while you drive.
+- **Nothing is drawn over the reverse view.** The small status overlay hides while the car is in
+  reverse.
+- **Restarts are gentler.** A dashcam or sentry service that cannot start is retried with longer
+  and longer pauses instead of in a tight loop. When the app restarts the dashcam, it now asks it
+  to close the camera first and only forces it after 3 seconds.
+- **Removed:** leftover code that could turn the screen off, dim it, or disable BYD's traffic
+  monitor on its own.
+
+### v1.5.0.2
+
+- **No more camera restart loop.** If the car is slow to start up, the app now gives the dashcam up
+  to three minutes to come up instead of killing and restarting it every 30 seconds. If it still
+  does not answer, the app waits longer and longer between retries instead of hammering the head
+  unit, which could crash it.
+- **One health check, not several.** Opening the app repeatedly no longer adds extra background
+  checks that restarted the dashcam and remote access faster than intended.
+- **No dashcam restart when the car turns on.** The head unit's graphics can pause for a few seconds
+  while the car powers on or off. The dashcam now waits up to 10 seconds then, instead of 3, before
+  treating that as a freeze and restarting.
+- **No false "no trips" on the dashboard.** While the dashcam is restarting, the THIS WEEK card now
+  shows a loading spinner instead of "Start driving to see stats", and fills in within 15 seconds
+  of the dashcam answering again.
+- **Faster dashcam restarts.** The dashcam no longer re-grants all its Android permissions every time
+  it restarts, only after the app is installed or updated.
+- **Trips keep their route after a restart.** If the dashcam restarts just as you turn the car back
+  on, a manual trip now resumes recording its route within about 30 seconds, instead of drawing a
+  straight line until the next stop.
+- **Problems can be traced afterwards.** Health-check decisions, errors, the car turning on and off,
+  and the dashcam's startup progress are now kept in the on-car log files, not just in the
+  short-lived system log.
+- **One version everywhere:** 1.5.0.2.
+
+### v1.5.0.1
 
 - **Sync now.** While you share a trip, **Sync now** (in the car's share dialog and in the companion)
   makes the car upload every location point the server does not have yet, right away, and says
@@ -403,7 +478,7 @@ and ask me instead of guessing.
 ## Features
 
 ### Recording
-- **Panoramic Dashcam** — Records the BYD 360° panoramic camera through a GPU mosaic pipeline (H.264/H.265), segmented into configurable clips with a recording library and calendar view for browsing and managing footage.
+- **Panoramic Dashcam** — Records the BYD 360° panoramic camera through a GPU mosaic pipeline (H.264/H.265), segmented into configurable clips with a recording library and calendar view for browsing and managing footage. Clips are saved in a crash-safe format, so a crash or power cut loses only the last couple of seconds.
 - **Proximity Recording (Market First)** — Uses BYD's 8 parking radar sensors to trigger recording only when objects approach the parked car. Configurable trigger levels, pre-event buffer, and 500ms debouncing.
 - **Advanced Sentry Mode** — 24/7 surveillance with GPU motion detection, per-quadrant tracking, and an optional on-device AI object-recognition gate (TFLite YOLO11n). Supports safe-location zones, schedules, and pre/post-event windows.
 
@@ -414,7 +489,7 @@ and ask me instead of guessing.
 - **Trips & Analytics** — Trip history with route maps, telemetry, and driving insights.
 
 ### Monitoring & Remote Access
-- **Real-time Performance Monitor** — CPU, GPU, memory usage, and battery voltage dashboard.
+- **Real-time Performance Monitor** — CPU, GPU, memory usage, and battery voltage dashboard. On head units that hide the GPU's load counters (BYD DiLink v3 does), GPU usage is estimated from the GPU's clock speed.
 - **Diagnostics** — Network, storage, camera, and battery health checks.
 - **Live Streaming** — Low-latency H.264 streaming over WebSocket in the car, with multiple view modes (all cameras, front, rear, left, right); the companion shows the same view as ten stills a second.
 - **Companion app** — Phone and desktop app (`companion/`) that reaches the car directly on its Wi-Fi or from anywhere over Pear, with the car's alerts collected from its store-and-forward inbox (no push service).
@@ -549,7 +624,7 @@ and the release build holds no keys. Build it yourself on a Mac with Xcode:
   ```bash
   cd companion
   flutter build ios --release --no-codesign
-  V=$(plutil -extract CFBundleShortVersionString raw ios/Runner/Info.plist)   # 1.5.0.0
+  V=$(plutil -extract CFBundleShortVersionString raw ios/Runner/Info.plist)   # 1.5.0.4
   rm -rf build/ipa && mkdir -p build/ipa/Payload
   cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
   (cd build/ipa && zip -qry "BladeWatch-$V.ipa" Payload && zip -q "BladeWatch-$V-sidestore.zip" "BladeWatch-$V.ipa" && rm -rf Payload "BladeWatch-$V.ipa")
@@ -739,6 +814,7 @@ In-depth documentation lives in [`docs/`](docs/) — architecture, daemons and p
 - No cloud upload — remote viewing is peer-to-peer between your own devices and the car
 - No push service — the car keeps its alerts and your companion collects them when it connects
 - Open source — audit the code yourself
+- Leaves the head unit as it found it — before uninstalling, **Settings → Privacy → Restore head unit settings** puts back the Android settings BladeWatch changed
 
 ## Acknowledgments
 

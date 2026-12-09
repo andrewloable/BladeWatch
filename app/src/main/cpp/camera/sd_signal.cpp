@@ -7,6 +7,10 @@
 // 2026-09-27: ClassNotFoundException), so the handler lives here: it only writes a byte to a pipe --
 // write() is async-signal-safe -- and a Java thread blocked in nativeAwait() does the real work of
 // closing what the daemon holds on the card, in time for vold's retry.
+//
+// BladeWatch-xr14.5: SIGTERM is caught the same way. ART runs no shutdown hook on a signal, so a
+// plain kill ended the daemon exactly like kill -9, with the shared BYD camera still open. The byte
+// in the pipe is the signal number; the Java side closes the camera and exits on SIGTERM.
 #include <jni.h>
 #include <csignal>
 #include <cerrno>
@@ -16,9 +20,9 @@
 namespace {
 int g_pipe[2] = {-1, -1};
 
-void onSignal(int) {
+void onSignal(int signal) {
     const int saved = errno;
-    const char byte = 1;
+    const char byte = static_cast<char>(signal);
     // Nothing to do if the pipe is full: a wake-up is already pending.
     (void) write(g_pipe[1], &byte, 1);
     errno = saved;
@@ -34,17 +38,19 @@ Java_net_bladewatch_app_daemon_SdCardSignal_nativeInstall(JNIEnv*, jclass) {
     action.sa_handler = onSignal;
     sigemptyset(&action.sa_mask);
     action.sa_flags = SA_RESTART;
-    return sigaction(SIGINT, &action, nullptr) == 0 ? JNI_TRUE : JNI_FALSE;
+    const bool ok = sigaction(SIGINT, &action, nullptr) == 0 &&
+                    sigaction(SIGTERM, &action, nullptr) == 0;
+    return ok ? JNI_TRUE : JNI_FALSE;
 }
 
-// Blocks until a SIGINT arrives; false if the pipe is gone.
-extern "C" JNIEXPORT jboolean JNICALL
+// Blocks until SIGINT or SIGTERM arrives and returns its number; 0 if the pipe is gone.
+extern "C" JNIEXPORT jint JNICALL
 Java_net_bladewatch_app_daemon_SdCardSignal_nativeAwait(JNIEnv*, jclass) {
     char byte;
     for (;;) {
         const ssize_t n = read(g_pipe[0], &byte, 1);
-        if (n == 1) return JNI_TRUE;
+        if (n == 1) return byte;
         if (n < 0 && errno == EINTR) continue;
-        return JNI_FALSE;
+        return 0;
     }
 }

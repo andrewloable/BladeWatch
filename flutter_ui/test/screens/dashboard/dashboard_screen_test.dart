@@ -426,7 +426,7 @@ void main() {
     expect(find.text('No trips recorded this week'), findsOneWidget);
   });
 
-  testWidgets('trip stats RPC failure shows the unavailable headline', (tester) async {
+  testWidgets('trip stats RPC failure shows a loading spinner, then the week on the 15 s tick', (tester) async {
     rpc.stubError('TripsService', 'ListTrips', const ConnectError('unavailable', 'down'));
     rpc.stubJson('RecordingsService', 'ListRecordings', {'recordings': [], 'total': 0});
     rpc.stubJson('SystemService', 'GetStatus', {'deviceId': 'byd-test', 'recording': []});
@@ -437,9 +437,27 @@ void main() {
     });
     final controller = buildController();
     await pumpDashboard(tester, controller);
-    await tester.pumpAndSettle();
+    // An indeterminate spinner never settles: pump, not pumpAndSettle.
+    await tester.pump();
+    await tester.pump();
 
-    expect(find.text('Start driving to see stats'), findsOneWidget);
+    // BladeWatch-xr14.9: the daemon restarting is not "no trips".
+    expect(find.byKey(const ValueKey('tripStats.loading')), findsOneWidget);
+    expect(find.text('Loading…'), findsOneWidget);
+    expect(find.text('Start driving to see stats'), findsNothing);
+
+    // The daemon answers again: the next 15 s tick reloads the week, without waiting the minute.
+    rpc.stubJson('TripsService', 'ListTrips', {
+      'trips': [
+        {'id': '1', 'distanceKm': 9.0, 'durationSeconds': 780},
+      ],
+    });
+    await tester.pump(const Duration(seconds: 15));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byKey(const ValueKey('tripStats.loading')), findsNothing);
+    expect(find.text('1'), findsWidgets);
   });
 
   testWidgets('daemon channel failure shows 0/0 without breaking the rest of the screen', (tester) async {

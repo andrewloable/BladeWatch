@@ -23,7 +23,6 @@ BladeWatch is built around long-running processes that survive normal Android UI
   `am start -n net.bladewatch.app/.ui.MainActivity` remains the ADB recovery path.
   It is started in normal operation by the Flutter APK's `wakeServiceHost()` on
   first resume. `ServiceHostManifestTest` pins both manifest properties.
-- `BlockerActivity`: internal activity.
 - `LocationStarterActivity`: internal activity.
 
 ### Receivers
@@ -213,9 +212,16 @@ are the singleton. A leftover file is harmless — the next acquire finds no OS 
 overwrites the PID. `CameraDaemon` still deletes its READY SENTINEL on release, which is a
 different thing: readiness probes read its presence as "this daemon is up".
 
+**One schedule per process (BladeWatch-xr14.3).** Every `MainActivity.onCreate` builds its own `DaemonStartupManager`, and `startOnBoot` builds another. Whichever one starts its schedule last takes the process's single slot (`SingleActive`), which cancels the previous holder's queued +45/+60/+90 s work and its health-check loop. Before this, every launch added a loop that ran until the process died: three launches 5 s apart left three loops in one process on 2026-12-07, which relaunched daemons faster than 30 s and started Pear twice.
+
 The manager tracks daemons intentionally stopped by the user (`userStoppedDaemons`) so health checks do not immediately restart them. The user-stopped set is cleared on each fresh app launch / boot.
 
 The health check is stale-aware for the camera daemon: instead of a plain process-exists check it runs the full launch flow, which verifies **both** process existence (`ps`) and port responsiveness (`nc -z`), so a hung daemon that `ps` shows but won't accept connections is killed and relaunched, while transient ADB blips do not trigger false relaunches.
+
+Two limits keep that from becoming a restart loop (BladeWatch-xr14.1):
+
+- **Startup grace.** Port 19876 opens only at the end of the camera daemon's startup, after surveillance and TFLite init. An unresponsive daemon younger than `CAMERA_STARTUP_GRACE_MS` (180 s, read from `ps -o ETIME`) is still starting and is left alone. Only an older one, or one whose age cannot be read, is killed. On 2026-12-07 the check had no grace: it killed every run before the port opened, about every 30 s for an hour, and on the reboot that ended it permission granting alone took 109 s.
+- **Backoff.** Health-check relaunches that never produce a responsive daemon are free for the first three. After that the next one waits 1, 2, 4, then 8 minutes, capped at 15 (`healthRelaunchGapMs`). The count is process-wide and resets as soon as a check finds the daemon responsive. A start the owner asks for is never held back.
 
 `DaemonKeepaliveService` is the boot entrypoint into the manager (`startOnBoot`), but it **skips** daemon startup when a post-update launch is in progress — in that case `MainActivity` is the sole orchestrator (it runs `UpdateLifecycle.hardResetDaemons` first, then `initializeOnAppLaunch`) to avoid racing two 45 s schedules and overlapping camera handles on the AVMCamera HAL.
 
@@ -277,6 +283,19 @@ killed the healthy daemon the next `start()` had built. That was 7 of the starts
 2026-09-24 with ACC off, every post-install start among them. With the fix, 10 consecutive starts
 ran clean. The CRITICAL line now carries the GL thread's stack.
 
+**ACC transitions get the 10 s timeout too (BladeWatch-xr14.6).** On 2026-12-07 at 06:56 `glClear`
+blocked for 3.7 s as the car powered on, while the head unit's own camera and display apps took the
+GPU. The 3 s watchdog exited the daemon, and the health check's restart loop that followed (fixed
+in BladeWatch-xr14.1) took the head unit down. The 10 s timeout (`PanoramicCameraGpu.glTimeoutMs`)
+now applies within 30 s of an ACC change the daemon applied (`noteAccChange`, called from
+`CameraDaemon.onAccStateChanged`), and also while the hardware shows a transition the daemon has not
+applied yet. That second case is the one from 2026-12-07: the stall came before the ACC ON reached
+the daemon. The watchdog reads the power level (`accTransitionProbe`, decided by
+`AccReconciler.transitionUnderway`) only when a heartbeat is past 3 s and would otherwise be
+declared hung. In that case it logs one incident line ("GL thread blocked ... during an ACC
+transition"), and the CRITICAL line says "(during ACC transition)" if even 10 s is exceeded. A
+real hang in steady driving or parking is still caught at 3 s.
+
 ### A manual trip across restarts (BladeWatch-gklt)
 
 A restart of `byd_cam_daemon` (the watchdog after a crash or a GL stall, an install, a head-unit
@@ -310,6 +329,46 @@ Two fixes, the second a backstop for the first:
   exit is retried with backoff, and the lock file is removed after a death by signal (never after
   exit 1, which is another live instance). Its 5-try limit counts a crash loop only: a run of 60 s
   or more resets it. Measured: back 4 s after a fatal signal.
+- **A quick exit 0 is a failed start too** (BladeWatch-di3g.2). The daemon's GL watchdog and a
+  failed encoder re-init end with `System.exit(0)`. The script used to treat every exit 0 as a
+  requested restart and start the daemon again every 10 s for ever, each start re-opening the camera
+  the car's own reverse view shares. Exit 0 is now a clean restart (10 s, counter reset) only after
+  a run of 60 s or more; under that it counts toward the 5-try limit, waiting 10 s more each time.
+  After the script gives up, the service host's health check relaunches with its own backoff
+  (`HEALTH_RELAUNCH_MAX_GAP_MS`, 15 min).
+- **The ACC sentry watchdog backs off but never gives up** (BladeWatch-di3g.3,
+  `DaemonLauncher.ACC_SENTRY_RESPAWN_LINES`). Its script respawned `acc_sentry_daemon` after a
+  fixed 2 s, so a daemon that could not start cost a VM start every few seconds for ever. The pause
+  now doubles (2, 4, 8 ... capped at 300 s) while the daemon keeps dying within 60 s of starting,
+  and is back to 2 s after any run of 60 s or more. It has no retry limit: without this daemon
+  nothing notices ACC ON/OFF.
+
+### SIGTERM closes the camera before the daemon exits (BladeWatch-xr14.5)
+
+ART runs no shutdown hook when a signal ends the process, so a plain `kill` used to be as abrupt as
+`kill -9`: `byd_cam_daemon` died with the shared BYD panoramic camera open, or half-way through
+opening it. The launcher did exactly that on every relaunch, about 100 times during the restart
+loop of 2026-12-07, the morning the car's reverse view was reported not working. Whether those
+kills caused it is an **unverified premise** (the logs are gone); the change below is made on it.
+
+- **The daemon catches SIGTERM** through the same native handler as SIGINT (`sd_signal.cpp`,
+  `SdCardSignal.start(terminate = ...)`). It logs `SIGTERM: closing the camera and exiting`, runs
+  the shutdown hook the GL watchdog's exit already uses (GPU pipeline, camera and encoder released,
+  lock removed; its three `Shutdown hook:` lines are in `cam_daemon.log`), and then kills itself.
+  A second thread does the same after `SIGTERM_EXIT_DEADLINE_MS` (2.5 s), so a hook that hangs
+  cannot leave a daemon that neither works nor dies. The watchdog script sees exit code 137 and
+  treats it like any death by signal. It is a self-kill, not `System.exit` or `Runtime.halt`,
+  because on ART both run libc `exit()`, whose teardown aborts with "pthread_mutex_lock called on
+  a destroyed mutex" while other threads still run (measured on the car 2026-12-08: camera
+  pipeline released within 0.2 s of the signal, cleanup complete within 1.4 s).
+- **The launcher asks before it kills** (`DaemonKillCommands.termWaitKill`): SIGTERM, up to
+  `TERM_WAIT_SECONDS` (3 s) for the process to go, then the usual `kill -9`. Used by
+  `DaemonLauncher.killStaleCameraDaemon` and by the cleanup at the start of a camera daemon launch.
+  The owner-facing stop paths (`killDaemon`) still use `kill -9` directly.
+- **Not covered:** the handler is installed after `initSurveillance`, because it lives in the
+  library the pipeline loads. A SIGTERM earlier in startup still ends the process at once.
+- vold's escalation after an SD-card unmount (SIGINT, then SIGTERM, then SIGKILL) now gets a
+  2.5 s orderly exit at its SIGTERM instead of an instant death.
 
 ### ACC state: delivery and reconciliation (BladeWatch-4eop)
 
@@ -330,6 +389,100 @@ a lost transition self-correcting:
   hardware state through `onAccStateChanged` after **two consecutive** definite disagreements
   (level 0 = OFF, level 2 or more = ON). The ACC level (1) and failed reads count as unknown and
   reset the count: a wrong OFF while driving would arm surveillance. Log line: `ACC reconcile:`.
+- **The screen loop asks the hardware too** (BladeWatch-di3g.1). In sentry mode AccSentryDaemon's
+  keep-alive forces the backlight off every 10 s, and only the bodywork listener's one callback
+  ended that. Each cycle now reads the power level first: at level 2 or more the backlight is left
+  alone (`SentryPowerRules.mayForceBacklightOff`; a failed read keeps the old behaviour), and after
+  two such cycles in a row the daemon leaves sentry mode itself (`AccReconciler`, log line
+  `ACC reconcile (sentry):`). A missed ACC ON can therefore darken the screen for at most one cycle
+  that was already under way, never for a drive.
+
+### Sentry and the 12 V battery: recharge, then stand down (BladeWatch-di3g.5)
+
+While the car is off, `acc_sentry_daemon` keeps the head unit awake (wake lock, peripheral power
+hold, 10 s keep-alive) and watches the 12 V battery. At 12.1 V or less it pulses the MCU every 45 s
+so the DC-DC converter recharges it, until 12.8 V. A low battery used to stop surveillance only:
+everything that keeps the head unit awake stayed on, and the recharge loop had no end.
+
+It now **stands down** for the rest of that sentry session when
+`SentryPowerRules.shouldStandDown` says so:
+
+| Trigger | Value |
+|---|---|
+| 12 V reading below `STAND_DOWN_VOLTS` | 11.5 V |
+| Recharge loop running for `MAX_CHARGE_CYCLE_MS` without reaching 12.8 V | 30 min |
+| BYD's own "LOW" battery level reported a second time (the first still tries one wake) | n/a |
+
+A reading outside 9.0-16.0 V decides nothing. Both values are calibration constants confirmed by
+the owner on 2026-12-08, not measured on the car.
+
+Standing down (`standDownForBattery`, log line `SENTRY STAND-DOWN:`) disables surveillance, stops
+the recharge loop and the keep-alive, releases the peripheral power hold and the wake lock, and
+leaves the screen alone, so BYD's own power management can shut the head unit down. Sentry mode
+itself stays entered and the bodywork listener stays registered: the next ACC ON runs
+`exitSentryMode()` as usual, and the next ACC OFF starts a fresh session, awake again.
+
+### System settings BladeWatch changes (BladeWatch-di3g.7)
+
+BladeWatch changes head-unit-wide Android settings through the shell. It does not put them back
+by itself: not when sentry is switched off, not in the post-install sweep, not on uninstall. The
+owner can put them back from the in-car app before uninstalling (see "Restoring them" below).
+They apply to BYD's own software too. This table is from code reading on 2026-12-08. The values on a stock head unit, and
+whether BYD's firmware overrides any of them, have **not been measured**; the stock column stays
+"not measured" until someone reads them on a car (commands below).
+
+| Setting / command | Value written | Where | When | Why | Survives a reboot | Stock value |
+|---|---|---|---|---|---|---|
+| `settings put global stay_on_while_plugged_in` | `7` (stay awake on any power source) | `ServiceLauncher.applyPowerSettings`; `SentryDaemon.setupLocationPermissions` | every service host launch (`AdbDaemonLauncher.startLocationSidecarService`); every `sentry_daemon` location-monitor start | keep the head unit awake for sentry | yes | not measured |
+| `settings put global wifi_sleep_policy` | `2` (Wi-Fi never sleeps) | same two places | same | keep remote access reachable | yes | not measured |
+| `dumpsys deviceidle disable` | Doze off | `ServiceLauncher.applyPowerSettings` | every service host launch | keep daemons running while parked | no, until the next reboot (then re-applied at launch) | Doze on (Android default) |
+| `dumpsys deviceidle whitelist +net.bladewatch.app` | battery-optimisation exemption | `ServiceLauncher.grantLocationPermissions`, `ServiceLauncher.injectAccWhitelist`; `SentryDaemon.setupLocationPermissions` | same as the first row | the service host is not dozed | yes | not listed |
+| `appops set net.bladewatch.app RUN_IN_BACKGROUND / RUN_ANY_IN_BACKGROUND / WAKE_LOCK allow` | allow | same three places (`WAKE_LOCK` only in `injectAccWhitelist`) | same | background running | yes; removed with the app on uninstall | default |
+| `settings put secure enabled_accessibility_services` | BladeWatch's `KeepAliveAccessibilityService` appended to the existing list | `ServiceLauncher.enableAccessibilityKeepAlive` | `DaemonStartupManager` startup | BYD's process killer leaves an active accessibility service alone | yes; the entry stays in the list after uninstall | not measured |
+| `settings put secure accessibility_enabled` | `1` | same | same | same | yes | not measured |
+| `svc wifi enable` | Wi-Fi switched on | `AccSentryDaemon.ensureWifiEnabled` | every 10 s while sentry mode is entered (stops on stand-down, BladeWatch-di3g.5) | keep remote access reachable while parked | Wi-Fi stays on | owner's choice |
+| `appops set net.bladewatch.app MANAGE_EXTERNAL_STORAGE allow` | allow | `StorageSetup` | storage setup | write to shared storage | yes; removed with the app | default |
+
+**Written in the code but never run.** `ServiceLauncher.ensureWifiEnabled` holds
+`wifi_scan_throttle_enabled 0`, `wifi_on 1`, `byd_wifi_always_on 1`, `byd_wifi_keep_alive 1` and
+`dumpsys deviceidle whitelist +com.android.wifi`. Its only caller is
+`AdbDaemonLauncher.ensureWifiEnabled`, which nothing calls, so a car that shows these values got
+them from somewhere else (an older BladeWatch build, or BYD).
+
+To read the current values on a car (read-only):
+
+```bash
+adb -s $CAR_IP:5555 shell 'for k in stay_on_while_plugged_in wifi_sleep_policy wifi_scan_throttle_enabled wifi_on byd_wifi_always_on; do printf "%s=%s\n" $k "$(settings get global $k)"; done
+  settings get system byd_wifi_keep_alive
+  settings get secure enabled_accessibility_services
+  dumpsys deviceidle | head -20'
+```
+
+**Restoring them (BladeWatch-di3g.8).** Owner decision of 2026-12-08: restore only when the owner
+asks for it, never during normal use and never when sentry is switched off. `DaemonHardReset` is
+not the place either: it runs by itself after every install and the daemons start again right
+after it.
+
+- **Capture, once.** Before the first write, `HeadUnitSettings.captureCommand()` records the
+  current `stay_on_while_plugged_in`, `wifi_sleep_policy` and `accessibility_enabled` in
+  `/data/local/tmp/bladewatch_stock_settings` (`key=value` lines, mode 644, no secret). It runs at
+  the head of `ServiceLauncher.applyPowerSettings`, `enableAccessibilityKeepAlive` and
+  `ensureWifiEnabled`, and in `SentryDaemon.setupLocationPermissions`, and does nothing when the
+  file exists. A value equal to the one BladeWatch writes is recorded as `unknown`: on a car that
+  already ran BladeWatch the original cannot be told apart, and it is never guessed.
+- **Restore.** In-car app, Settings, Privacy, "Restore head unit settings" sends the category
+  `headUnitSettings` to `SystemService/ResetPerformance` (`PerformanceApiHandler.resetCategories`,
+  camera daemon, shell user). It puts back each key whose original is known (a number, or
+  `settings delete` when the key was not set), removes only BladeWatch's entry from
+  `enabled_accessibility_services`, re-enables Doze and drops BladeWatch's Doze exemption. Keys
+  with an unknown original are left as they are and named in the answer. Commands run as argument
+  lists, never through a shell, and only numeric values are written.
+- **It lasts until the next start.** BladeWatch applies its settings again whenever the service
+  host starts, so the button is for "before uninstalling". It is its own button and not one of
+  the Reset categories, so "select all" there cannot switch off what keeps sentry running.
+- **Never touched:** `wifi_on`, `svc wifi`, the Wi-Fi keys listed above and the `com.android.wifi`
+  exemption. The head unit is reached over Wi-Fi ADB, and BladeWatch starts its own daemons
+  through it.
 
 ### Ready sentinel and readiness probe
 

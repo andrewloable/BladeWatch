@@ -506,8 +506,11 @@ text theme is unchanged.
 
 **Shared pieces** ([hud_widgets.dart](../packages/bladewatch_theme/lib/hud_widgets.dart)): `HudPanel` (bordered,
 rounded, optionally gradient and shadowed surface) and `HudPulse` (Tailwind's `animate-pulse`: opacity
-1, 0.5, 1 over 2 s). `HudPulse` stands still under `MediaQuery.disableAnimations`; a widget test that
-pumps one and calls `pumpAndSettle` must set that flag, or the loop never settles.
+1, 0.5, 1 over 2 s). It moves in steps of 200 ms on a timer, inside its own `RepaintBoundary`, and not
+on every display frame (BladeWatch-di3g.9): one sits in every page title bar, and as a continuous
+animation it kept the whole in-car app drawing 60 frames a second while nothing else changed, which
+measured about 50% of one CPU core on the head unit. Do not turn it back into an
+`AnimationController` loop. `HudPulse` stands still under `MediaQuery.disableAnimations`.
 
 ### The HUD kit (BladeWatch-oxcx)
 

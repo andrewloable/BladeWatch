@@ -40,6 +40,21 @@ class LogManager private constructor(private var config: LogConfig) {
         }
         
         fun getLogListener(): LogListener? = logListener
+
+        /**
+         * Whether a line also goes to debug_app.log (BladeWatch-xr14.7): warnings and errors, and
+         * only in the service host (an app UID). The same classes run in shell-UID daemons, whose
+         * output belongs in their own /data/local/tmp logs, not under the service host's banner.
+         */
+        @JvmStatic
+        internal fun persistsToDebugLog(level: LogLevel, uid: Int): Boolean =
+            (level == LogLevel.WARN || level == LogLevel.ERROR) && uid >= FIRST_APPLICATION_UID
+
+        private const val FIRST_APPLICATION_UID = 10000
+
+        private val myUid: Int by lazy {
+            try { android.os.Process.myUid() } catch (_: Throwable) { -1 }
+        }
     }
     
     private val writers = ConcurrentHashMap<String, PrintWriter>()
@@ -68,6 +83,15 @@ class LogManager private constructor(private var config: LogConfig) {
         
         if (config.enableFileLog && config.logDir.isNotEmpty()) {
             writeToFile(tag, logLine)
+        }
+
+        // BladeWatch-xr14.7: warnings and errors also go to debug_app.log, which survives.
+        if (persistsToDebugLog(level, myUid)) {
+            try {
+                DebugAppLogger.incident(tag, SecretRedactor.redactMessage(message) ?: "null", level.name)
+            } catch (_: Throwable) {
+                // Never let logging break the caller.
+            }
         }
     }
     

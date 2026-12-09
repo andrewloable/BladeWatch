@@ -110,4 +110,18 @@ class DaemonKillCommandsTest {
             cmd.contains("pgrep"))
         assertTrue("pidof matches comm OR argv[0]: $cmd", cmd.contains("pidof sentry_daemon"))
     }
+
+    /** BladeWatch-xr14.5. Mutation that must fail it: drop the leading "killall $name" step. */
+    @Test
+    fun `term comes before kill -9 with a bounded wait between them`() {
+        val cmd = DaemonKillCommands.termWaitKill("byd_cam_daemon")
+
+        val term = cmd.indexOf("killall byd_cam_daemon")
+        val wait = cmd.indexOf("while [ \$i -lt 3 ] && pidof byd_cam_daemon")
+        val kill = cmd.indexOf("killall -9 byd_cam_daemon")
+        assertTrue("a plain killall (SIGTERM) must be sent: $cmd", term >= 0)
+        assertTrue("the wait must be bounded and end early once the daemon is gone: $cmd", wait > term)
+        assertTrue("kill -9 only after the wait: $cmd", kill > wait)
+        assertFalse("pkill -f kills the issuing shell: $cmd", cmd.contains("pkill"))
+    }
 }

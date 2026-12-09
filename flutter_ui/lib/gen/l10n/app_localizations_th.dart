@@ -1031,6 +1031,19 @@ class AppLocalizationsTh extends AppLocalizations {
       'รีเซ็ตจะล้างข้อมูลการบันทึกวิดีโอ ข้อมูลการเข้าสู่ระบบที่เก็บไว้ สถานะบริการ และการตั้งค่าบนเครื่อง ทำแล้วกู้คืนไม่ได้นะ';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'คืนค่าการตั้งค่าของหน้าจอกลาง';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'ใช้ก่อนถอนการติดตั้ง BladeWatch คืนค่าการตั้งค่าเปิดหน้าจอค้าง โหมดพัก Wi-Fi, Doze และการช่วยเหลือพิเศษ BladeWatch จะใช้ค่าเหล่านี้อีกครั้งเมื่อเริ่มทำงานครั้งถัดไป';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'ไม่ทราบค่าเดิม จึงปล่อยไว้ตามเดิม: $keys';
+  }
+
+  @override
   String get settings_about_title => 'เกี่ยวกับ BladeWatch';
 
   @override
@@ -1721,9 +1734,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'ยังไม่มีทริปในสัปดาห์นี้';
-
-  @override
-  String get dashboard_trips_unavailable => 'เริ่มขับเพื่อดูสถิติ';
 
   @override
   String get dashboard_trips_loading => 'กำลังโหลด…';

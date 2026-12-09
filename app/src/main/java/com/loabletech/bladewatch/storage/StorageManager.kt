@@ -181,6 +181,17 @@ class StorageManager private constructor() {
     var sdCardMountErrorMessage: String? = null
         private set
 
+    // One media-scan command at a time; see SerialShellQueue. A scan Android never finishes is
+    // ended by its own broadcast timeout (about 60 s); the limit here only keeps the queue moving.
+    private val mediaScanQueue = SerialShellQueue { cmd ->
+        try {
+            val p = Runtime.getRuntime().exec(cmd)
+            if (!p.waitFor(90, TimeUnit.SECONDS)) p.destroy()
+        } catch (e: Exception) {
+            logWarn("Media scan command failed: " + e.message)
+        }
+    }
+
     init {
         if (!tryLoadSdCardFromCache()) {
             discoverSdCard()
@@ -472,7 +483,7 @@ class StorageManager private constructor() {
                     if (name == "emulated" || name == "self" || name == "sdcard" || name.startsWith(".")) {
                         continue
                     }
-                    // Only plain directories (not symlinks) to avoid /storage/sdcard -> E3B7-10F2 duplicates.
+                    // Only plain directories (not symlinks) to avoid /storage/sdcard -> <volume id> duplicates.
                     val absPath = f.absolutePath
                     if (f.isDirectory && !candidates.contains(absPath)) {
                         candidates.add(absPath)
@@ -1723,17 +1734,41 @@ class StorageManager private constructor() {
         var targetSize = limitBytes - reserveBytes
         if (targetSize < 0) targetSize = 0
 
-        val selection = selectFilesToDelete(
+        var selection = selectFilesToDelete(
             dirs, namePrefix, targetSize,
             MarkedRecordingsStore.getInstance(), Function { d -> listMp4FilesWithShellFallback(d) }
         )
+
+        // BladeWatch-di3g.4: on the head unit's internal disk the limit alone does not
+        // decide. When the disk has less than MIN_INTERNAL_FREE_BYTES free, this category
+        // shrinks by the shortfall, whatever its configured limit says. SD card paths are
+        // not floored.
+        val onInternal = activeDir != null && activeDir.absolutePath.startsWith(INTERNAL_BASE_DIR)
+        if (onInternal) {
+            val floored = targetWithFreeFloor(
+                targetSize, selection.poolSizeAtStart, internalFreeForFloor(), MIN_INTERNAL_FREE_BYTES
+            )
+            if (floored < targetSize) {
+                logWarn(
+                    "Internal storage below the free-space floor: shrinking target " +
+                        formatSize(targetSize) + " -> " + formatSize(floored)
+                )
+                targetSize = floored
+                selection = selectFilesToDelete(
+                    dirs, namePrefix, targetSize,
+                    MarkedRecordingsStore.getInstance(), Function { d -> listMp4FilesWithShellFallback(d) }
+                )
+            }
+        }
 
         // Key this on the POOL size, not on the selection being empty: selectFilesToDelete
         // also returns an empty selection when the pool is over target but every candidate
         // was skipped for being marked. Returning true there would claim space is available
         // while still over the limit, and would skip the CDR fallback below.
         if (selection.poolSizeAtStart <= targetSize) {
-            return true  // Already within limit
+            // Already within limit. On internal storage that is only "room to record" if
+            // the disk itself is above the floor (an empty category cannot free anything).
+            return !onInternal || internalFreeForFloor() >= MIN_INTERNAL_FREE_BYTES
         }
 
         var currentSize = selection.poolSizeAtStart
@@ -1826,7 +1861,24 @@ class StorageManager private constructor() {
             }
         }
 
-        return currentSize <= targetSize
+        return currentSize <= targetSize &&
+            (!onInternal || internalFreeForFloor() >= MIN_INTERNAL_FREE_BYTES)
+    }
+
+    /** True when [dir] is on the head unit's internal disk and that disk has less than
+     * [MIN_INTERNAL_FREE_BYTES] free: a new recording must not be started there
+     * (BladeWatch-di3g.4). Always false for SD card paths. */
+    fun internalBelowFreeFloor(dir: File?): Boolean =
+        dir != null && dir.absolutePath.startsWith(INTERNAL_BASE_DIR) &&
+            internalFreeForFloor() < MIN_INTERNAL_FREE_BYTES
+
+    /** Free bytes on the internal disk for the floor check. A failed StatFs reads as
+     * "plenty": [internalFreeSpace] reports 0 on failure, and 0 here would shrink every
+     * category's target to nothing and delete all footage over a read error. */
+    private fun internalFreeForFloor(): Long = try {
+        StatFs(INTERNAL_BASE_DIR).availableBytes
+    } catch (e: Exception) {
+        Long.MAX_VALUE
     }
 
     /** One directory's .mp4 listing, falling back to a shell `ls` when the directory is
@@ -2094,30 +2146,22 @@ class StorageManager private constructor() {
 
         val path = file.absolutePath
 
-        try {
+        mediaScanQueue.submit(
             // Method 1: FUSE cache refresh via MediaScanner intent
             // Required for File.listFiles() to work on SD card FUSE paths
-            Runtime.getRuntime().exec(
-                arrayOf(
-                    "am", "broadcast",
-                    "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
-                    "-d", "file://$path"
-                )
-            )
-
+            arrayOf(
+                "am", "broadcast",
+                "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+                "-d", "file://$path"
+            ),
             // Method 2: Direct MediaStore insert for cross-UID visibility
-            Runtime.getRuntime().exec(
-                arrayOf(
-                    "content", "insert",
-                    "--uri", "content://media/external/video/media",
-                    "--bind", "_data:s:$path"
-                )
+            arrayOf(
+                "content", "insert",
+                "--uri", "content://media/external/video/media",
+                "--bind", "_data:s:$path"
             )
-
-            logDebug("Broadcast file to MediaScanner: " + file.name)
-        } catch (e: Exception) {
-            logWarn("Failed to broadcast file: " + e.message)
-        }
+        )
+        logDebug("Queued file for MediaScanner: " + file.name)
     }
 
     /**
@@ -2189,10 +2233,18 @@ class StorageManager private constructor() {
                 // dirs that grew past the limit while the daemon was offline (crash
                 // mid-recording, or user lowering the limit) and keeps the user's
                 // configured limit honored even when nothing is currently writing.
+                // BladeWatch-di3g.4: below the internal free-space floor every category is
+                // cleaned, not only those near their own limit. ensureSpace applies the
+                // floor to internal paths only, so an SD-card category is unaffected.
+                val belowFloor = internalFreeForFloor() < MIN_INTERNAL_FREE_BYTES
+                if (belowFloor) {
+                    synchronized(cleanupLock) { ensureProximitySpace(50 * 1024 * 1024) }
+                }
+
                 synchronized(cleanupLock) {
                     val currentSize = recordingsSize
                     val limitBytes = recordingsLimitMb * 1024 * 1024
-                    if (currentSize > limitBytes * 0.9) {  // 90% threshold
+                    if (belowFloor || currentSize > limitBytes * 0.9) {  // 90% threshold
                         logInfo("Periodic cleanup: recordings at " + formatSize(currentSize) + "/" + formatSize(limitBytes))
                         ensureRecordingsSpace(50 * 1024 * 1024)  // Reserve 50MB
                     }
@@ -2201,7 +2253,7 @@ class StorageManager private constructor() {
                 synchronized(cleanupLock) {
                     val currentSize = surveillanceSize
                     val limitBytes = surveillanceLimitMb * 1024 * 1024
-                    if (currentSize > limitBytes * 0.9) {  // 90% threshold
+                    if (belowFloor || currentSize > limitBytes * 0.9) {  // 90% threshold
                         logInfo("Periodic cleanup: surveillance at " + formatSize(currentSize) + "/" + formatSize(limitBytes))
                         ensureSurveillanceSpace(50 * 1024 * 1024)  // Reserve 50MB
                     }
@@ -2210,7 +2262,7 @@ class StorageManager private constructor() {
                 synchronized(cleanupLock) {
                     val currentSize = tripsSize
                     val limitBytes = tripsLimitMb * 1024 * 1024
-                    if (currentSize > limitBytes * 0.9) {  // 90% threshold
+                    if (belowFloor || currentSize > limitBytes * 0.9) {  // 90% threshold
                         logInfo("Periodic cleanup: trips at " + formatSize(currentSize) + "/" + formatSize(limitBytes))
                         ensureTripsSpace(50 * 1024 * 1024)  // Reserve 50MB
                     }
@@ -2687,6 +2739,25 @@ class StorageManager private constructor() {
         }
 
         /**
+         * Least free space BladeWatch leaves on the head unit's internal disk
+         * (BladeWatch-di3g.4). The disk is Android's own /data: filling it makes system
+         * apps fail, so below this the categories shrink and new recordings are refused.
+         * Calibration value (owner-confirmed 1 GB on 2026-12-08, not measured on the car).
+         */
+        const val MIN_INTERNAL_FREE_BYTES = 1L * 1024 * 1024 * 1024
+
+        /**
+         * The size a category may keep once the disk's free space is taken into account.
+         * With [freeBytes] at or above [floorBytes] the configured [targetBytes] stands;
+         * below it the category of [poolBytes] must shrink by the shortfall. Never raises
+         * the target, never returns a negative size.
+         */
+        @JvmStatic
+        fun targetWithFreeFloor(targetBytes: Long, poolBytes: Long, freeBytes: Long, floorBytes: Long): Long =
+            if (freeBytes >= floorBytes) targetBytes
+            else maxOf(0L, minOf(targetBytes, poolBytes - (floorBytes - freeBytes)))
+
+        /**
          * Selects, oldest-first, exactly the files [ensureSpace] would delete to bring
          * `dirs`' pooled total at or under `targetSizeBytes` -- skipping files
          * `markedStore` reports as marked (BladeWatch-nmao.4) -- but performs no deletion.
@@ -2801,4 +2872,22 @@ private fun addDirIfMissing(dirs: MutableList<File>, candidate: File?) {
         if (d.absolutePath == path) return
     }
     dirs.add(candidate)
+}
+
+/**
+ * Runs shell commands one at a time, in the order submitted, off the caller's thread.
+ *
+ * Used for the media-scan commands. Each `am broadcast` holds a system_server binder thread until
+ * the media process has scanned the file, and each `content insert` holds one of the media
+ * process's. A camera-daemon start used to fire them all at once for every clip saved since the
+ * previous start: on 2026-12-09, after a reinstall, 42 broadcasts and about 15 inserts used up both
+ * pools, the media process could no longer reach system_server to finish any scan, and Android's
+ * watchdog restarted the whole system (a black screen in the car).
+ */
+internal class SerialShellQueue(private val run: (Array<String>) -> Unit) {
+    private val executor = Executors.newSingleThreadExecutor { r -> Thread(r, "MediaScanQueue").apply { isDaemon = true } }
+
+    fun submit(vararg commands: Array<String>) {
+        executor.execute { for (c in commands) run(c) }
+    }
 }

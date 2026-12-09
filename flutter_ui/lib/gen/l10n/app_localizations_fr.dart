@@ -1052,6 +1052,19 @@ class AppLocalizationsFr extends AppLocalizations {
       'La réinitialisation efface l\'index d\'enregistrement, les identifiants en cache, l\'état des services et les préférences sur l\'appareil. Cette action est irréversible.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Restaurer les réglages de l\'écran central';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'À utiliser avant de désinstaller BladeWatch. Rétablit les réglages de maintien en éveil, de veille Wi-Fi, de Doze et d\'accessibilité. BladeWatch les applique de nouveau à son prochain démarrage.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Valeur d\'origine inconnue, laissée telle quelle : $keys';
+  }
+
+  @override
   String get settings_about_title => 'À propos de BladeWatch';
 
   @override
@@ -1756,10 +1769,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'Aucun trajet enregistré cette semaine';
-
-  @override
-  String get dashboard_trips_unavailable =>
-      'Commencez à conduire pour voir les stats';
 
   @override
   String get dashboard_trips_loading => 'Chargement…';

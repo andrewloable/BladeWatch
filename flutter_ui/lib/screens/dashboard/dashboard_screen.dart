@@ -79,7 +79,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.initState();
     widget.controller.addListener(_onChanged);
     widget.controller.refresh();
-    _refreshTimer = Timer.periodic(_refreshInterval, (_) => widget.controller.refresh(includeTrips: false));
+    // The week's trips ride along on this tick until they have loaded once (BladeWatch-xr14.9).
+    _refreshTimer = Timer.periodic(
+      _refreshInterval,
+      (_) => widget.controller.refresh(includeTrips: !widget.controller.tripStats.available),
+    );
     _driveTimer = Timer.periodic(_driveInterval, (_) => widget.controller.refreshDrive());
     _tripsTimer = Timer.periodic(_tripsInterval, (_) => widget.controller.refreshTrips());
   }
@@ -484,8 +488,6 @@ class _TripStatsCard extends StatelessWidget {
     // under it, so the owner saw both twice (BladeWatch-by8d).
     final headline = state.loading
         ? l10n.dashboard_trips_loading
-        : !state.available
-        ? l10n.dashboard_trips_unavailable
         : state.tripCount == 0
         ? l10n.dashboard_trips_no_data
         : null;
@@ -572,9 +574,26 @@ class _TripStatsCard extends StatelessWidget {
       ),
       children: [
         if (headline != null) ...[
-          Text(
-            headline,
-            style: hudText(24, hud.textPrimary, lineHeight: 32, weight: FontWeight.w700, em: -0.025),
+          Row(
+            children: [
+              if (state.loading) ...[
+                SizedBox.square(
+                  key: const ValueKey('tripStats.loading'),
+                  dimension: 20,
+                  // Still when the platform asks for no animations, like the HUD pulse.
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: hud.accent,
+                    value: MediaQuery.disableAnimationsOf(context) ? 0.25 : null,
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Text(
+                headline,
+                style: hudText(24, hud.textPrimary, lineHeight: 32, weight: FontWeight.w700, em: -0.025),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
         ],

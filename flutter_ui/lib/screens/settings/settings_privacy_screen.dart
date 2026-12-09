@@ -123,8 +123,74 @@ class _SettingsPrivacyScreenState extends State<SettingsPrivacyScreen> {
           onPressed: () => _showResetDataDialog(context, l10n),
           child: Text(l10n.settings_reset_row_subtitle),
         ),
+        const SizedBox(height: 16),
+        // BladeWatch-di3g.8: its own button, never one of the reset categories -- "select all"
+        // there must not also switch off the settings that keep sentry running.
+        Text(l10n.settings_privacy_restore_head_unit_desc,
+            style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        const SizedBox(height: 8),
+        OutlinedButton(
+          key: const ValueKey('privacy.restoreHeadUnit'),
+          onPressed: () => _restoreHeadUnit(context, l10n),
+          child: Text(l10n.settings_privacy_restore_head_unit),
+        ),
       ],
     );
+  }
+
+  Future<void> _restoreHeadUnit(BuildContext context, AppLocalizations l10n) async {
+    final confirmed = await showHudDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.warning_amber),
+        title: Text(l10n.settings_privacy_restore_head_unit),
+        content: SingleChildScrollView(child: Text(l10n.settings_privacy_restore_head_unit_desc)),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.action_cancel)),
+          TextButton(
+            key: const ValueKey('restoreHeadUnit.confirm'),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.dialog_ok),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    try {
+      final resp =
+          await widget.systemService.resetPerformance(ResetPerformanceRequest(categories: const ['headUnitSettings']));
+      if (!context.mounted) return;
+      Map<String, dynamic>? r;
+      try {
+        r = (jsonDecode(resp.resultsJson) as Map<String, dynamic>)['headUnitSettings'] as Map<String, dynamic>?;
+      } catch (_) {
+        r = null;
+      }
+      if (!resp.success || r?['success'] != true) {
+        final error = (r?['error'] ?? resp.error).toString();
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.toast_reset_failed_with_error(error))));
+        return;
+      }
+      final unknown = ((r?['unknown'] as List?) ?? const []).join(', ');
+      await showHudDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.check_circle_outline),
+          title: Text(l10n.dialog_reset_complete_title),
+          content: unknown.isEmpty ? null : Text(l10n.settings_privacy_restore_head_unit_unknown(unknown)),
+          actions: [
+            TextButton(
+                key: const ValueKey('restoreHeadUnit.resultOk'),
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text(l10n.dialog_ok)),
+          ],
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.toast_reset_failed_with_error(e.toString()))));
+    }
   }
 
   Future<void> _showResetDataDialog(BuildContext context, AppLocalizations l10n) async {

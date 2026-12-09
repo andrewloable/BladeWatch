@@ -247,7 +247,7 @@ class TripTelemetryRecorder(@Volatile var telemetryDataCollector: TelemetryDataC
         sampleFuture?.cancel(false)
         sampleFuture = null
         flushBuffer()
-        logger.info("Recording paused for trip $currentTripId")
+        logger.incident("Recording paused for trip $currentTripId") // BladeWatch-xr14.7
     }
 
     /**
@@ -265,7 +265,7 @@ class TripTelemetryRecorder(@Volatile var telemetryDataCollector: TelemetryDataC
                 ::sample, 0, SAMPLE_INTERVAL_MS, TimeUnit.MILLISECONDS
             )
         }
-        logger.info("Recording resumed for trip $currentTripId")
+        logger.incident("Recording resumed for trip $currentTripId") // BladeWatch-xr14.7
     }
 
     /** Write whatever is buffered to the file now (before a daemon shutdown or a state save). */

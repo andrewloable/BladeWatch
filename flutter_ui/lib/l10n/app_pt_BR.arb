@@ -273,6 +273,14 @@
   "cd_settings_subrail": "Barra lateral de configurações",
   "settings_privacy_title": "Privacidade e dados",
   "settings_privacy_body": "Reset limpa o índice de gravações, credenciais armazenadas em cache, estado do serviço e preferências no dispositivo. Esta ação não pode ser desfeita.",
+  "settings_privacy_restore_head_unit": "Restaurar configurações da central",
+  "settings_privacy_restore_head_unit_desc": "Use antes de desinstalar o BladeWatch. Restaura as configurações de manter a tela ativa, suspensão do Wi-Fi, Doze e acessibilidade. O BladeWatch as aplica de novo na próxima vez que iniciar.",
+  "settings_privacy_restore_head_unit_unknown": "Valor original desconhecido, mantido como está: {keys}",
+  "@settings_privacy_restore_head_unit_unknown": {
+    "placeholders": {
+      "keys": {}
+    }
+  },
   "settings_about_title": "Sobre o BladeWatch",
   "settings_about_version_label": "Versão",
   "settings_about_package_label": "Construir",
@@ -495,7 +503,6 @@
   "dashboard_week_fuel": "Combustível",
   "dashboard_week_fuel_range": "Autonomia do combustível",
   "dashboard_trips_no_data": "Nenhuma viagem registrada esta semana",
-  "dashboard_trips_unavailable": "Comece a dirigir para ver as estatísticas",
   "dashboard_trips_loading": "Carregando…",
   "dashboard_trips_view_all": "Ver todas as viagens",
   "dashboard_action_live": "Vista ao vivo",

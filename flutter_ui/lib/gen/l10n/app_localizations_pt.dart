@@ -1045,6 +1045,19 @@ class AppLocalizationsPt extends AppLocalizations {
       'Reset limpa o índice de gravações, credenciais armazenadas em cache, estado do serviço e preferências no dispositivo. Esta ação não pode ser desfeita.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Repor definições da unidade principal';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'Use antes de desinstalar o BladeWatch. Repõe as definições de ecrã sempre ativo, suspensão do Wi-Fi, Doze e acessibilidade. O BladeWatch volta a aplicá-las no próximo arranque.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Valor original desconhecido, mantido como está: $keys';
+  }
+
+  @override
   String get settings_about_title => 'Sobre o BladeWatch';
 
   @override
@@ -1742,10 +1755,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'Nenhuma viagem registrada esta semana';
-
-  @override
-  String get dashboard_trips_unavailable =>
-      'Comece a dirigir para ver as estatísticas';
 
   @override
   String get dashboard_trips_loading => 'Carregando…';
@@ -4294,6 +4303,19 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
       'Reset limpa o índice de gravações, credenciais armazenadas em cache, estado do serviço e preferências no dispositivo. Esta ação não pode ser desfeita.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Restaurar configurações da central';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'Use antes de desinstalar o BladeWatch. Restaura as configurações de manter a tela ativa, suspensão do Wi-Fi, Doze e acessibilidade. O BladeWatch as aplica de novo na próxima vez que iniciar.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Valor original desconhecido, mantido como está: $keys';
+  }
+
+  @override
   String get settings_about_title => 'Sobre o BladeWatch';
 
   @override
@@ -4991,10 +5013,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get dashboard_trips_no_data => 'Nenhuma viagem registrada esta semana';
-
-  @override
-  String get dashboard_trips_unavailable =>
-      'Comece a dirigir para ver as estatísticas';
 
   @override
   String get dashboard_trips_loading => 'Carregando…';

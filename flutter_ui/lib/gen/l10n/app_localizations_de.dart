@@ -1047,6 +1047,19 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zurücksetzen löscht den Aufnahmeindex, gespeicherte Anmeldedaten, den Dienststatus und die gerätebezogenen Einstellungen. Diese Aktion kann nicht rückgängig gemacht werden.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Einstellungen des Displays wiederherstellen';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'Vor dem Deinstallieren von BladeWatch verwenden. Stellt die Einstellungen für Wachbleiben, WLAN-Ruhezustand, Doze und Bedienungshilfen wieder her. BladeWatch wendet sie beim nächsten Start erneut an.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Ursprünglicher Wert unbekannt, unverändert gelassen: $keys';
+  }
+
+  @override
   String get settings_about_title => 'Über BladeWatch';
 
   @override
@@ -1743,10 +1756,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get dashboard_trips_no_data =>
       'Diese Woche keine Fahrten aufgezeichnet';
-
-  @override
-  String get dashboard_trips_unavailable =>
-      'Losfahren, um Statistiken zu sehen';
 
   @override
   String get dashboard_trips_loading => 'Wird geladen…';

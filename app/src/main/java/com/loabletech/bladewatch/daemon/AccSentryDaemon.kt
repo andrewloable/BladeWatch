@@ -20,6 +20,8 @@ import net.bladewatch.app.byd.BacklightController
 import net.bladewatch.app.config.UnifiedConfigManager
 import net.bladewatch.app.daemon.proxy.Safe
 import net.bladewatch.app.logging.DaemonLogger
+import net.bladewatch.app.monitor.AccMonitor
+import net.bladewatch.app.monitor.AccReconciler
 import net.bladewatch.app.monitor.BatteryPowerData
 import net.bladewatch.app.monitor.BatteryVoltageData
 import net.bladewatch.app.monitor.ChargingStateData
@@ -652,7 +654,13 @@ object AccSentryDaemon {
             log("Car battery level: $levelName")
 
             // Emergency action on LOW level
-            if (level == 0 && inSentryMode) {
+            if (level == 0 && inSentryMode && !standingDown) {
+                // BladeWatch-di3g.5: one wake attempt; LOW again in the same session stands down.
+                lowLevelEvents++
+                if (lowLevelEvents >= 2) {
+                    standDownForBattery("12 V battery reported LOW twice")
+                    return
+                }
                 log("CRITICAL: Battery level LOW - triggering emergency wake")
                 forceMcuWakeUp()
 
@@ -667,6 +675,56 @@ object AccSentryDaemon {
     // ==================== VOLTAGE HYSTERESIS STATE ====================
     // Tracks whether we're in a charging cycle (voltage-based MCU wake)
     @Volatile private var isVoltageChargingCycle = false
+
+    // ==================== BATTERY STAND-DOWN (BladeWatch-di3g.5) ====================
+    /** Set once per sentry session when the 12 V battery is too low to keep the head unit awake. */
+    @Volatile private var standingDown = false
+    /** When the current recharge loop began; 0 when none runs. */
+    @Volatile private var chargingCycleStartMs = 0L
+    /** The last 12 V reading, for the recharge loop's own time check. */
+    @Volatile private var lastPowerData: BatteryPowerData? = null
+    /** BYD "LOW" level callbacks this sentry session: the first tries a wake, the second stands down. */
+    @Volatile private var lowLevelEvents = 0
+
+    /**
+     * Stops keeping the head unit awake for this sentry session and lets the car's own power
+     * management shut it down: surveillance off, recharge loop and keep-alive stopped, peripheral
+     * power released, wake lock released. The screen stays as it is. inSentryMode stays true and the
+     * bodywork listener stays registered, so the next ACC ON runs exitSentryMode() as usual. Runs on
+     * its own thread: callers include the recharge loop, which this stops.
+     */
+    private fun standDownForBattery(reason: String) {
+        synchronized(this) {
+            if (standingDown || !inSentryMode) return
+            standingDown = true
+        }
+        log("SENTRY STAND-DOWN: $reason - letting the head unit sleep")
+        Thread({
+            try {
+                disableSurveillance()
+                stopChargingMaintenance()
+                stopSystemKeepAlive()
+                configurePeripheralPower(false)
+                releaseWakeLock()
+                log("Sentry stand-down complete")
+            } catch (t: Throwable) {
+                log("Sentry stand-down failed: " + t.message)
+            }
+        }, "SentryStandDown").start()
+    }
+
+    /** Applies [SentryPowerRules.shouldStandDown] to the last 12 V reading. */
+    private fun checkBatteryStandDown() {
+        val data = lastPowerData ?: return
+        val start = chargingCycleStartMs
+        val cycleMs = if (isVoltageChargingCycle && start > 0) System.currentTimeMillis() - start else 0L
+        if (SentryPowerRules.shouldStandDown(data.voltageVolts, data.isValidRange(), cycleMs)) {
+            standDownForBattery(
+                "12 V battery at " + String.format("%.2f", data.voltageVolts) + " V, recharge loop " +
+                    (cycleMs / 60_000) + " min"
+            )
+        }
+    }
 
     // Hysteresis thresholds for MCU wake/sleep decisions
     private const val LOW_VOLTAGE_THRESHOLD = 12.1      // Wake Trigger (Volts)
@@ -702,6 +760,11 @@ object AccSentryDaemon {
         }
 
         inSentryMode = true
+        // A new session starts awake again, whatever the last one's battery did (BladeWatch-di3g.5).
+        standingDown = false
+        lowLevelEvents = 0
+        lastPowerData = null
+        acquireWakeLock()
         log("=== ENTERING SENTRY MODE ===")
 
         // CRITICAL: Always notify CameraDaemon that ACC is OFF immediately.
@@ -788,6 +851,8 @@ object AccSentryDaemon {
         // This race caused intermittent 20-30 second screen blackouts after vehicle ON.
         inSentryMode = false
         surveillanceEnabled = false
+        // Held at all times except during a battery stand-down (BladeWatch-di3g.5); no-op if held.
+        acquireWakeLock()
 
         // CRITICAL: Always notify CameraDaemon that ACC is ON.
         // CameraDaemon handles all surveillance cleanup (door lock gate, unlock poll,
@@ -1007,9 +1072,8 @@ object AccSentryDaemon {
             return
         }
 
-        // Fallback: Settings brightness
-        val brightness = if (on) 128 else 0
-        execShell("settings put system screen_brightness $brightness")
+        // Fallback: key events only. It used to write the system brightness setting as well
+        // (0, then a hard-coded 128), which overwrote the driver's own brightness (BladeWatch-di3g.6).
         if (on) {
             execShell("input keyevent 224")  // KEYCODE_WAKEUP
         } else {
@@ -1037,12 +1101,31 @@ object AccSentryDaemon {
         val thread = Thread({
             log("System Persistence Service started")
 
-            while (running && inSentryMode) {  // Check BOTH flags
+            // BladeWatch-di3g.1: sentry mode ends on ONE listener callback. Re-read the hardware
+            // each cycle, so a missed ACC ON can never keep blacking out the screen of a moving car.
+            val reconciler = AccReconciler()
+            var carOnLogged = false
+
+            while (running && inSentryMode && !standingDown) {
                 try {
                     // 1. Maintain Network Interface Stability
                     ensureWifiEnabled()
                     injectFakeUserActivity()
-                    setBacklightState(false)
+                    val level = appContext?.let { AccMonitor.readPowerLevel(it) }
+                    if (SentryPowerRules.mayForceBacklightOff(level)) {
+                        carOnLogged = false
+                        setBacklightState(false)
+                    } else if (!carOnLogged) {
+                        carOnLogged = true
+                        log("Keep-alive: hardware reads power level $level while in sentry mode - not forcing the backlight off")
+                    }
+                    if (reconciler.check(false, level) == true) {
+                        log("ACC reconcile (sentry): hardware reads ON twice, listener missed it - exiting sentry mode")
+                        lastPowerLevel = level ?: lastPowerLevel
+                        // On its own thread: exitSentryMode() joins this one.
+                        Thread({ exitSentryMode() }, "SentryAccReconcile").start()
+                        break
+                    }
 
                     // 4. Maintenance Cycle Interval (10 seconds)
                     Thread.sleep(SYSTEM_KEEPALIVE_INTERVAL_MS)
@@ -1215,10 +1298,16 @@ object AccSentryDaemon {
 
         log("Starting Active Voltage Recovery (Target: ${HEALTHY_VOLTAGE_THRESHOLD}V)...")
         isVoltageChargingCycle = true
+        chargingCycleStartMs = System.currentTimeMillis()
 
         val thread = Thread({
-            while (isVoltageChargingCycle && running && inSentryMode) {
+            while (isVoltageChargingCycle && running && inSentryMode && !standingDown) {
                 try {
+                    // BladeWatch-di3g.5: the voltage callback only fires on a change, so the time
+                    // limit is checked here too.
+                    checkBatteryStandDown()
+                    if (standingDown) break
+
                     // Trigger the DC-DC Converter
                     forceMcuWakeUp()
 
@@ -1247,8 +1336,9 @@ object AccSentryDaemon {
     private fun stopChargingMaintenance() {
         if (!isVoltageChargingCycle) return
 
-        log("Target voltage reached. Stopping Active Recovery.")
+        log("Stopping Active Recovery.")
         isVoltageChargingCycle = false
+        chargingCycleStartMs = 0L
 
         mcuChargingThread?.let {
             it.interrupt()
@@ -1286,9 +1376,14 @@ object AccSentryDaemon {
 
                 override fun onBatteryPowerChanged(data: BatteryPowerData) {
                     // This is the actual voltage from BYDAutoOtaDevice
-                    if (!inSentryMode) return
+                    if (!inSentryMode || standingDown) return
 
                     val voltage = data.voltageVolts
+
+                    // BladeWatch-di3g.5: too low, or recharging for too long: stop staying awake.
+                    lastPowerData = data
+                    checkBatteryStandDown()
+                    if (standingDown) return
 
                     // OUT-OF-RANGE CHECK: Wake MCU if voltage is outside valid bounds (9.0-16.0V)
                     // This catches both critically low AND abnormally high readings
@@ -1876,19 +1971,6 @@ object AccSentryDaemon {
     }
 
     // ==================== SHELL EXECUTION ====================
-
-    /**
-     * Disable BYD's built-in traffic monitor app.
-     * It runs in the background consuming mobile data and battery.
-     */
-    private fun disableBydTrafficMonitor() {
-        try {
-            val result = execShell("pm disable-user --user 0 com.byd.trafficmonitor 2>&1")
-            log("Disable BYD traffic monitor: $result")
-        } catch (e: Exception) {
-            log("Failed to disable BYD traffic monitor: " + e.message)
-        }
-    }
 
     private fun execShell(cmd: String): String {
         try {

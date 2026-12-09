@@ -1038,6 +1038,19 @@ class AppLocalizationsHi extends AppLocalizations {
       'रीसेट रिकॉर्डिंग सूचकांक, कैश किए गए क्रेडेंशियल, सेवा स्थिति, और डिवाइस पर वरीयताओं को साफ करता है। कार्रवाई को रद्द नहीं किया जा सकता है।';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'हेड यूनिट की सेटिंग्स वापस लाएँ';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'BladeWatch को अनइंस्टॉल करने से पहले इस्तेमाल करें। स्क्रीन चालू रखने, वाई-फ़ाई स्लीप, Doze और एक्सेसिबिलिटी की सेटिंग्स वापस लाता है। BladeWatch अगली बार शुरू होने पर इन्हें फिर से लागू करता है।';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'मूल मान पता नहीं, जैसा है वैसा छोड़ा गया: $keys';
+  }
+
+  @override
   String get settings_about_title => 'BladeWatch के बारे में';
 
   @override
@@ -1727,9 +1740,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'इस सप्ताह कोई यात्रा दर्ज नहीं';
-
-  @override
-  String get dashboard_trips_unavailable => 'आँकड़े देखने के लिए ड्राइव करें';
 
   @override
   String get dashboard_trips_loading => 'लोड हो रहा है…';

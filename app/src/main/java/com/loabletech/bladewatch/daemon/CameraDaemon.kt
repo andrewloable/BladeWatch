@@ -154,7 +154,9 @@ object CameraDaemon {
     private fun logT(step: String) {
         if (!UnifiedConfigManager.isTimingLogsEnabled()) return
         val now = System.currentTimeMillis()
-        log("[STARTUP +" + (now - _startTime) + "ms @" + now + "] " + step)
+        // incident, not log: the milestones must reach cam_daemon.log (BladeWatch-xr14.7). On
+        // 2026-12-07 ~100 killed runs left no trace of how far each got; ~40 lines per start.
+        logger.incident("[STARTUP +" + (now - _startTime) + "ms @" + now + "] " + step)
     }
 
     // ==================== SERVERS ====================
@@ -309,10 +311,19 @@ object CameraDaemon {
 
     // Lock file for singleton enforcement
     private const val LOCK_FILE = "/data/local/tmp/camera_daemon.lock"
+
+    /** Longest the shutdown hook may run after SIGTERM before the process kills itself
+     * (BladeWatch-xr14.5). Under DaemonKillCommands.TERM_WAIT_SECONDS, so the launcher's
+     * kill -9 normally finds nothing left. */
+    private const val SIGTERM_EXIT_DEADLINE_MS = 2_500L
     // Sentinel written after TCP/HTTP servers are confirmed listening; read by app to skip ECONNREFUSED polling
     private const val READY_SENTINEL = "/data/local/tmp/camera_daemon.ready"
     private const val SURVEILLANCE_PORT = 19877
     private var singletonLock: DaemonSingletonLock? = null
+
+    /** The registered shutdown hook, kept so SIGTERM can run it and then halt (BladeWatch-xr14.5). */
+    @Volatile
+    private var shutdownHook: Thread? = null
 
     @JvmStatic
     fun main(args: Array<String>) {
@@ -598,7 +609,28 @@ object CameraDaemon {
         // BladeWatch-rdtj.66: let go of the SD card when vold unmounts it (its SIGINT), instead of
         // dying. Served clips close; a recording on the card is finished. After initSurveillance:
         // the handler lives in libsurveillance, which the pipeline loads.
-        SdCardSignal.start {
+        //
+        // BladeWatch-xr14.5: SIGTERM runs the shutdown hook (camera, encoder and lock released)
+        // instead of ending the process with the shared BYD camera open. The hook is the one
+        // System.exit already runs after a GL watchdog verdict; halt() bounds it, so a hook that
+        // hangs cannot leave a daemon that neither works nor dies.
+        //
+        // The hook is run here and the process then KILLS ITSELF. Not System.exit and not
+        // Runtime.halt: on ART both end in libc exit(), which tears down C++ statics while pool
+        // and binder threads still run, and every such exit ended with "FORTIFY:
+        // pthread_mutex_lock called on a destroyed mutex" and a SIGABRT crash dump (measured
+        // 2026-12-08, four out of four). The watchdog script sees 137 and treats it like any
+        // other death by signal: lock removed, restart with backoff.
+        SdCardSignal.start(terminate = {
+            // incident, not log: info lines never reach cam_daemon.log (measured 2026-12-08).
+            logger.incident("SIGTERM: closing the camera and exiting")
+            Thread({
+                try { Thread.sleep(SIGTERM_EXIT_DEADLINE_MS) } catch (_: InterruptedException) {}
+                Process.killProcess(Process.myPid())
+            }, "sigterm-deadline").apply { isDaemon = true }.start()
+            shutdownHook?.run()
+            Process.killProcess(Process.myPid())
+        }) {
             val closed = OpenMediaFiles.closeAll()
             val finished = gpuPipeline?.releaseRemovableStorage() == true
             log("SIGINT (SD unmount): closed $closed served file(s)" + if (finished) ", finished the recording on the card" else "")
@@ -773,6 +805,7 @@ object CameraDaemon {
         // directly has zero dependency on AccSentryDaemon.
         try {
             val accIsOff = AccMonitor.probeAccState(sharedAppContext!!)
+            logger.incident("Startup ACC probe: " + (if (accIsOff) "OFF" else "ON")) // BladeWatch-xr14.7
             if (accIsOff) {
                 log("RECOVERY: Hardware probe shows ACC OFF — entering sentry mode")
                 onAccStateChanged(true) // true = accIsOff
@@ -781,6 +814,15 @@ object CameraDaemon {
             log("ACC hardware probe error: " + e.message)
         }
         logT("ACC hardware probe done")
+
+        // BladeWatch-xr14.6: let the GL watchdog ask the hardware whether the car is mid-transition.
+        sharedAppContext?.let { ctx ->
+            net.bladewatch.app.camera.PanoramicCameraGpu.accTransitionProbe = {
+                net.bladewatch.app.monitor.AccReconciler.transitionUnderway(
+                    AccMonitor.isAccOn(), AccMonitor.readPowerLevel(ctx)
+                )
+            }
+        }
 
         // BladeWatch-4eop: re-check ACC against the hardware from now on, so a transition whose IPC
         // never arrived is corrected within about a minute instead of lasting until the next one.
@@ -1263,8 +1305,10 @@ object CameraDaemon {
             // and TFLite GPU delegate leak across restarts. After 3-4 rapid restarts,
             // the Adreno 610 runs out of GPU contexts and the hardware encoder exhausts
             // its codec instance limit, causing system-level freezes.
-            Runtime.getRuntime().addShutdownHook(Thread({
-                log("Shutdown hook: cleaning up all resources...")
+            val hook = Thread({
+                // incident (here, at the pipeline stop and at the end): one trace per exit of
+                // whether the camera was let go before the process ended (BladeWatch-xr14.5).
+                logger.incident("Shutdown hook: cleaning up all resources...")
 
                 // 1. Stop PermissionGranter — prevent orphaned pm grant processes
                 //    from continuing to hammer PMS after we exit
@@ -1281,7 +1325,7 @@ object CameraDaemon {
                 try {
                     gpuPipeline?.let {
                         it.stop()
-                        log("Shutdown hook: GPU pipeline stopped")
+                        logger.incident("Shutdown hook: GPU pipeline stopped")
                     }
                 } catch (e: Exception) {
                     log("Shutdown hook: GPU pipeline cleanup error: " + e.message)
@@ -1355,8 +1399,10 @@ object CameraDaemon {
 
                 // 8. Release singleton lock (must be last)
                 releaseSingletonLock()
-                log("Shutdown hook: cleanup complete")
-            }, "DaemonShutdown"))
+                logger.incident("Shutdown hook: cleanup complete")
+            }, "DaemonShutdown")
+            shutdownHook = hook
+            Runtime.getRuntime().addShutdownHook(hook)
 
             true
         } catch (e: java.nio.channels.OverlappingFileLockException) {
@@ -2043,12 +2089,16 @@ object CameraDaemon {
         }
         exec.scheduleWithFixedDelay({
             try {
-                val apply = accReconciler.check(AccMonitor.isAccOn(), AccMonitor.readPowerLevel(ctx))
+                val level = AccMonitor.readPowerLevel(ctx)
+                val apply = accReconciler.check(AccMonitor.isAccOn(), level)
                 if (apply != null) {
-                    log("ACC reconcile: hardware reads ACC " + (if (apply) "ON" else "OFF") +
+                    logger.incident("ACC reconcile: hardware reads ACC " + (if (apply) "ON" else "OFF") +
                         " twice, daemon believed otherwise — applying it")
                     onAccStateChanged(!apply)
                 }
+                // BladeWatch-xr14.8: the daemon can be right about ACC while a manual trip is
+                // still paused from an OFF whose ON was lost to a restart.
+                tripAnalyticsManager?.reconcileAccFromHardware(level)
             } catch (t: Throwable) {
                 log("ACC reconcile failed: " + t.message)
             }
@@ -2058,6 +2108,8 @@ object CameraDaemon {
     }
 
     fun onAccStateChanged(accIsOff: Boolean) {
+        logger.incident("ACC " + (if (accIsOff) "OFF" else "ON") + " applied") // BladeWatch-xr14.7
+        net.bladewatch.app.camera.PanoramicCameraGpu.noteAccChange() // BladeWatch-xr14.6
         // Update AccMonitor state for HTTP API responses
         AccMonitor.setAccState(!accIsOff)
 

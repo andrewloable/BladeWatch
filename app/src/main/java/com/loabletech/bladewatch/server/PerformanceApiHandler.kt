@@ -2,6 +2,7 @@ package net.bladewatch.app.server
 
 import net.bladewatch.app.config.UnifiedConfigManager
 import net.bladewatch.app.daemon.CameraDaemon
+import net.bladewatch.app.launcher.HeadUnitSettings
 import net.bladewatch.app.logging.DaemonLogger
 import net.bladewatch.app.monitor.NominalCapacityResolver
 import net.bladewatch.app.monitor.PerformanceMonitor
@@ -136,6 +137,14 @@ object PerformanceApiHandler {
      */
     @JvmStatic
     @Throws(Exception::class)
+    /** Runs [args] without a shell and returns what it printed. */
+    private fun runArgs(args: List<String>): String {
+        val process = ProcessBuilder(args).redirectErrorStream(true).start()
+        val out = process.inputStream.bufferedReader().readText()
+        process.waitFor()
+        return out
+    }
+
     fun resetCategories(requestBody: String?): JSONObject {
         val response = JSONObject()
         val results = JSONObject()
@@ -216,6 +225,21 @@ object PerformanceApiHandler {
                             val n = StorageManager.getInstance().wipeMediaCategory("trips")
                             r.put("success", n >= 0)
                             r.put("filesDeleted", n)
+                        }
+                        // BladeWatch-di3g.8: put back the head-unit settings BladeWatch changed. Its
+                        // own button in the in-car app, never part of "select all".
+                        "headUnitSettings" -> {
+                            val saved = HeadUnitSettings.parseSaved(
+                                runCatching { java.io.File(HeadUnitSettings.SAVED_FILE).readText() }.getOrDefault("")
+                            )
+                            val list = runArgs(listOf("settings", "get", "secure", HeadUnitSettings.ACCESSIBILITY_LIST_KEY))
+                            val commands = HeadUnitSettings.restoreCommands(
+                                saved, list, HeadUnitSettings.KEEP_ALIVE_SERVICE, HeadUnitSettings.PACKAGE_NAME
+                            )
+                            commands.forEach { runArgs(it) }
+                            r.put("success", true)
+                            r.put("restored", commands.size)
+                            r.put("unknown", org.json.JSONArray(HeadUnitSettings.unknownKeys(saved)))
                         }
                         else -> {
                             r.put("success", false)

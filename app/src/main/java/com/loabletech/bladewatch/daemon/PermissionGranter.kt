@@ -3,6 +3,7 @@ package net.bladewatch.app.daemon
 import android.os.Process
 
 import java.io.BufferedReader
+import java.io.File
 import java.io.InputStreamReader
 
 /**
@@ -27,6 +28,38 @@ object PermissionGranter {
 
     /** Delay between individual pm grant calls to avoid flooding PackageManagerService. */
     private const val GRANT_THROTTLE_MS = 50L
+
+    /**
+     * Records the install a full grant pass last completed for (BladeWatch-xr14.4). [hasRun] only
+     * guards ONE process, so every new daemon process repeated all ~142 `pm grant` calls -- on
+     * 2026-12-07 the restart loop made that thousands of calls into system_server, and a pass
+     * that normally takes 17-18 s took 109 s. Runtime grants survive reboots and `install -r`;
+     * an uninstall drops them, and any install changes the key, so the next start grants again.
+     * Ceiling: a permission revoked by hand in Settings stays revoked until the next install
+     * (or until this file is deleted).
+     */
+    private const val STAMP_PATH = "/data/local/tmp/bladewatch_permissions.stamp"
+
+    /**
+     * Key for the installed APK: path (its directory hash changes on every install), size and
+     * mtime. Read from the daemon's class path because this runs before the daemon has an app
+     * context, so PackageInfo is not available yet. Null when no APK of [packageName] is found.
+     */
+    @JvmStatic
+    internal fun installKey(classPath: String?, packageName: String, stat: (String) -> Pair<Long, Long>?): String? {
+        val apk = classPath?.split(':')?.firstOrNull { it.startsWith("/data/app/") && "/$packageName-" in it && it.endsWith(".apk") }
+            ?: return null
+        val (size, mtime) = stat(apk) ?: return null
+        return "$apk:$size:$mtime"
+    }
+
+    /** Whether a grant pass is needed: always, unless the stamp names this exact install. */
+    @JvmStatic
+    internal fun shouldGrant(stampContent: String?, currentKey: String?): Boolean =
+        currentKey.isNullOrEmpty() || stampContent?.trim() != currentKey
+
+    private fun fileStat(path: String): Pair<Long, Long>? =
+        File(path).takeIf { it.isFile }?.let { it.length() to it.lastModified() }
 
     /**
      * All permissions declared in our AndroidManifest that we attempt to grant.
@@ -208,6 +241,12 @@ object PermissionGranter {
         hasRun = true
 
         val thread = Thread({
+            val key = installKey(System.getProperty("java.class.path"), packageName, ::fileStat)
+            val stamp = try { File(STAMP_PATH).takeIf { it.isFile }?.readText() } catch (e: Exception) { null }
+            if (!shouldGrant(stamp, key)) {
+                log("Already granted for this install ($key), skipping")
+                return@Thread
+            }
             log(
                 "Granting permissions for " + packageName +
                     " (UID " + Process.myUid() + ", " + ALL_PERMISSIONS.size + " total)"
@@ -216,12 +255,14 @@ object PermissionGranter {
             var granted = 0
             var failed = 0
             var skipped = 0
+            var interrupted = false
             val failures = ArrayList<String>()
 
             for (permission in ALL_PERMISSIONS) {
                 // Check if daemon is shutting down — stop spawning new processes
                 if (Thread.currentThread().isInterrupted) {
                     log("Interrupted — aborting remaining grants")
+                    interrupted = true
                     break
                 }
 
@@ -246,6 +287,7 @@ object PermissionGranter {
                     Thread.sleep(GRANT_THROTTLE_MS)
                 } catch (e: InterruptedException) {
                     log("Interrupted during throttle — aborting remaining grants")
+                    interrupted = true
                     break
                 }
             }
@@ -260,6 +302,14 @@ object PermissionGranter {
                 log("Failed: " + failures.joinToString(", "))
             } else if (failures.isNotEmpty()) {
                 log("Failed: " + failures.size + " permissions")
+            }
+            // Only a complete, clean pass may mark this install as done.
+            if (!interrupted && failed == 0 && key != null) {
+                try {
+                    File(STAMP_PATH).writeText(key)
+                } catch (e: Exception) {
+                    log("Could not write $STAMP_PATH: " + e.message)
+                }
             }
         }, "PermissionGranter")
         grantThread = thread

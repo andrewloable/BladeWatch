@@ -83,6 +83,91 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  // BladeWatch-di3g.8: restoring the head-unit settings is its own button, never a reset category.
+  group('Restore head unit settings', () {
+    Future<void> tapRestoreAndConfirm(WidgetTester tester) async {
+      await openStorage(tester);
+      await tester.ensureVisible(find.byKey(const ValueKey('privacy.restoreHeadUnit')));
+      await tester.tap(find.byKey(const ValueKey('privacy.restoreHeadUnit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('restoreHeadUnit.confirm')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('restore button sends only headUnitSettings', (tester) async {
+      rpc.stubJson('SystemService', 'ResetPerformance', {
+        'success': true,
+        'resultsJson': '{"headUnitSettings":{"success":true,"restored":3,"unknown":[]}}',
+      });
+      await tapRestoreAndConfirm(tester);
+
+      final call = rpc.calls.singleWhere((c) => c.method == 'ResetPerformance');
+      expect((call.request as ResetPerformanceRequest).categories.toList(), ['headUnitSettings']);
+      expect(find.text('Reset complete'), findsOneWidget);
+    });
+
+    testWidgets('unknown keys are shown', (tester) async {
+      rpc.stubJson('SystemService', 'ResetPerformance', {
+        'success': true,
+        'resultsJson': '{"headUnitSettings":{"success":true,"restored":2,"unknown":["stay_on_while_plugged_in"]}}',
+      });
+      await tapRestoreAndConfirm(tester);
+
+      expect(find.textContaining('stay_on_while_plugged_in'), findsOneWidget);
+    });
+
+    testWidgets('a failed restore shows the error and no completion dialog', (tester) async {
+      rpc.stubJson('SystemService', 'ResetPerformance', {
+        'success': true,
+        'resultsJson': '{"headUnitSettings":{"success":false,"error":"boom"}}',
+      });
+      await tapRestoreAndConfirm(tester);
+
+      expect(find.textContaining('boom'), findsOneWidget);
+      expect(find.text('Reset complete'), findsNothing);
+    });
+
+    testWidgets('cancel does not call the RPC', (tester) async {
+      await openStorage(tester);
+      await tester.ensureVisible(find.byKey(const ValueKey('privacy.restoreHeadUnit')));
+      await tester.tap(find.byKey(const ValueKey('privacy.restoreHeadUnit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(rpc.calls.where((c) => c.method == 'ResetPerformance'), isEmpty);
+    });
+
+    testWidgets('a thrown error or an unreadable answer shows the failure message', (tester) async {
+      rpc.stubError('SystemService', 'ResetPerformance', const ConnectError('unavailable', 'down'));
+      await tapRestoreAndConfirm(tester);
+      expect(find.textContaining('Reset failed'), findsOneWidget);
+      expect(find.text('Reset complete'), findsNothing);
+    });
+
+    testWidgets('a malformed resultsJson is a failure, not a success', (tester) async {
+      rpc.stubJson('SystemService', 'ResetPerformance', {'success': true, 'resultsJson': 'not json'});
+      await tapRestoreAndConfirm(tester);
+      expect(find.textContaining('Reset failed'), findsOneWidget);
+      expect(find.text('Reset complete'), findsNothing);
+    });
+
+    testWidgets('select all in the reset dialog does not include headUnitSettings', (tester) async {
+      rpc.stubJson('SystemService', 'ResetPerformance', {'success': true, 'resultsJson': '{}'});
+      await openStorage(tester);
+      await tester.tap(find.byKey(const ValueKey('privacy.resetData')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('reset.selectAll')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('reset.confirmSelection')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('reset.confirmFinal')));
+      await tester.pumpAndSettle();
+
+      final call = rpc.calls.singleWhere((c) => c.method == 'ResetPerformance');
+      expect((call.request as ResetPerformanceRequest).categories, isNot(contains('headUnitSettings')));
+    });
+  });
+
   group('Reset Data dialog', () {
     testWidgets('opens with every category unchecked and Reset Selected disabled', (tester) async {
       await openStorage(tester);

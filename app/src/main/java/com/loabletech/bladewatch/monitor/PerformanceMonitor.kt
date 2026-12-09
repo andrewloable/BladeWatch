@@ -356,6 +356,7 @@ class PerformanceMonitor private constructor() {
 
     private fun collectGpuMetrics(snapshot: PerformanceSnapshot) {
         try {
+            var measured: Double? = null
             // SOTA: Auto-detect GPU via /sys/class/devfreq/
             // Modern kernels expose GPU as a generic 'devfreq' device - works on MediaTek,
             // Snapdragon, Exynos
@@ -380,17 +381,10 @@ class PerformanceMonitor private constructor() {
                             // 2. Get Load/Busy - different drivers expose load differently
                             // Try standard 'load' (0-100)
                             val load = readLongFromFile(File(device, "load"))
-                            if (load in 0..100) {
-                                snapshot.gpuUsagePercent = load.toDouble()
-                                break
-                            }
-
                             // Try 'gpu_busy_percentage' (Qualcomm specific)
                             val busyPercent = readLongFromFile(File(device, "gpu_busy_percentage"))
-                            if (busyPercent in 0..100) {
-                                snapshot.gpuUsagePercent = busyPercent.toDouble()
-                                break
-                            }
+                            measured = gpuUsage(load, busyPercent, null)
+                            if (measured != null) break
 
                             // If we found freq but no load, continue to try other methods
                             if (snapshot.gpuFreqMhz > 0) break
@@ -408,35 +402,24 @@ class PerformanceMonitor private constructor() {
             }
 
             // Try kgsl gpu_busy (returns "busy_time total_time" format)
-            if (snapshot.gpuUsagePercent == 0.0) {
+            if (measured == null) {
                 val gpuBusyFile = File("/sys/class/kgsl/kgsl-3d0/gpu_busy")
                 if (gpuBusyFile.exists() && gpuBusyFile.canRead()) {
-                    try {
-                        val line = gpuBusyFile.bufferedReader().use { it.readLine() }
-                        if (line != null) {
-                            val parts = line.trim().split(Regex("\\s+"))
-                            if (parts.size >= 2) {
-                                val busy = parts[0].toLong()
-                                val total = parts[1].toLong()
-                                if (total > 0) {
-                                    snapshot.gpuUsagePercent = (busy * 100.0) / total
-                                }
-                            }
-                        }
+                    measured = try {
+                        gpuUsage(-1, -1, gpuBusyFile.bufferedReader().use { it.readLine() })
                     } catch (e: Exception) {
                         logger.debug("GPU usage parsing error: " + e.message)
+                        null
                     }
                 }
             }
 
-            // If still no usage, estimate from frequency ratio
-            if (snapshot.gpuUsagePercent == 0.0 && snapshot.gpuFreqMhz > 0) {
-                val maxFreq = readGpuMaxFrequency()
-                if (maxFreq > 0) {
-                    snapshot.gpuUsagePercent =
-                        minOf(100.0, (snapshot.gpuFreqMhz / maxFreq) * 100)
-                }
-            }
+            // If still no usage, estimate from frequency ratio, as Overdrive does (owner's choice,
+            // 2026-12-09). ponytail: on the BYD test unit the busy counters are not readable by the
+            // shell user, so this is always the estimate there: current clock / max clock, and the
+            // max falls back to 650 MHz because max_gpuclk is unreadable too.
+            snapshot.gpuUsagePercent = measured
+                ?: if (snapshot.gpuFreqMhz > 0) minOf(100.0, snapshot.gpuFreqMhz / readGpuMaxFrequency() * 100) else 0.0
 
             // GPU temperature
             snapshot.gpuTempCelsius = readGpuTemperature()
@@ -973,3 +956,18 @@ class PerformanceMonitor private constructor() {
  */
 internal fun appCpuSharePercent(appDelta: Long, cpuDelta: Long, systemPercent: Double): Double =
     if (cpuDelta <= 0) 0.0 else (100.0 * appDelta / cpuDelta).coerceIn(0.0, systemPercent.coerceAtLeast(0.0))
+
+/**
+ * GPU load from the counters a driver may expose, in the order they are tried: devfreq `load`,
+ * Qualcomm `gpu_busy_percentage`, then the legacy `gpu_busy` line ("busy total"). A value that
+ * could not be read is -1 (or a null line). Null when none is readable; the caller then falls back
+ * to the clock estimate.
+ */
+internal fun gpuUsage(load: Long, busyPercent: Long, busyLine: String?): Double? {
+    if (load in 0..100) return load.toDouble()
+    if (busyPercent in 0..100) return busyPercent.toDouble()
+    val parts = busyLine?.trim()?.split(Regex("\\s+")) ?: return null
+    val busy = parts.getOrNull(0)?.toLongOrNull() ?: return null
+    val total = parts.getOrNull(1)?.toLongOrNull() ?: return null
+    return if (total > 0) busy * 100.0 / total else null
+}

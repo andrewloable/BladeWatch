@@ -1035,6 +1035,19 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đặt lại sẽ xóa chỉ mục ghi âm, thông tin xác thực được lưu trong bộ nhớ đệm, trạng thái dịch vụ và tùy chọn trên thiết bị. Hành động này không thể hoàn tác.';
 
   @override
+  String get settings_privacy_restore_head_unit =>
+      'Khôi phục cài đặt của màn hình trung tâm';
+
+  @override
+  String get settings_privacy_restore_head_unit_desc =>
+      'Dùng trước khi gỡ cài đặt BladeWatch. Đưa các cài đặt giữ màn hình luôn bật, chế độ ngủ Wi-Fi, Doze và trợ năng về như cũ. BladeWatch sẽ áp dụng lại chúng vào lần khởi động tiếp theo.';
+
+  @override
+  String settings_privacy_restore_head_unit_unknown(Object keys) {
+    return 'Không rõ giá trị ban đầu, giữ nguyên như hiện tại: $keys';
+  }
+
+  @override
   String get settings_about_title => 'Về BladeWatch';
 
   @override
@@ -1728,9 +1741,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dashboard_trips_no_data => 'Không có chuyến đi nào tuần này';
-
-  @override
-  String get dashboard_trips_unavailable => 'Bắt đầu lái để xem thống kê';
 
   @override
   String get dashboard_trips_loading => 'Đang tải…';

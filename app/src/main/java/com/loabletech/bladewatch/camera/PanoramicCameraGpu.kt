@@ -205,6 +205,14 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
     // probeComplete=false forever.
     @Volatile private var consecutiveContentionStalls = 0
 
+    // BladeWatch-ot4d.2: camera restarts back off. The camera is shared with the car's own reverse
+    // and 360 views, and an unhealthy HAL used to be closed and re-opened every few seconds for ever.
+    @Volatile private var consecutiveFailedRestarts = 0
+    @Volatile private var nextRestartAllowedAtMs = 0L
+    @Volatile private var restartSkipLogged = false
+    /** The last "CameraReopen" thread; a blocked one is never joined by a second. */
+    @Volatile private var cameraOpenThread: Thread? = null
+
     // Flag to indicate camera restart is in progress — watchdog uses extended timeout.
     // P1 #11: AtomicBoolean so concurrent restartCameraAfterError + reopenCamera
     // calls can't both enter the restart path. Loser observes
@@ -353,7 +361,7 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
                         return
                     }
                     logger.error("CAMERA ERROR: event=$eventType — restarting camera")
-                    glHandler?.post { restartCameraAfterError() }
+                    requestCameraRestart()
                 }
             })
             coordinator.register()
@@ -1063,6 +1071,14 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
             lastFrameTime = System.currentTimeMillis()
             firstFrameReceived = true
             consecutiveContentionStalls = 0  // Frames flowing — clear stall counter
+            // Still delivering frames well after the last open: the camera is healthy again. One
+            // frame is not proof -- a half-open HAL delivers exactly one and freezes.
+            if (consecutiveFailedRestarts != 0 &&
+                lastFrameTime - lastCameraStartTime > CAMERA_RESTART_HEALTHY_MS
+            ) {
+                consecutiveFailedRestarts = 0
+                nextRestartAllowedAtMs = 0L
+            }
 
             // Camera setup burst is complete now that frames are flowing — kick off
             // deferred YOLO/TFLite init so its GPU-delegate kernel compilation runs
@@ -1875,10 +1891,31 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
                     // Also use extended timeout during camera restart — the GL thread
                     // is busy with close/reopen operations and heartbeat updates are
                     // interleaved but may not be frequent enough for the normal timeout.
-                    val effectiveTimeout = if (firstFrameReceived && !restartInProgress.get())
-                        GL_THREAD_TIMEOUT_MS
-                    else
-                        GL_THREAD_WARMUP_TIMEOUT_MS
+                    // BladeWatch-xr14.6: an ACC transition gets the warmup timeout too. The car
+                    // powering on hands the GPU and camera to BYD's own apps, and on 2026-12-07
+                    // glClear blocked 3.7 s right then -- before the ACC ON had even reached this
+                    // daemon, so the hardware is asked (only when about to kill, one binder call).
+                    val msSinceAccChange = android.os.SystemClock.elapsedRealtime() - lastAccChangeElapsedMs
+                    var effectiveTimeout = glTimeoutMs(
+                        firstFrameReceived, restartInProgress.get(), msSinceAccChange, accHardwareTransition = false
+                    )
+                    if (timeSinceHeartbeat > effectiveTimeout && effectiveTimeout == GL_THREAD_TIMEOUT_MS) {
+                        val transition = try { accTransitionProbe?.invoke() == true } catch (t: Throwable) { false }
+                        if (transition) {
+                            effectiveTimeout = glTimeoutMs(
+                                firstFrameReceived, restartInProgress.get(), msSinceAccChange, accHardwareTransition = true
+                            )
+                            if (!accTransitionStallLogged) {
+                                accTransitionStallLogged = true
+                                logger.incident(
+                                    "GL thread blocked " + timeSinceHeartbeat + "ms during an ACC transition the " +
+                                        "daemon has not applied yet - allowing " + effectiveTimeout + "ms"
+                                )
+                            }
+                        }
+                    } else if (timeSinceHeartbeat <= GL_THREAD_TIMEOUT_MS) {
+                        accTransitionStallLogged = false
+                    }
 
                     val verdict = watchdogVerdict(gen, generation.get(), timeSinceHeartbeat, effectiveTimeout)
                     if (verdict == WatchdogVerdict.SUPERSEDED) break
@@ -1886,7 +1923,9 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
                         logger.error(
                             "CRITICAL: GL thread blocked for " + timeSinceHeartbeat +
                                 "ms - forcing process restart" +
-                                (if (firstFrameReceived) "" else " (during camera warmup)")
+                                (if (firstFrameReceived) "" else " (during camera warmup)") +
+                                (if (effectiveTimeout == GL_THREAD_WARMUP_TIMEOUT_MS && firstFrameReceived &&
+                                    !restartInProgress.get()) " (during ACC transition)" else "")
                         )
                         glThread?.let { gl -> logger.error("GL thread stack: " + gl.stackTrace.take(25).joinToString(" <- ")) }
 
@@ -1901,51 +1940,69 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
                         System.exit(0)
                     }
 
+                    // BladeWatch-ot4d.1: while yielded, ask BYD's camera service each tick whether
+                    // its app has let go. Nothing else does: reopenCamera() runs only at ACC ON, so a
+                    // yield used to last until the next ACC ON. checkNativeAppActive() itself
+                    // schedules the reacquire when the native app is gone.
+                    if (cameraYielded) {
+                        try {
+                            cameraCoordinator?.checkNativeAppActive()
+                        } catch (t: Throwable) {
+                            logger.warn("Camera-user poll while yielded failed: " + t.message)
+                        }
+                    }
+
                     // SOTA: Frame health monitor — detect stalled camera feed
                     // If GL thread is alive but no new frames for FRAME_STALL_THRESHOLD_MS,
                     // the camera HAL may be starved or dead.
-                    // Decision is contention-aware: if native app is active, use longer
+                    // Decision is contention-aware: if native app is active, use the contention
                     // threshold and require consecutive stalls before yielding.
                     if (!cameraYielded && lastFrameTime > 0 && timeSinceHeartbeat < GL_THREAD_TIMEOUT_MS) {
                         val timeSinceFrame = now - lastFrameTime
-
-                        // Use longer threshold when native app is active — transient
-                        // CPU/IO stalls shouldn't trigger a yield that interrupts recording
                         val coord = cameraCoordinator
-                        val nativeActive = coord != null && coord.isNativeAppActive()
-                        val stallThreshold = if (nativeActive) FRAME_STALL_CONTENTION_THRESHOLD_MS else FRAME_STALL_THRESHOLD_MS
 
-                        if (timeSinceFrame > stallThreshold) {
-                            logger.warn("FRAME STALL: No frames for " + timeSinceFrame + "ms" + (if (nativeActive) " (native app active)" else ""))
-                            // Reset lastFrameTime to prevent repeated triggers
-                            lastFrameTime = now
+                        if (timeSinceFrame > FRAME_STALL_CONTENTION_THRESHOLD_MS) {
+                            // BladeWatch-ot4d.1: decide on who holds the camera NOW (one binder call,
+                            // only once frames are late). The flag alone is refreshed just at ACC ON:
+                            // read stale, a stall caused by BYD's viewer re-opened the camera under it
+                            // instead of yielding.
+                            val nativeActive = coord != null && try {
+                                coord.checkNativeAppActive()
+                            } catch (t: Throwable) {
+                                coord.isNativeAppActive()
+                            }
+                            val stallThreshold = if (nativeActive) FRAME_STALL_CONTENTION_THRESHOLD_MS else FRAME_STALL_THRESHOLD_MS
 
-                            if (coord != null) {
-                                if (nativeActive) {
-                                    // Contention path: require consecutive stalls before yielding
-                                    consecutiveContentionStalls++
-                                    if (consecutiveContentionStalls >= CONTENTION_STALL_COUNT_TO_YIELD) {
-                                        logger.warn("Consecutive contention stalls: $consecutiveContentionStalls — yielding camera")
-                                        consecutiveContentionStalls = 0
-                                        coord.onFrameStallDetected()
-                                    } else {
-                                        logger.info(
+                            if (timeSinceFrame > stallThreshold) {
+                                logger.warn("FRAME STALL: No frames for " + timeSinceFrame + "ms" + (if (nativeActive) " (native app active)" else ""))
+                                // Reset lastFrameTime to prevent repeated triggers
+                                lastFrameTime = now
+
+                                if (coord == null) {
+                                    // No coordinator — just restart
+                                    requestCameraRestart()
+                                } else {
+                                    if (nativeActive) consecutiveContentionStalls++ else consecutiveContentionStalls = 0
+                                    when (stallAction(nativeActive, consecutiveContentionStalls)) {
+                                        StallAction.YIELD -> {
+                                            logger.warn("Consecutive contention stalls: $consecutiveContentionStalls — yielding camera")
+                                            consecutiveContentionStalls = 0
+                                            coord.onFrameStallDetected()
+                                        }
+                                        StallAction.WAIT -> logger.info(
                                             "Contention stall $consecutiveContentionStalls/$CONTENTION_STALL_COUNT_TO_YIELD" +
                                                 " — waiting for more evidence before yielding"
                                         )
+                                        StallAction.RESTART_CAMERA -> {
+                                            // No native app — this is a HAL issue, restart camera
+                                            logger.info("Frame stall is HAL issue — restarting camera")
+                                            requestCameraRestart()
+                                        }
                                     }
-                                } else {
-                                    // No native app — this is a HAL issue, restart camera
-                                    consecutiveContentionStalls = 0
-                                    logger.info("Frame stall is HAL issue — restarting camera")
-                                    glHandler?.post { restartCameraAfterError() }
                                 }
-                            } else {
-                                // No coordinator — just restart
-                                glHandler?.post { restartCameraAfterError() }
                             }
-                        } else if (nativeActive && timeSinceFrame < 500) {
-                            // Frames are flowing despite native app — reset stall counter
+                        } else if (timeSinceFrame < 500) {
+                            // Frames are flowing — reset stall counter
                             consecutiveContentionStalls = 0
                         }
                     }
@@ -2032,6 +2089,53 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
      * This is faster than the watchdog kill+restart because it doesn't require
      * a full process restart — just a camera reopen.
      */
+    /** What follows a successful re-open: drainer, event callback, recording. GL thread. */
+    private fun finishCameraRestart() {
+        // Update heartbeat after successful open
+        lastGlThreadHeartbeat = System.currentTimeMillis()
+
+        // Restart encoder drainer now that camera is open again
+        encoder?.restartDrainerAfterCameraClose()
+
+        // Re-register event callback
+        val coord = cameraCoordinator
+        if (coord != null && cameraObj != null) {
+            coord.setupEventCallback(cameraObj)
+        }
+
+        // Resume recording/surveillance after camera restart
+        yieldListener?.let { listener ->
+            try {
+                listener.onPostReacquire()
+                logger.info("Post-restart: recording/surveillance resumed")
+            } catch (e: Exception) {
+                logger.warn("Post-restart callback error: " + e.message)
+            }
+        }
+
+        logger.info("Camera restarted successfully after error")
+    }
+
+    /**
+     * Posts [restartCameraAfterError] to the GL thread unless the backoff says to wait
+     * (BladeWatch-ot4d.2). Every restart request goes through here.
+     */
+    private fun requestCameraRestart() {
+        val waitMs = nextRestartAllowedAtMs - System.currentTimeMillis()
+        if (waitMs > 0) {
+            if (!restartSkipLogged) {
+                restartSkipLogged = true
+                logger.warn(
+                    "Camera restart skipped: " + consecutiveFailedRestarts + " in a row brought no " +
+                        "steady frames, next try in " + (waitMs / 1000) + "s"
+                )
+            }
+            return
+        }
+        restartSkipLogged = false
+        glHandler?.post { restartCameraAfterError() }
+    }
+
     private fun restartCameraAfterError() {
         // P1 #11: CAS — only one restart can be in flight. If reopenCamera
         // (daemon thread) is already restarting, return without touching the
@@ -2040,9 +2144,19 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
             logger.info("Restart already in progress — skipping restartCameraAfterError")
             return
         }
-        logger.info("Restarting camera after error/stall...")
+        consecutiveFailedRestarts++
+        nextRestartAllowedAtMs = System.currentTimeMillis() + cameraRestartDelayMs(consecutiveFailedRestarts)
+        logger.info("Restarting camera after error/stall (attempt " + consecutiveFailedRestarts + ")...")
 
         try {
+            // A previous open is still blocked inside the BYD camera call. It cannot be
+            // interrupted, and a second one would only queue another open behind it: leave the
+            // camera alone. That thread finishes the restart itself when the call returns.
+            if (cameraOpenThread?.isAlive == true) {
+                logger.warn("Previous camera open still blocked — not starting another")
+                return
+            }
+
             // CRITICAL: Finalize active recording BEFORE closing camera.
             yieldListener?.let { listener ->
                 try {
@@ -2098,57 +2212,53 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
             // the watchdog handle it on the next stall cycle instead of crash-looping.
             var openSuccess = false
             var openError: Exception? = null
-            val cameraOpenThread = Thread({
+            // Decides, exactly once, who finishes the restart: this (GL) thread if the open
+            // returns within the timeout, the open thread itself if it returns later.
+            val handoff = Any()
+            var openDone = false
+            var waiterGaveUp = false
+            val openThread = Thread({
                 try {
                     startCamera()
                     openSuccess = true
                 } catch (e: Exception) {
                     openError = e
                 }
+                val finishLate = synchronized(handoff) {
+                    openDone = true
+                    waiterGaveUp && openSuccess
+                }
+                if (finishLate) {
+                    logger.warn("Blocked camera open returned — finishing the restart now")
+                    glHandler?.post { finishCameraRestart() }
+                }
             }, "CameraReopen")
-            cameraOpenThread.start()
+            cameraOpenThread = openThread
+            openThread.start()
 
             // Wait up to 2 seconds for camera to open, updating heartbeat periodically
             val openStart = System.currentTimeMillis()
             val openTimeout = 2000L
-            while (cameraOpenThread.isAlive && (System.currentTimeMillis() - openStart) < openTimeout) {
+            while (openThread.isAlive && (System.currentTimeMillis() - openStart) < openTimeout) {
                 Thread.sleep(200)
                 lastGlThreadHeartbeat = System.currentTimeMillis()
             }
 
+            val timedOut = synchronized(handoff) {
+                if (!openDone) waiterGaveUp = true
+                waiterGaveUp
+            }
+            if (timedOut) {
+                logger.warn("Camera open timed out after " + openTimeout + "ms — it finishes the restart when it returns")
+                // Don't interrupt — let it finish in background, watchdog won't kill us
+                // because heartbeat is still updating
+                return
+            }
             if (!openSuccess) {
-                if (cameraOpenThread.isAlive) {
-                    logger.warn("Camera open timed out after " + openTimeout + "ms — will retry on next stall cycle")
-                    // Don't interrupt — let it finish in background, watchdog won't kill us
-                    // because heartbeat is still updating
-                    return
-                }
                 openError?.let { throw it }
             }
 
-            // Update heartbeat after successful open
-            lastGlThreadHeartbeat = System.currentTimeMillis()
-
-            // Restart encoder drainer now that camera is open again
-            encoder?.restartDrainerAfterCameraClose()
-
-            // Re-register event callback
-            val coord = cameraCoordinator
-            if (coord != null && cameraObj != null) {
-                coord.setupEventCallback(cameraObj)
-            }
-
-            // Resume recording/surveillance after camera restart
-            yieldListener?.let { listener ->
-                try {
-                    listener.onPostReacquire()
-                    logger.info("Post-restart: recording/surveillance resumed")
-                } catch (e: Exception) {
-                    logger.warn("Post-restart callback error: " + e.message)
-                }
-            }
-
-            logger.info("Camera restarted successfully after error")
+            finishCameraRestart()
         } catch (e: Exception) {
             logger.error("Camera restart failed: " + e.message)
             // If restart fails, the watchdog will eventually kill the process
@@ -2736,11 +2846,84 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
          * What the GL watchdog of start number [gen] does. Only the CURRENT start's watchdog may
          * restart the process; one whose start was stopped exits instead (BladeWatch-honj).
          */
+        /**
+         * How long the GL thread may go without a heartbeat. The 10 s warmup timeout applies
+         * before the first frame, during a camera reopen, within [ACC_TRANSITION_WINDOW_MS] of an
+         * ACC change this daemon applied, and while the hardware shows a transition the daemon has
+         * not applied yet (BladeWatch-xr14.6). Otherwise 3 s, which still catches a real hang.
+         */
+        internal fun glTimeoutMs(
+            firstFrameReceived: Boolean,
+            restartInProgress: Boolean,
+            msSinceAccChange: Long,
+            accHardwareTransition: Boolean,
+        ): Long =
+            if (!firstFrameReceived || restartInProgress || msSinceAccChange in 0 until ACC_TRANSITION_WINDOW_MS ||
+                accHardwareTransition
+            ) GL_THREAD_WARMUP_TIMEOUT_MS else GL_THREAD_TIMEOUT_MS
+
+        /** How long after an applied ACC change the GL thread keeps the warmup timeout. */
+        internal const val ACC_TRANSITION_WINDOW_MS = 30_000L
+
+        /** SystemClock.elapsedRealtime() of the last ACC change applied; see [noteAccChange]. */
+        @Volatile
+        private var lastAccChangeElapsedMs = Long.MIN_VALUE / 2
+
+        /** Called by CameraDaemon whenever it applies an ACC change. */
+        @JvmStatic
+        fun noteAccChange() {
+            lastAccChangeElapsedMs = android.os.SystemClock.elapsedRealtime()
+        }
+
+        /**
+         * Whether the hardware shows an ACC transition the daemon has not applied. Set by
+         * CameraDaemon (it holds the context); asked only when the GL thread is about to be
+         * declared hung.
+         */
+        @Volatile
+        @JvmStatic
+        var accTransitionProbe: (() -> Boolean)? = null
+
+        @Volatile
+        private var accTransitionStallLogged = false
+
+        /** What a frame stall calls for (BladeWatch-ot4d.1). */
+        internal enum class StallAction { WAIT, YIELD, RESTART_CAMERA }
+
+        /**
+         * [nativeActiveNow] is whether a BYD app holds the camera, read at the moment of the stall;
+         * [consecutiveStalls] counts stalls in a row with one holding it, this one included. With no
+         * BYD app the camera itself is at fault and is restarted; with one, BladeWatch steps aside,
+         * but only on the second stall in a row, since one can be a passing load spike.
+         */
+        internal fun stallAction(nativeActiveNow: Boolean, consecutiveStalls: Int): StallAction = when {
+            !nativeActiveNow -> StallAction.RESTART_CAMERA
+            consecutiveStalls >= CONTENTION_STALL_COUNT_TO_YIELD -> StallAction.YIELD
+            else -> StallAction.WAIT
+        }
+
         internal fun watchdogVerdict(gen: Int, currentGen: Int, sinceHeartbeatMs: Long, timeoutMs: Long) = when {
             gen != currentGen -> WatchdogVerdict.SUPERSEDED
             sinceHeartbeatMs > timeoutMs -> WatchdogVerdict.HUNG
             else -> WatchdogVerdict.HEALTHY
         }
+        // Calibration values for the camera-restart backoff (BladeWatch-ot4d.2); tune on the car.
+        internal const val CAMERA_RESTART_FIRST_DELAY_MS = 5_000L
+        internal const val CAMERA_RESTART_MAX_DELAY_MS = 300_000L
+        /** Frames still arriving this long after an open: the restart worked. */
+        private const val CAMERA_RESTART_HEALTHY_MS = 30_000L
+
+        /**
+         * How long to leave the camera alone after the [consecutiveFailedRestarts]-th restart in a
+         * row that brought no steady frames: 5 s, doubling, capped at 5 minutes. 0 before any.
+         */
+        internal fun cameraRestartDelayMs(consecutiveFailedRestarts: Int): Long =
+            if (consecutiveFailedRestarts <= 0) 0L
+            else minOf(
+                CAMERA_RESTART_MAX_DELAY_MS,
+                CAMERA_RESTART_FIRST_DELAY_MS shl minOf(consecutiveFailedRestarts - 1, 16)
+            )
+
         private const val PHYSICAL_CAMERA_ID = 1
         private const val MAX_CAMERA_ID = 5     // Probe camera IDs 0-5
 
@@ -2753,11 +2936,11 @@ class PanoramicCameraGpu(val width: Int, val height: Int) {
         // Require consecutive stalls before yielding — a single stall could be transient
         private const val CONTENTION_STALL_COUNT_TO_YIELD = 2
 
-        private const val GL_THREAD_TIMEOUT_MS = 3000L
+        internal const val GL_THREAD_TIMEOUT_MS = 3000L
         // Extended timeout for initial camera warmup — the BYD panoramic camera HAL
         // can take several seconds to deliver the first frame. During this period the
         // GL thread is legitimately blocked on frameSync.wait(), not deadlocked.
-        private const val GL_THREAD_WARMUP_TIMEOUT_MS = 10000L
+        internal const val GL_THREAD_WARMUP_TIMEOUT_MS = 10000L
 
         // Stats logging (time-based, not frame-based)
         private const val STATS_INTERVAL_MS = 120000L  // Every 2 minutes

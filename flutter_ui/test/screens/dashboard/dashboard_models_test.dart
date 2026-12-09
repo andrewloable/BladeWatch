@@ -76,12 +76,6 @@ void main() {
     expect(s.available, isFalse);
   });
 
-  test('TripStatsState.unavailable() is the unavailable sentinel', () {
-    const s = TripStatsState.unavailable();
-    expect(s.loading, isFalse);
-    expect(s.available, isFalse);
-  });
-
   test('RecordingsMetricState.loading() sentinel', () {
     const s = RecordingsMetricState.loading();
     expect(s.loading, isTrue);

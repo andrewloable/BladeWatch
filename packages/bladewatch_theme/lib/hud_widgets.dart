@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'hud_theme.dart';
@@ -46,6 +48,11 @@ class HudPanel extends StatelessWidget {
 
 /// Tailwind's `animate-pulse`: opacity 1, 0.5, 1 over 2 s, eased, forever.
 ///
+/// Drawn in steps of [step], not on a `Ticker`: a ticker asks for 60 frames a second, and every
+/// frame re-rasters the whole screen. With one of these in every title bar that cost about half a
+/// CPU core and a GPU clock step on the head unit for an 8 px square (measured 2026-12-08,
+/// BladeWatch-di3g.9). Five steps a second look the same on something this small.
+///
 /// Stands still when the platform asks for no animations. That is also what keeps a widget test's
 /// `pumpAndSettle` from spinning until it times out: a test that pumps this sets
 /// `MediaQuery(disableAnimations: true)`.
@@ -54,39 +61,50 @@ class HudPulse extends StatefulWidget {
 
   const HudPulse({super.key, required this.child});
 
+  /// How often the opacity changes. Shorter is smoother and costs more frames.
+  static const step = Duration(milliseconds: 200);
+  static const period = Duration(seconds: 2);
+  static const _ease = Cubic(0.4, 0, 0.6, 1);
+
+  /// The opacity at [phase] (0..1) of one cycle: 1 down to 0.5 and back, eased both ways.
+  static double opacityAt(double phase) =>
+      phase < 0.5 ? 1 - 0.5 * _ease.transform(phase * 2) : 0.5 + 0.5 * _ease.transform(phase * 2 - 1);
+
   @override
   State<HudPulse> createState() => _HudPulseState();
 }
 
-class _HudPulseState extends State<HudPulse> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(seconds: 2));
-  static const _ease = Cubic(0.4, 0, 0.6, 1);
-  late final Animation<double> _opacity = TweenSequence<double>([
-    TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.5).chain(CurveTween(curve: _ease)), weight: 1),
-    TweenSequenceItem(tween: Tween(begin: 0.5, end: 1.0).chain(CurveTween(curve: _ease)), weight: 1),
-  ]).animate(_controller);
-
+class _HudPulseState extends State<HudPulse> {
+  Timer? _timer;
   bool _still = false;
+  double _opacity = 1;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (_still) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
+      _timer?.cancel();
+      _timer = null;
+      _opacity = 1;
+    } else {
+      _timer ??= Timer.periodic(HudPulse.step, (t) {
+        final ms = (t.tick * HudPulse.step.inMilliseconds) % HudPulse.period.inMilliseconds;
+        setState(() => _opacity = HudPulse.opacityAt(ms / HudPulse.period.inMilliseconds));
+      });
     }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _timer?.cancel();
     super.dispose();
   }
 
+  // The boundary keeps a step from repainting the title bar around it.
   @override
-  Widget build(BuildContext context) => _still ? widget.child : FadeTransition(opacity: _opacity, child: widget.child);
+  Widget build(BuildContext context) =>
+      _still ? widget.child : RepaintBoundary(child: Opacity(opacity: _opacity, child: widget.child));
 }
 
 // ── The kit (BladeWatch-oxcx): what the Dashboard built by hand, made reusable ──────────────────────

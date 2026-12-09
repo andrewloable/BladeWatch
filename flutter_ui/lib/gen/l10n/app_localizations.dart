@@ -1899,6 +1899,24 @@ abstract class AppLocalizations {
   /// **'Reset clears recordings index, cached credentials, service state, and on-device preferences. The action cannot be undone.'**
   String get settings_privacy_body;
 
+  /// No description provided for @settings_privacy_restore_head_unit.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore head unit settings'**
+  String get settings_privacy_restore_head_unit;
+
+  /// No description provided for @settings_privacy_restore_head_unit_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use before uninstalling BladeWatch. Puts back stay-awake, Wi-Fi sleep, Doze and accessibility settings. BladeWatch applies them again the next time it starts.'**
+  String get settings_privacy_restore_head_unit_desc;
+
+  /// No description provided for @settings_privacy_restore_head_unit_unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Original value not known, left as it is: {keys}'**
+  String settings_privacy_restore_head_unit_unknown(Object keys);
+
   /// No description provided for @settings_about_title.
   ///
   /// In en, this message translates to:
@@ -3074,12 +3092,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No trips recorded this week'**
   String get dashboard_trips_no_data;
-
-  /// No description provided for @dashboard_trips_unavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Start driving to see stats'**
-  String get dashboard_trips_unavailable;
 
   /// No description provided for @dashboard_trips_loading.
   ///
