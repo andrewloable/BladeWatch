@@ -25,6 +25,7 @@ v1.4.0.0 replaced the Tor onion service and the browser web app with it.
 - [HTTP API Reference](http-api-reference.md) lists the HTTP routes and the ConnectRPC services the two apps call.
 - [BYD Integrations](byd-integrations.md) explains local BYD hardware APIs, compile-time stubs, telemetry collection, and local vehicle controls.
 - [BYD Head Unit → CAN Bus Access](byd-can.md) documents whether the head unit can reach the vehicle CAN bus directly: the SPI/MCU bridge, BYD's closed HAL, and the signature-permission gate that confines BladeWatch to decoded signals only.
+- [OBD2 through a Wi-Fi dongle](obd2.md) is the research and read-only spike (`ObdProbe`) for what an OBD2 dongle adds on a BYD: BMS cell data, engine data and DTCs on a DM-i, 12V while asleep. It covers no control and the firmware gating.
 - [Surveillance Implementation](surveillance-implementation.md) documents sentry-mode activation, the GPU/native motion pipeline, AI confirmation, recording lifecycle, safe locations, schedules, APIs, and guardrails.
 - [360 Camera Recording](360-camera-recording.md) explains how the shared 360 camera GPU/encoder stack records surveillance events and ACC-on driving clips.
 - [Build and Operations](build-and-operations.md) covers build inputs, native dependencies, assets, tests, updates, issue tracking, and release/session procedures.

@@ -148,7 +148,7 @@ signature permissions, both confirmed closed on this exact unit.
   a penetration test.
 - **Physical/non-Android attack surfaces are out of scope** (e.g. an OBD-II
   port wired directly to the vehicle CAN bus bypasses the head unit
-  entirely and is not evaluated here).
+  entirely and is not evaluated here; see [obd2.md](obd2.md)).
 - **The Australian report's specific claims are not evaluated here** — they
   were not reviewed as part of this investigation.
 
